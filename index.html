@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apps · Mayank</title>
+<meta name="description" content="Small apps, built by voice and published automatically.">
+<style>
+  :root {
+    --bg: #F7F6F3; --surface: #FFFFFF; --ink: #15151A; --muted: #6C6C75;
+    --line: #E6E4DE; --accent: #1F6F5B;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0F1012; --surface: #17181B; --ink: #F2F2F0; --muted: #9A9AA3;
+            --line: #26272B; --accent: #4FD1A5; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 72px 24px 96px; }
+  header { margin-bottom: 40px; }
+  h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 8px; }
+  header p { margin: 0; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  a.card {
+    display: block; padding: 20px 22px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 16px; color: inherit; text-decoration: none;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .name { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+  .desc { color: var(--muted); margin-top: 2px; }
+  .meta { margin-top: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    a.card { transition: none; }
+    a.card:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Apps</h1>
+    <p>Small things, built by voice.</p>
+  </header>
+  <ul id="list"><li class="empty">Loading…</li></ul>
+</main>
+<script>
+  fetch('apps.json', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (apps) {
+      var list = document.getElementById('list');
+      list.textContent = '';
+      if (!apps.length) { list.innerHTML = '<li class="empty">Nothing here yet.</li>'; return; }
+      apps.sort(function (a, b) { return b.date.localeCompare(a.date); });
+      apps.forEach(function (app) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.className = 'card';
+        a.href = app.slug + '/';
+        [['name', app.name], ['desc', app.description], ['meta', app.date]].forEach(function (p) {
+          var d = document.createElement('div');
+          d.className = p[0];
+          d.textContent = p[1];
+          a.appendChild(d);
+        });
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+    })
+    .catch(function () {
+      document.getElementById('list').innerHTML = '<li class="empty">Could not load the app list.</li>';
+    });
+</script>
+</body>
+</html>

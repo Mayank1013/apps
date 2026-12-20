@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Hello",
+    "slug": "hello",
+    "description": "Test app that proves the publish pipeline works.",
+    "date": "2026-12-20"
+  }
+]
