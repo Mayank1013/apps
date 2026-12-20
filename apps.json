@@ -4,5 +4,11 @@
     "slug": "hello",
     "description": "Test app that proves the publish pipeline works.",
     "date": "2026-12-20"
+  },
+  {
+    "name": "Before Baby",
+    "slug": "before-baby",
+    "description": "Illustrated him/her newborn shopping list, with a reason for every item.",
+    "date": "2026-12-20"
   }
 ]

@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Before Baby: what to buy, and why</title>
+<meta name="description" content="Pick him or her and get an illustrated checklist of everything to buy before the baby arrives, with a reason for every item.">
+<meta name="theme-color" content="#FBE813">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Before Baby">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FBE813'/%3E%3Cpath d='M32 47C13 34 21 17 32 26 43 17 51 34 32 47Z' fill='%23151309'/%3E%3C/svg%3E">
+<style>
+:root{
+  --yellow:#FBE813; --yellow-2:#FFF39A; --yellow-3:#FFFADB;
+  --teal:#53AAA4; --teal-2:#9DD3D5; --teal-3:#E3F2F1; --teal-ink:#2B7A74;
+  --red:#E05127; --red-3:#FFE8DE; --red-ink:#B63A12;
+  --ink:#151309; --ink-2:#4A493E; --ink-3:#78776A; --fixed-ink:#151309;
+  --bg:#FBFAF3; --surface:#FFFFFF; --line:rgba(21,19,9,.09); --line-2:rgba(21,19,9,.18);
+  --shadow:0 1px 2px rgba(21,19,9,.04),0 10px 28px -14px rgba(21,19,9,.16);
+  --shadow-lg:0 2px 4px rgba(21,19,9,.05),0 24px 48px -20px rgba(21,19,9,.28);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --nav-w:284px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#100F08; --surface:#1B1A10; --ink:#F6F4E4; --ink-2:#CFCDB9; --ink-3:#9B9986;
+    --line:rgba(246,244,228,.10); --line-2:rgba(246,244,228,.22);
+    --teal-ink:#8FD3CC; --red-ink:#FF9E7B; --teal-3:#17312F; --red-3:#3B1D11; --yellow-3:#2B2808;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.7);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.5),0 28px 52px -22px rgba(0,0,0,.8);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:120px}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",Roboto,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  touch-action:manipulation;
+}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+svg{display:block}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:12px}
+.il{stroke:#151309;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Welcome ---------- */
+.welcome{
+  min-height:100vh;min-height:100dvh;background:var(--yellow);color:var(--fixed-ink);
+  display:flex;flex-direction:column;align-items:center;
+  padding:max(28px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom));
+}
+.welcome *{--ink:#151309}
+.w-top{width:100%;max-width:1040px;display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.w-mark{width:32px;height:32px;border-radius:50%;background:#151309;display:grid;place-items:center}
+.w-main{flex:1;width:100%;max-width:1040px;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vh,64px) 0}
+.w-main h1{
+  margin:0;font-size:clamp(44px,8.4vw,104px);line-height:.94;letter-spacing:-.045em;font-weight:800;max-width:11ch;
+}
+.w-sub{margin:20px 0 0;font-size:clamp(17px,2.2vw,22px);line-height:1.4;max-width:34ch;color:rgba(21,19,9,.78);font-weight:500;letter-spacing:-.01em}
+.w-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:clamp(28px,5vh,52px);max-width:760px}
+.pick{
+  appearance:none;border:0;text-align:left;background:#fff;border-radius:32px;padding:20px 20px 22px;
+  display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 2px rgba(21,19,9,.08),0 22px 40px -22px rgba(21,19,9,.45);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease);position:relative;
+}
+.pick:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(21,19,9,.08),0 32px 56px -24px rgba(21,19,9,.5)}
+.pick:active{transform:scale(.985)}
+.pick .face{width:112px;height:112px;border-radius:28px;display:grid;place-items:center;margin-bottom:10px}
+.pick.him .face{background:#E3F2F1}.pick.her .face{background:#FFE8DE}
+.pick .t{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.pick .s{font-size:15px;color:#5A594D;font-weight:500}
+.pick[aria-pressed=true]::after{
+  content:"";position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;background:#151309;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FBE813' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E");
+  background-size:18px;background-repeat:no-repeat;background-position:center;
+}
+.w-neutral{
+  appearance:none;border:0;background:none;margin:22px 0 0;padding:12px 4px;align-self:flex-start;
+  font-weight:650;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;
+}
+.w-foot{width:100%;max-width:1040px;font-size:14px;color:rgba(21,19,9,.66);font-weight:500;display:flex;flex-wrap:wrap;gap:6px 18px}
+.w-back{margin-left:auto;appearance:none;border:0;background:rgba(21,19,9,.1);border-radius:20px;height:40px;padding:0 16px;font-weight:650;font-size:15px}
+@media (max-width:620px){
+  .w-cards{grid-template-columns:1fr 1fr;gap:12px}
+  .pick{padding:14px 14px 18px;border-radius:26px}
+  .pick .face{width:88px;height:88px;border-radius:22px}
+  .pick .s{font-size:14px}
+}
+
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:var(--nav-w) minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.nav{
+  position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;
+  padding:22px 14px 18px;border-right:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+  display:flex;flex-direction:column;gap:18px;
+}
+.nav-top{display:flex;flex-direction:column;gap:14px;padding:0 6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.03em;text-decoration:none}
+.brand i{width:30px;height:30px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;flex:none}
+.who{
+  appearance:none;border:1px solid var(--line-2);background:var(--surface);border-radius:18px;height:52px;padding:0 12px 0 8px;
+  display:flex;align-items:center;gap:10px;text-align:left;width:100%;transition:border-color .2s;
+}
+.who:hover{border-color:var(--ink-3)}
+.who .av{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;overflow:hidden}
+.who .wt{flex:1;font-weight:650;letter-spacing:-.01em;line-height:1.15}
+.who .wt small{display:block;font-weight:500;color:var(--ink-3);font-size:12.5px}
+.who .sw{color:var(--ink-3);font-size:13px;font-weight:600}
+.nav-list{display:flex;flex-direction:column;gap:2px}
+.nl{
+  display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:15px;
+  text-decoration:none;color:var(--ink-2);font-weight:550;letter-spacing:-.005em;
+  transition:background .2s,color .2s;
+}
+.nl:hover{background:var(--line)}
+.nl .ni{width:24px;height:24px}
+.nl .ni svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nl .nc{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;font-weight:550}
+.nl .nc.full{color:var(--teal-ink)}
+.nl[aria-current=page]{background:var(--yellow);color:var(--fixed-ink);font-weight:700}
+.nl[aria-current=page] .nc{color:rgba(21,19,9,.6)}
+.nav-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line)}
+.nf-row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-2);font-weight:550;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:3px;transition:width .5s var(--ease)}
+
+main{min-width:0;padding:56px clamp(20px,5vw,72px) 96px;outline:0}
+.wrap{max-width:820px;margin:0 auto}
+.eyebrow{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.03;letter-spacing:-.04em;font-weight:800}
+h2{margin:0 0 16px;font-size:22px;letter-spacing:-.025em;font-weight:750}
+.lede{margin:14px 0 0;font-size:clamp(17px,2vw,19px);line-height:1.45;color:var(--ink-2);max-width:56ch}
+
+/* page enter */
+.wrap>*{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* buttons */
+.btn{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 24px;border-radius:26px;
+  border:1px solid var(--line-2);background:var(--surface);font-weight:650;letter-spacing:-.01em;text-decoration:none;
+  transition:transform .2s var(--ease),background .2s,border-color .2s;
+}
+.btn:hover{border-color:var(--ink-3)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--yellow);border-color:transparent;color:var(--fixed-ink)}
+.btn.primary:hover{background:#FFEF4D}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* overview */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center}
+.ring{position:relative;width:148px;height:148px}
+.ring svg{width:148px;height:148px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .tr{stroke:var(--line)}
+.ring .pg{stroke:var(--teal);transition:stroke-dashoffset .8s var(--ease)}
+.ring .rt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .rt b{font-size:38px;letter-spacing:-.04em;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.ring .rt span{font-size:13px;color:var(--ink-3);font-weight:600;margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+section.blk{margin-top:56px}
+.rows{display:grid;gap:10px}
+.row{
+  display:grid;grid-template-columns:64px 1fr 44px;gap:14px;align-items:center;padding:10px 12px 10px 10px;
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);transition:opacity .3s;
+}
+.row .tile{width:64px;height:64px;border-radius:18px}
+.row .tile>svg{width:54px;height:54px}
+.row h3{margin:0;font-size:16.5px;letter-spacing:-.015em;font-weight:650;line-height:1.25}
+.row .chips{margin-top:6px}
+.row[data-done=true]{opacity:.55}
+.done-note{display:flex;align-items:center;gap:12px;padding:18px 20px;border-radius:22px;background:var(--teal-3);color:var(--teal-ink);font-weight:650}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
+.room{
+  display:flex;flex-direction:column;gap:12px;padding:14px 14px 16px;border-radius:26px;background:var(--surface);border:1px solid var(--line);
+  text-decoration:none;box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+}
+.room:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.room:active{transform:scale(.985)}
+.room .tile{width:100%;height:112px;border-radius:20px}
+.room .tile>svg{width:92px;height:92px}
+.room b{font-size:17px;letter-spacing:-.02em;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.room b small{font-size:13px;color:var(--ink-3);font-weight:600;font-variant-numeric:tabular-nums}
+.room .bar{margin-top:0}
+.src{font-size:14.5px;color:var(--ink-2);line-height:1.6}
+.src ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.src a{color:var(--teal-ink);font-weight:600;text-underline-offset:3px}
+.src p{margin:14px 0 0;color:var(--ink-3)}
+
+/* category */
+.ph{margin-bottom:28px}
+.seg{display:inline-flex;margin-top:24px;padding:4px;border-radius:18px;background:var(--line);gap:2px}
+.seg button{appearance:none;border:0;background:none;height:40px;padding:0 18px;border-radius:14px;font-weight:650;font-size:15px;color:var(--ink-2);transition:background .2s,color .2s,box-shadow .2s}
+.seg button small{font-weight:600;color:var(--ink-3);margin-left:6px;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(21,19,9,.14)}
+.list{display:grid;gap:14px}
+.card{
+  display:grid;grid-template-columns:104px 1fr 44px;gap:20px;padding:16px 16px 18px 16px;
+  background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);
+  transition:background .3s,border-color .3s;
+}
+.card .tile{width:104px;height:104px;border-radius:26px}
+.card .tile>svg{width:88px;height:88px}
+.tile{background:var(--tint,#E3F2F1);display:grid;place-items:center;position:relative;flex:none;transition:filter .3s}
+.tick{
+  position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--teal);border:3px solid var(--surface);
+  display:grid;place-items:center;transform:scale(0);transition:transform .35s var(--ease)
+}
+.tick svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+[data-done=true]>.tile .tick{transform:scale(1)}
+[data-done=true]>.tile{filter:saturate(.75)}
+.body{min-width:0;padding-top:2px}
+.body h3{margin:0;font-size:19px;line-height:1.22;letter-spacing:-.022em;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;font-size:12.5px;font-weight:650;letter-spacing:.005em;background:var(--line);color:var(--ink-2);white-space:nowrap}
+.chip.must{background:var(--red-3);color:var(--red-ink)}
+.chip.good{background:var(--teal-3);color:var(--teal-ink)}
+.chip.nice{background:var(--line);color:var(--ink-2)}
+.why{margin:12px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink-2)}
+.note{margin:12px 0 0;padding:10px 14px;border-radius:16px;background:var(--yellow-3);font-size:14.5px;line-height:1.45;color:var(--ink)}
+.note b{display:inline-block;margin-right:8px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;background:var(--yellow);color:var(--fixed-ink);padding:2px 8px;border-radius:8px;transform:translateY(-1px)}
+.more{
+  appearance:none;border:0;background:none;padding:10px 0 4px;margin-top:4px;display:inline-flex;align-items:center;gap:6px;
+  font-size:14.5px;font-weight:650;color:var(--teal-ink);
+}
+.more svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.more[aria-expanded=true] svg{transform:rotate(180deg)}
+.lookw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+.lookw>div{overflow:hidden;min-height:0}
+.lookw.open{grid-template-rows:1fr}
+.look{padding:6px 0 2px;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.check{
+  appearance:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line-2);background:transparent;display:grid;place-items:center;
+  transition:background .25s,border-color .25s,transform .25s var(--ease);padding:0;
+}
+.check:hover{border-color:var(--teal)}
+.check:active{transform:scale(.9)}
+.check svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s var(--ease) .05s}
+.check[aria-checked=true]{background:var(--teal);border-color:var(--teal)}
+.check[aria-checked=true] svg{stroke-dashoffset:0}
+.card[data-done=true]{background:color-mix(in srgb,var(--surface) 55%,var(--bg))}
+.card[data-done=true] h3,.card[data-done=true] .why{opacity:.62}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px}
+.pager a{
+  display:flex;flex-direction:column;gap:2px;padding:16px 20px;border-radius:22px;border:1px solid var(--line-2);text-decoration:none;
+  transition:border-color .2s,transform .2s var(--ease),background .2s;background:var(--surface)
+}
+.pager a:hover{border-color:var(--ink-3)}
+.pager a:active{transform:scale(.985)}
+.pager a small{color:var(--ink-3);font-weight:600;font-size:13px}
+.pager a b{font-size:17px;letter-spacing:-.015em}
+.pager a.nx{text-align:right;grid-column:2}
+.pager a.nx.solo{grid-column:2}
+.pager a.pv{grid-column:1}
+
+/* ---------- Mobile / tablet ---------- */
+@media (max-width:959px){
+  .app{display:block}
+  .nav{
+    position:sticky;top:0;z-index:30;height:auto;overflow:visible;padding:max(10px,env(safe-area-inset-top)) 0 8px;border-right:0;border-bottom:1px solid var(--line);
+    gap:8px;
+  }
+  .nav-top{flex-direction:row;align-items:center;justify-content:space-between;padding:0 16px}
+  .brand{font-size:17px}
+  .brand i{width:26px;height:26px}
+  .who{width:auto;height:40px;border-radius:20px;padding:0 12px 0 6px;gap:8px}
+  .who .av{width:28px;height:28px;border-radius:10px}
+  .who .wt{font-size:14.5px}
+  .who .wt small,.who .sw{display:none}
+  .nav-list{flex-direction:row;gap:6px;overflow-x:auto;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .nav-list::-webkit-scrollbar{display:none}
+  .nl{flex:none;height:40px;padding:0 14px;grid-template-columns:auto auto;gap:8px;border-radius:20px;background:var(--line);scroll-snap-align:center;font-size:14.5px}
+  .nl .ni{display:none}
+  .nl[aria-current=page]{background:var(--yellow)}
+  .nav-foot{display:none}
+  main{padding:28px 18px 80px}
+  .hero{grid-template-columns:1fr;gap:22px}
+  .ring{width:120px;height:120px}.ring svg{width:120px;height:120px}.ring .rt b{font-size:30px}
+  section.blk{margin-top:44px}
+  .rooms{grid-template-columns:1fr 1fr}
+  .room .tile{height:96px}.room .tile>svg{width:78px;height:78px}
+}
+@media (max-width:560px){
+  .card{grid-template-columns:72px 1fr 40px;grid-template-areas:"tile head check" "rest rest rest";gap:12px;padding:14px 12px 14px 14px;border-radius:24px}
+  .card>.tile{grid-area:tile}
+  .card>.check{grid-area:check}
+  .body{display:contents}
+  .head{grid-area:head;min-width:0}
+  .rest{grid-area:rest;min-width:0}
+  .why{margin-top:0}
+  .card .tile{width:72px;height:72px;border-radius:20px}
+  .card .tile>svg{width:62px;height:62px}
+  .tick{width:24px;height:24px;top:-6px;right:-6px}
+  .check{width:40px;height:40px}
+  .body h3{font-size:17px}
+  .why{font-size:15px}
+  .row{grid-template-columns:56px 1fr 40px;gap:12px}
+  .row .tile{width:56px;height:56px;border-radius:16px}.row .tile>svg{width:46px;height:46px}
+  .pager{grid-template-columns:1fr}
+  .pager a.nx,.pager a.pv{grid-column:1;text-align:left}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0ms!important;transition-duration:.001ms!important;transition-delay:0ms!important}
+}
+
+/* ---------- Print ---------- */
+#print{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  .welcome,.app{display:none!important}
+  #print{display:block}
+  #print h1{font-size:22pt;margin:0 0 4pt}
+  #print p.pl{margin:0 0 14pt;color:#444}
+  #print h2{font-size:13pt;margin:16pt 0 6pt;break-after:avoid}
+  #print ul{list-style:none;margin:0;padding:0}
+  #print li{display:grid;grid-template-columns:16pt 1fr;gap:6pt;padding:5pt 0;border-bottom:.5pt solid #ccc;break-inside:avoid}
+  #print li i{width:11pt;height:11pt;border:1.2pt solid #000;border-radius:2pt;margin-top:2pt}
+  #print li b{font-weight:700}
+  #print li span{display:block;color:#444;font-size:10pt}
+}
+</style>
+</head>
+<body>
+<noscript><p style="padding:32px;font:18px/1.5 system-ui">Before Baby needs JavaScript to show your checklist.</p></noscript>
+<div id="welcome" class="welcome" hidden></div>
+<div id="app" class="app" hidden>
+  <aside class="nav" id="nav" aria-label="Sections"></aside>
+  <main id="page" tabindex="-1"></main>
+</div>
+<div id="print" aria-hidden="true"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   Illustration kit: outlined flat shapes in the book's palette
+   ===================================================================== */
+var INK = '#151309', W = '#FFFFFF', T = '#53AAA4', L = '#9DD3D5', Y = '#FBE813', R = '#E05127', C = '#FFF6A8', S = '#F0BE9A', G = '#E9E7DD';
+
+function heart(x, y, s, f) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0 10C-18-2-10-16 0-8 10-16 18-2 0 10Z" fill="' + f + '"/>'; }
+function spark(x, y, s, f) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0-9 2.2-2.2 9 0 2.2 2.2 0 9-2.2 2.2-9 0-2.2-2.2Z" fill="' + f + '" stroke-width="3"/>'; }
+function tube(d, w, c) { return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="' + (w + 7) + '"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>'; }
+function bs(body, trim, deco) {
+  return '<path d="M42 18c6 10 30 10 36 0l24 12-8 24-12-6v42c0 8-4 12-10 14H48c-6-2-10-6-10-14V48l-12 6-8-24z" fill="' + body + '"/>' +
+    '<path d="M46 24c5 7 23 7 28 0" fill="none" stroke="' + trim + '" stroke-width="5"/>' +
+    '<rect x="46" y="91" width="28" height="11" rx="4" fill="' + trim + '"/>' +
+    '<circle cx="53" cy="96.500" r="2" fill="' + W + '" stroke="none"/><circle cx="60" cy="96.500" r="2" fill="' + W + '" stroke="none"/><circle cx="67" cy="96.500" r="2" fill="' + W + '" stroke="none"/>' + (deco || '');
+}
+function sock(x, y, body, cuff) {
+  return '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 0H24V32c0 4 2 6 6 8l16 8c8 5 6 18-5 18H12C4 66 0 60 0 52z" fill="' + body + '"/><rect x="0" y="0" width="24" height="11" fill="' + cuff + '"/></g>';
+}
+
+var ART = {
+  crib: '<rect x="26" y="68" width="68" height="14" rx="5" fill="' + W + '"/><path d="M36 42v46M48 42v46M60 42v46M72 42v46M84 42v46" fill="none"/><rect x="16" y="22" width="10" height="80" rx="5" fill="' + Y + '"/><rect x="94" y="22" width="10" height="80" rx="5" fill="' + Y + '"/><rect x="16" y="38" width="88" height="9" rx="4.500" fill="' + T + '"/><rect x="16" y="86" width="88" height="9" rx="4.500" fill="' + T + '"/><circle cx="21" cy="19" r="5" fill="' + R + '"/><circle cx="99" cy="19" r="5" fill="' + R + '"/>',
+  sheet: '<rect x="20" y="70" width="80" height="26" rx="9" fill="' + L + '"/><rect x="24" y="48" width="72" height="28" rx="9" fill="' + W + '"/><rect x="28" y="26" width="64" height="28" rx="9" fill="' + C + '"/>' + heart(60, 64, .6, R) + '<path d="M24 74c6 0 8-3 8-8" fill="none" stroke="' + T + '"/>',
+  swaddle: '<path d="M34 66c0-12 11-18 26-18s26 6 26 18v26c0 9-11 14-26 14S34 101 34 92z" fill="' + L + '"/><circle cx="60" cy="40" r="19" fill="' + S + '"/><path d="M52 41q3 3.500 6 0M64 41q3 3.500 6 0" fill="none" stroke-width="2.600"/><circle cx="49" cy="48" r="3" fill="' + R + '" opacity=".35" stroke="none"/><circle cx="71" cy="48" r="3" fill="' + R + '" opacity=".35" stroke="none"/><path d="M56 22c2-5 7-5 9 0" fill="none" stroke-width="2.600"/><path d="M37 60q23 17 46 0v10q-23 17-46 0z" fill="' + W + '"/><path d="M42 86l36-10" fill="none"/>',
+  protector: '<rect x="14" y="60" width="92" height="32" rx="12" fill="' + W + '"/><rect x="14" y="48" width="92" height="24" rx="12" fill="' + L + '"/><circle cx="90" cy="32" r="19" fill="' + Y + '"/><path d="M90 21c6 8 9 12 9 17a9 9 0 0 1-18 0c0-5 3-9 9-17z" fill="' + T + '"/><path d="M85 38a5 5 0 0 0 4 5" fill="none" stroke="' + W + '" stroke-width="2.400"/>',
+  nightlight: '<path d="M60 12v9M26 26l6 6M94 26l-6 6M14 58h9M97 58h9" fill="none" stroke-width="3"/><circle cx="60" cy="58" r="28" fill="' + Y + '"/><path d="M68 44a17 17 0 1 0 8 27 15 15 0 0 1-8-27z" fill="' + W + '"/><rect x="42" y="84" width="36" height="15" rx="6" fill="' + T + '"/>',
+  burp: '<g transform="rotate(-8 60 62)"><rect x="20" y="52" width="76" height="44" rx="9" fill="' + Y + '"/><rect x="24" y="30" width="76" height="52" rx="9" fill="' + W + '"/><path d="M36 46h52M36 58h52M36 70h34" fill="none" stroke="' + L + '" stroke-width="5"/></g><path d="M88 80c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" fill="' + L + '"/>',
+  bra: tube('M30 56L36 18', 4, T) + tube('M90 56L84 18', 4, T) + '<path d="M20 54h38v8c0 15-8 25-19 25S20 77 20 62z" fill="' + L + '"/><path d="M62 54h38v8c0 15-8 25-19 25S62 77 62 62z" fill="' + L + '"/><rect x="53" y="52" width="14" height="14" rx="4" fill="' + Y + '"/><path d="M30 70c3 4 7 4 10 0M72 70c3 4 7 4 10 0" fill="none" stroke="' + W + '" stroke-width="3"/>',
+  cream: '<g transform="rotate(12 60 60)"><path d="M42 20h36l-4 58H46z" fill="' + W + '"/><rect x="38" y="11" width="44" height="11" rx="3" fill="' + T + '"/><rect x="45" y="78" width="30" height="22" rx="7" fill="' + R + '"/>' + heart(60, 52, 1.1, R) + '</g><ellipse cx="94" cy="97" rx="14" ry="6" fill="' + W + '"/><ellipse cx="94" cy="89" rx="10" ry="5" fill="' + W + '"/><path d="M90 85c0-6 4-10 4-10s4 4 4 10z" fill="' + W + '"/>',
+  pillow: '<path d="M34 84C14 70 16 40 40 32c14-5 26-5 40 0 24 8 26 38 6 52" fill="none" stroke="' + INK + '" stroke-width="30"/><path d="M34 84C14 70 16 40 40 32c14-5 26-5 40 0 24 8 26 38 6 52" fill="none" stroke="' + Y + '" stroke-width="23"/><path d="M28 58c3-12 12-18 24-20" fill="none" stroke="' + W + '" stroke-width="4" opacity=".8"/><path d="M34 84C14 70 16 40 40 32c14-5 26-5 40 0 24 8 26 38 6 52" fill="none" stroke="' + INK + '" stroke-width="2" stroke-dasharray="2 7" opacity=".45"/>',
+  bottle: '<path d="M54 26v-8c0-9 12-9 12 0v8z" fill="' + W + '"/><rect x="44" y="24" width="32" height="15" rx="6" fill="' + T + '"/><rect x="40" y="38" width="40" height="63" rx="12" fill="' + W + '"/><rect x="46" y="48" width="6" height="40" rx="3" fill="' + L + '" stroke="none"/><path d="M68 56h6M68 68h6M68 80h6" fill="none" stroke-width="3"/>',
+  pump: '<rect x="44" y="64" width="32" height="38" rx="10" fill="' + W + '"/><path d="M44 82h32" fill="none" stroke-width="2.500" opacity=".5"/><rect x="46" y="52" width="28" height="15" rx="5" fill="' + T + '"/><path d="M16 24c0-8 6-10 12-10h26c4 0 6 3 6 6v32c0 2-1 3-3 3H46C30 55 16 42 16 24z" fill="' + L + '"/>' + tube('M66 30h16c10 0 16 6 14 16l-3 10', 7, R),
+  diaper: '<path d="M14 32h92v20c0 28-20 46-46 46S14 80 14 52z" fill="' + W + '"/><path d="M34 62c4 14 12 22 26 22s22-8 26-22" fill="none" stroke="' + L + '" stroke-width="4"/><rect x="14" y="32" width="92" height="14" rx="7" fill="' + L + '"/><rect x="5" y="36" width="24" height="11" rx="4" fill="' + Y + '"/><rect x="91" y="36" width="24" height="11" rx="4" fill="' + Y + '"/>' + heart(60, 62, .95, R),
+  wipes: '<path d="M46 42c-4-20 4-28 14-28s18 8 14 28z" fill="' + W + '"/><path d="M54 30c3 3 9 3 12 0" fill="none" stroke-width="2.400"/><rect x="22" y="38" width="76" height="20" rx="9" fill="' + L + '"/><rect x="22" y="52" width="76" height="47" rx="14" fill="' + T + '"/><circle cx="60" cy="76" r="15" fill="' + W + '"/>' + heart(60, 77, .6, R),
+  rashcream: '<rect x="24" y="52" width="72" height="47" rx="13" fill="' + W + '"/><rect x="24" y="68" width="72" height="17" fill="' + Y + '"/><path d="M24 68h72M24 85h72" fill="none"/><rect x="20" y="36" width="80" height="20" rx="9" fill="' + R + '"/><path d="M44 38c-4-9 2-15 10-15 3-8 16-8 18 0 8 0 11 9 6 15z" fill="' + W + '"/>' + heart(60, 77, .5, R),
+  changepad: '<rect x="30" y="32" width="60" height="22" rx="8" fill="' + Y + '"/><rect x="12" y="50" width="96" height="42" rx="16" fill="' + L + '"/><rect x="22" y="57" width="76" height="24" rx="10" fill="' + W + '"/>' + spark(38, 69, .55, Y) + spark(60, 69, .55, T) + spark(82, 69, .55, Y),
+  bin: '<path d="M32 38h56l-5 60H37z" fill="' + L + '"/><path d="M46 52v34M60 52v34M74 52v34" fill="none" stroke-width="2.600" opacity=".55"/><rect x="26" y="28" width="68" height="14" rx="7" fill="' + T + '"/><rect x="50" y="18" width="20" height="12" rx="6" fill="' + T + '"/><rect x="46" y="96" width="28" height="7" rx="3.500" fill="' + Y + '"/>',
+  tub: '<ellipse cx="56" cy="40" rx="20" ry="14" fill="' + Y + '"/><circle cx="76" cy="26" r="11" fill="' + Y + '"/><path d="M85 25h11l-10 6z" fill="' + R + '"/><circle cx="78" cy="23" r="2" fill="' + INK + '" stroke="none"/><path d="M44 40c6 6 14 6 18-2" fill="none" stroke-width="2.600"/><circle cx="30" cy="30" r="7" fill="' + W + '"/><circle cx="20" cy="20" r="4" fill="' + W + '"/><path d="M12 58h96c0 22-16 38-48 38S12 80 12 58z" fill="' + L + '"/><rect x="8" y="50" width="104" height="12" rx="6" fill="' + W + '"/><path d="M34 80c8 4 14 4 20 0" fill="none" stroke="' + W + '" stroke-width="3" opacity=".85"/>',
+  towel: '<circle cx="36" cy="30" r="8" fill="' + L + '"/><circle cx="84" cy="30" r="8" fill="' + L + '"/><path d="M26 56h68l6 44H20z" fill="' + W + '"/><path d="M23 86h74" fill="none" stroke="' + T + '" stroke-width="8"/><path d="M34 58c0-20 10-30 26-30s26 10 26 30z" fill="' + L + '"/><circle cx="51" cy="46" r="2.800" fill="' + INK + '" stroke="none"/><circle cx="69" cy="46" r="2.800" fill="' + INK + '" stroke="none"/><ellipse cx="60" cy="52" rx="5" ry="3.400" fill="' + INK + '" stroke="none"/>',
+  wash: '<rect x="36" y="46" width="48" height="55" rx="13" fill="' + W + '"/><rect x="53" y="36" width="14" height="12" fill="' + T + '"/><path d="M52 36V24h22l7 5v5H67v2z" fill="' + T + '"/><circle cx="60" cy="75" r="14" fill="' + Y + '"/><path d="M60 65c5 6 7 9 7 12a7 7 0 0 1-14 0c0-3 2-6 7-12z" fill="' + W + '"/><circle cx="96" cy="34" r="8" fill="' + L + '"/><circle cx="106" cy="52" r="5" fill="' + L + '"/><circle cx="18" cy="52" r="6" fill="' + L + '"/>',
+  nails: '<path d="M73 14l7 5-30 62-9-3z" fill="' + W + '"/><path d="M47 14l-7 5 30 62 9-3z" fill="' + W + '"/><circle cx="60" cy="52" r="4.500" fill="' + Y + '"/><circle cx="38" cy="90" r="13" fill="' + T + '"/><circle cx="38" cy="90" r="6" fill="' + W + '"/><circle cx="82" cy="90" r="13" fill="' + T + '"/><circle cx="82" cy="90" r="6" fill="' + W + '"/>',
+  gauze: '<g transform="rotate(-10 46 68)"><rect x="16" y="38" width="58" height="58" rx="7" fill="' + W + '"/><path d="M16 52h58M16 67h58M16 82h58M30 38v58M45 38v58M60 38v58" fill="none" stroke="' + L + '" stroke-width="2.400"/></g><circle cx="86" cy="50" r="15" fill="' + W + '"/><circle cx="99" cy="68" r="13" fill="' + W + '"/><circle cx="82" cy="77" r="14" fill="' + W + '"/><path d="M80 46c4-3 9-3 12 1M93 66c3-2 7-1 9 1M76 75c3-2 8-2 11 1" fill="none" stroke-width="2.200"/>',
+  bodysuit: bs(W, T, heart(60, 58, 1.1, R)),
+  sleepsuit: '<path d="M42 12c6 9 30 9 36 0l22 11-7 24-12-5v34l5 22c2 4-2 6-8 6H66c-4 0-6-2-6-6 0 4-2 6-6 6H42c-6 0-10-2-8-6l5-22V42l-12 5-7-24z" fill="' + L + '"/><path d="M60 30v66" fill="none" stroke-width="3" stroke-dasharray="2 5"/><rect x="54" y="22" width="12" height="11" rx="3.500" fill="' + Y + '"/><circle cx="46" cy="98" r="3" fill="' + W + '" stroke="none"/><circle cx="74" cy="98" r="3" fill="' + W + '" stroke="none"/>',
+  jhabla: '<path d="M42 16c6 10 30 10 36 0l22 11-7 22-12-5v52H39V44l-12 5-7-22z" fill="' + C + '"/><path d="M45 21L80 66M76 21L56 48" fill="none" stroke-width="3"/><path d="M80 68c10-6 18-4 18 2s-8 6-18 2c-8 5-16 4-16-2s8-8 16-2z" fill="' + R + '"/><circle cx="48" cy="82" r="2.800" fill="' + T + '" stroke="none"/><circle cx="62" cy="88" r="2.800" fill="' + T + '" stroke="none"/><circle cx="52" cy="62" r="2.800" fill="' + T + '" stroke="none"/><circle cx="70" cy="80" r="2.800" fill="' + T + '" stroke="none"/>',
+  socks: sock(16, 14, Y, R) + sock(44, 30, L, W),
+  cap: '<path d="M22 76c0-32 16-50 38-50s38 18 38 50z" fill="' + Y + '"/><path d="M60 30v44M44 36c-6 12-8 24-8 40M76 36c6 12 8 24 8 40" fill="none" stroke-width="2.400" opacity=".55"/><rect x="16" y="70" width="88" height="22" rx="11" fill="' + W + '"/><path d="M32 74v14M46 74v14M60 74v14M74 74v14M88 74v14" fill="none" stroke-width="2.400" opacity=".5"/><circle cx="60" cy="22" r="9" fill="' + R + '"/>',
+  cardigan: '<path d="M42 16c6 8 30 8 36 0l22 12 2 52-14-2v26H32V78l-14 2 2-52z" fill="' + T + '"/><path d="M60 26v78" fill="none"/><path d="M47 18l13 22 13-22" fill="none" stroke="' + W + '" stroke-width="5"/><circle cx="68" cy="56" r="3.500" fill="' + Y + '"/><circle cx="68" cy="72" r="3.500" fill="' + Y + '"/><circle cx="68" cy="88" r="3.500" fill="' + Y + '"/><path d="M18 73l14-2M102 73l-14-2" fill="none" stroke-width="2.600" opacity=".6"/>',
+  doctor: tube('M32 14v30c0 18 12 28 28 28s28-10 28-28V14', 4.5, T) + '<circle cx="32" cy="13" r="6" fill="' + Y + '"/><circle cx="88" cy="13" r="6" fill="' + Y + '"/>' + tube('M60 72v10', 4.5, T) + '<circle cx="60" cy="94" r="13" fill="' + Y + '"/><circle cx="60" cy="94" r="6" fill="' + T + '"/>',
+  thermo: '<g transform="rotate(-32 60 60)"><rect x="8" y="46" width="104" height="28" rx="14" fill="' + W + '"/><rect x="22" y="52" width="42" height="16" rx="4" fill="' + L + '"/><text x="43" y="64.500" font-size="12" font-weight="800" text-anchor="middle" fill="' + INK + '" stroke="none" font-family="ui-monospace,Menlo,Consolas,monospace">36.8</text><circle cx="76" cy="60" r="5" fill="' + Y + '"/><rect x="92" y="50" width="20" height="20" rx="10" fill="' + T + '"/></g>',
+  saline: '<circle cx="40" cy="80" r="20" fill="' + L + '"/><path d="M52 66L82 32c3-3 9 0 7 5L80 57 58 77z" fill="' + W + '"/><path d="M26 74a14 14 0 0 1 8-9" fill="none" stroke="' + W + '" stroke-width="4"/><rect x="84" y="62" width="22" height="38" rx="7" fill="' + W + '"/><rect x="88" y="50" width="14" height="14" rx="4" fill="' + T + '"/><path d="M95 71c4 5 5 7 5 9a5 5 0 0 1-10 0c0-2 1-4 5-9z" fill="' + L + '"/>',
+  sanitizer: '<rect x="38" y="46" width="44" height="55" rx="12" fill="' + C + '"/><rect x="54" y="36" width="12" height="12" fill="' + T + '"/><path d="M54 36V22h20l7 5v5H67v4z" fill="' + T + '"/><path d="M60 58c6 7 9 11 9 15a9 9 0 0 1-18 0c0-4 3-8 9-15z" fill="' + L + '"/>' + spark(22, 42, 1, Y) + spark(98, 72, .9, Y) + spark(92, 28, .6, Y),
+  carseat: tube('M30 36C34 8 90 8 94 36', 5, Y) + '<path d="M26 100V62c0-24 16-38 36-38s38 14 38 38v20c0 12-8 18-20 18z" fill="' + T + '"/><path d="M38 90V66c0-14 10-24 24-24s24 10 24 24v14c0 6-4 10-10 10z" fill="' + W + '"/><path d="M52 44v26M72 44v26" fill="none" stroke="' + R + '" stroke-width="5"/><rect x="52" y="58" width="20" height="7" rx="3" fill="' + Y + '"/>',
+  stroller: '<path d="M28 58c0-20 14-32 34-32v32z" fill="' + R + '"/><path d="M26 58h58c0 22-12 32-30 32H46c-12 0-20-10-20-32z" fill="' + L + '"/>' + tube('M84 58l12-26h10', 4.500, T) + '<path d="M54 88l-14 8M70 88l18 8" fill="none"/><circle cx="36" cy="96" r="9" fill="' + W + '"/><circle cx="90" cy="96" r="9" fill="' + W + '"/><circle cx="36" cy="96" r="2.500" fill="' + INK + '" stroke="none"/><circle cx="90" cy="96" r="2.500" fill="' + INK + '" stroke="none"/>',
+  carrier: '<path d="M32 54c0-14 12-22 28-22s28 8 28 22v32c0 12-12 18-28 18S32 98 32 86z" fill="' + L + '"/><circle cx="60" cy="48" r="16" fill="' + S + '"/><path d="M53 49q3 3 6 0M63 49q3 3 6 0" fill="none" stroke-width="2.600"/><path d="M32 66c8 6 18 9 28 9s20-3 28-9v16c-8 6-18 9-28 9s-20-3-28-9z" fill="' + T + '"/>' + tube('M38 34c-10 12-12 30-6 46', 6, Y) + tube('M82 34c10 12 12 30 6 46', 6, Y),
+  diaperbag: tube('M44 48c0-26 32-26 32 0', 5, Y) + '<path d="M30 46h60l8 54H22z" fill="' + T + '"/><rect x="28" y="40" width="64" height="14" rx="6" fill="' + L + '"/><rect x="38" y="72" width="44" height="23" rx="7" fill="' + W + '"/><circle cx="60" cy="58" r="5" fill="' + Y + '"/>' + heart(60, 83, .6, R),
+  raincover: '<path d="M60 20V94c0 9-14 9-14 0" fill="none" stroke-width="5"/><path d="M15 64C15 34 36 18 60 18s45 16 45 46Q96 52 87 64Q78 52 69 64Q60 52 51 64Q42 52 33 64Q24 52 15 64z" fill="' + Y + '"/><path d="M60 18C48 28 44 44 44 62M60 18C72 28 76 44 76 62" fill="none" stroke-width="2.400" opacity=".55"/><path d="M98 80l-3 9M110 72l-3 9M16 78l-3 9" fill="none" stroke="' + T + '" stroke-width="4.500"/>',
+  docs: '<path d="M14 30c0-6 4-10 10-10h22l9 10h41c6 0 10 4 10 10v50c0 6-4 10-10 10H24c-6 0-10-4-10-10z" fill="' + T + '"/><rect x="24" y="30" width="72" height="50" rx="5" fill="' + W + '"/><path d="M34 42h34M34 51h46" fill="none" stroke="' + L + '" stroke-width="4"/><path d="M14 60c0-4 3-6 7-6h78c4 0 7 2 7 6v30c0 6-4 10-10 10H24c-6 0-10-4-10-10z" fill="' + Y + '"/>' + heart(60, 80, .8, R),
+  outfit: bs(C, R, heart(60, 58, 1.2, R)) + spark(100, 18, .8, Y) + spark(16, 14, .6, Y),
+  pouch: '<path d="M38 56V38c0-6 8-7 12 0v18z" fill="' + W + '"/><rect x="58" y="30" width="22" height="28" rx="5" fill="' + Y + '"/><rect x="18" y="52" width="84" height="48" rx="14" fill="' + L + '"/><path d="M26 66h60" fill="none" stroke-dasharray="3 5"/><rect x="84" y="58" width="12" height="15" rx="4" fill="' + Y + '"/><rect x="56" y="78" width="34" height="14" rx="5" fill="' + W + '"/>' + heart(40, 86, .9, R),
+  momkit: tube('M40 38c0-18 40-18 40 0', 5, T) + '<path d="M16 56c0-10 6-14 14-14h60c8 0 14 4 14 14v34c0 6-4 10-10 10H26c-6 0-10-4-10-10z" fill="' + Y + '"/><path d="M16 56c0-10 6-14 14-14h60c8 0 14 4 14 14z" fill="' + R + '"/>' + heart(60, 78, 1.25, W),
+  charger: '<rect x="62" y="14" width="40" height="72" rx="11" fill="' + W + '"/><rect x="68" y="23" width="28" height="48" rx="5" fill="' + T + '"/><path d="M84 31l-9 15h8l-4 14 12-18h-8z" fill="' + Y + '"/>' + tube('M62 76C40 76 50 98 30 98', 4.500, W) + '<rect x="10" y="89" width="22" height="17" rx="4" fill="' + T + '"/><path d="M17 89v-6M25 89v-6" fill="none"/>',
+  cloths: '<g transform="rotate(-14 60 64)"><rect x="24" y="44" width="62" height="50" rx="8" fill="' + L + '"/></g><g transform="rotate(8 60 64)"><rect x="30" y="38" width="62" height="50" rx="8" fill="' + Y + '"/></g><g transform="rotate(-3 60 64)"><rect x="26" y="30" width="62" height="50" rx="8" fill="' + W + '"/><path d="M36 44h42M36 56h42M36 68h24" fill="none" stroke="' + L + '" stroke-width="4"/></g>' + spark(86, 74, .7, T),
+  kurta: '<path d="M42 12c6 8 30 8 36 0l22 11-7 24-12-5v60H39V42l-12 5-7-24z" fill="' + W + '"/><path d="M48 17c5 7 19 7 24 0" fill="none" stroke="' + T + '" stroke-width="5"/><path d="M60 24v30" fill="none"/><circle cx="60" cy="32" r="2.600" fill="' + Y + '"/><circle cx="60" cy="42" r="2.600" fill="' + Y + '"/><circle cx="60" cy="52" r="2.600" fill="' + Y + '"/><path d="M39 90h42" fill="none" stroke="' + T + '" stroke-width="6"/>',
+  bloomers: '<rect x="22" y="28" width="76" height="14" rx="6" fill="' + R + '"/><path d="M24 42h72c3 18 3 34-4 46-8 8-18 6-24-4l-8-16-8 16c-6 10-16 12-24 4-7-12-7-28-4-46z" fill="' + W + '"/><circle cx="38" cy="58" r="3.200" fill="' + T + '" stroke="none"/><circle cx="52" cy="52" r="3.200" fill="' + T + '" stroke="none"/><circle cx="68" cy="52" r="3.200" fill="' + T + '" stroke="none"/><circle cx="82" cy="58" r="3.200" fill="' + T + '" stroke="none"/><circle cx="34" cy="72" r="3.200" fill="' + T + '" stroke="none"/><circle cx="86" cy="72" r="3.200" fill="' + T + '" stroke="none"/><path d="M30 84c4 6 10 6 14 0M76 84c4 6 10 6 14 0" fill="none" stroke-width="2.600"/>',
+  headband: '<ellipse cx="60" cy="68" rx="40" ry="24" fill="none" stroke="' + INK + '" stroke-width="22"/><ellipse cx="60" cy="68" rx="40" ry="24" fill="none" stroke="' + T + '" stroke-width="15"/><ellipse cx="60" cy="68" rx="40" ry="24" fill="none" stroke="' + W + '" stroke-width="2.400" stroke-dasharray="1 6" opacity=".9"/><path d="M60 38c-8-12-24-10-24 2s16 12 24 0z"  fill="' + R + '"/><path d="M60 38c8-12 24-10 24 2s-16 12-24 0z" fill="' + R + '"/><circle cx="60" cy="39" r="6" fill="' + Y + '"/>',
+  frock: '<path d="M44 12c4 8 28 8 32 0l16 8-4 16-10-3V50l20 52H22l20-52V33l-10 3-4-16z" fill="' + Y + '"/><rect x="40" y="46" width="40" height="8" rx="3" fill="' + R + '"/><circle cx="46" cy="76" r="3" fill="' + W + '" stroke="none"/><circle cx="62" cy="68" r="3" fill="' + W + '" stroke="none"/><circle cx="76" cy="80" r="3" fill="' + W + '" stroke="none"/><circle cx="54" cy="90" r="3" fill="' + W + '" stroke="none"/><circle cx="72" cy="94" r="3" fill="' + W + '" stroke="none"/><circle cx="34" cy="92" r="3" fill="' + W + '" stroke="none"/>',
+  facehim: '<circle cx="23" cy="68" r="8" fill="' + S + '"/><circle cx="97" cy="68" r="8" fill="' + S + '"/><path d="M26 114c0-10 14-18 34-18s34 8 34 18z" fill="' + T + '"/><circle cx="60" cy="64" r="36" fill="' + S + '"/><path d="M50 30c2-9 12-11 14-2 5-6 13-1 8 7" fill="none" stroke-width="3.500"/><path d="M43 64q5 5 10 0M67 64q5 5 10 0" fill="none" stroke-width="3"/><circle cx="40" cy="77" r="5" fill="' + R + '" opacity=".3" stroke="none"/><circle cx="80" cy="77" r="5" fill="' + R + '" opacity=".3" stroke="none"/><circle cx="60" cy="71" r="1.800" fill="' + INK + '" stroke="none"/><path d="M53 80q7 7 14 0" fill="none" stroke-width="3"/>',
+  faceher: '<circle cx="23" cy="68" r="8" fill="' + S + '"/><circle cx="97" cy="68" r="8" fill="' + S + '"/><path d="M26 114c0-10 14-18 34-18s34 8 34 18z" fill="' + R + '"/><circle cx="60" cy="64" r="36" fill="' + S + '"/><path d="M60 29c-9-13-27-10-26 2s17 12 26 0z" fill="' + Y + '"/><path d="M60 29c9-13 27-10 26 2s-17 12-26 0z" fill="' + Y + '"/><circle cx="60" cy="30" r="6" fill="' + R + '"/><path d="M43 64q5 5 10 0M67 64q5 5 10 0" fill="none" stroke-width="3"/><circle cx="40" cy="77" r="5" fill="' + R + '" opacity=".3" stroke="none"/><circle cx="80" cy="77" r="5" fill="' + R + '" opacity=".3" stroke="none"/><circle cx="60" cy="71" r="1.800" fill="' + INK + '" stroke="none"/><path d="M53 80q7 7 14 0" fill="none" stroke-width="3"/>'
+};
+var NOSHADOW = { facehim: 1, faceher: 1 };
+function art(id) {
+  var body = ART[id] || '';
+  var sh = NOSHADOW[id] ? '' : '<ellipse cx="60" cy="107" rx="32" ry="4" fill="' + INK + '" opacity=".09" stroke="none"/>';
+  return '<svg class="il" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' + sh + body + '</svg>';
+}
+
+var NI = {
+  overview: '<rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/>',
+  sleep: '<path d="M20.500 13.200A8.500 8.500 0 1 1 10.800 3.500a6.800 6.800 0 0 0 9.700 9.700z"/>',
+  feeding: '<path d="M10 3.500h4v3h-4z"/><path d="M8.500 8.500h7v10a2.500 2.500 0 0 1-2.500 2.500h-2a2.500 2.500 0 0 1-2.500-2.500z"/><path d="M8.500 13h7"/>',
+  diapering: '<path d="M3.500 6.500h17v4.500c0 5.500-3.800 9-8.500 9s-8.500-3.500-8.500-9z"/><path d="M3.500 10h17"/>',
+  bath: '<path d="M12 3.500c3.800 4.700 6 7.700 6 10.500a6 6 0 0 1-12 0c0-2.800 2.200-5.800 6-10.500z"/>',
+  clothing: '<path d="M8.500 3.500l-5 3 2 5 3-1v10h7v-10l3 1 2-5-5-3a3.500 3.500 0 0 1-7 0z"/>',
+  health: '<circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/>',
+  out: '<circle cx="8" cy="19" r="1.800"/><circle cx="17" cy="19" r="1.800"/><path d="M3.500 4.500h2.200l1.800 10.500h9.500"/><path d="M7 8.500h13a6.500 6.500 0 0 1-6.500 6.500"/>',
+  hospital: '<rect x="3.500" y="8.500" width="17" height="12" rx="3"/><path d="M9 8.500V7a3 3 0 0 1 6 0v1.500"/><path d="M12 12v5M9.500 14.500h5"/>',
+  special: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 17l-5.200 2.700 1-5.900-4.300-4.100 5.900-.8z"/>'
+};
+function ni(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (NI[id] || NI.special) + '</svg>'; }
+var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 12.500l4.200 4.200L18.500 7.500"/></svg>';
+var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+var PRINTI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.500h10V9"/><rect x="3.500" y="9" width="17" height="8" rx="2.500"/><path d="M7 14h10v6.500H7z"/></svg>';
+
+/* =====================================================================
+   Content
+   ===================================================================== */
+var CATS = [
+  { id: 'sleep',     name: 'Sleep',        art: 'crib',      tint: '#E3F2F1', lede: 'Safe sleep is where less really is more: a firm, flat bed, a snug sheet, and nothing else.' },
+  { id: 'feeding',   name: 'Feeding',      art: 'bottle',    tint: '#FFF6B8', lede: 'However you feed, a few small things make the first weeks calmer.' },
+  { id: 'diapering', name: 'Diapering',    art: 'diaper',    tint: '#FFE8DE', lede: 'You will do this about ten times a day. Set it up once, within arm\u2019s reach.' },
+  { id: 'bath',      name: 'Bath and care',art: 'tub',       tint: '#E3F2F1', lede: 'Newborns need very little: warm water, soft cloths and a dry cord stump.' },
+  { id: 'clothing',  name: 'Clothing',     art: 'bodysuit',  tint: '#FFF6B8', lede: 'Soft, loose and easy to change. One extra layer on top of what you wear, never bundled.' },
+  { id: 'health',    name: 'Health',       art: 'thermo',    tint: '#FFE8DE', lede: 'A couple of small tools and one phone number matter more than a cabinet of products.' },
+  { id: 'out',       name: 'Out and about',art: 'carseat',   tint: '#E3F2F1', lede: 'The car seat is the one purchase you cannot skip. The rest can wait.' },
+  { id: 'hospital',  name: 'Hospital bag', art: 'pouch',     tint: '#FFF6B8', lede: 'Pack by week 36 so an early start never means a scramble.' },
+  { id: 'special',   name: 'Just for',     art: 'frock',     tint: '#FFE8DE', lede: 'Almost everything is the same for boys and girls. These few things are the difference.' }
+];
+var PRI = { must: 'Must-have', good: 'Good to have', nice: 'Nice to have' };
+
+function I(id, cat, pri, wk, a, name, qty, why, look, note, g) {
+  return { id: id, cat: cat, pri: pri, wk: wk, art: a, name: name, qty: qty, why: why, look: look, note: note || null, g: g || null };
+}
+var ITEMS = [
+  // Sleep
+  I('crib', 'sleep', 'must', 32, 'crib', 'Crib or bassinet with a firm, flat mattress', '1',
+    'Babies sleep safest on their back, alone, on a firm, flat surface. It is the biggest sleep-safety decision you control.',
+    'A safety-certified model. The mattress should not dip when you press it and should fit snugly with no gaps. Keep it in your room for the first months: the AAP advises sharing a room, not a bed.'),
+  I('sheets', 'sleep', 'must', 32, 'sheet', 'Fitted sheets', '3',
+    'Only a snug fitted sheet belongs in the sleep space. Leaks and spit-ups mean frequent changes: one on, one in the wash, one spare.',
+    'Soft cotton with elastic all the way round so it cannot bunch up.'),
+  I('swaddle', 'sleep', 'good', 32, 'swaddle', 'Thin cotton swaddles and a sleep sack', '3 swaddles, 1 sack',
+    'A snug swaddle settles many newborns. A wearable sleep sack replaces loose blankets, which should stay out of the crib.',
+    'Breathable muslin (mulmul) suits Mumbai heat. Stop swaddling as soon as your baby starts trying to roll.'),
+  I('protector', 'sleep', 'good', 32, 'protector', 'Waterproof mattress protector', '2',
+    'Leaks reach the mattress first. A protector lets you wash one layer instead of replacing a mattress.',
+    'A thin, fitted protector only. Never a loose plastic sheet or an extra soft layer.'),
+  I('nightlight', 'sleep', 'nice', 36, 'nightlight', 'Dim night light', '1',
+    'Lets you feed and change at 2 a.m. without bright lights that wake baby fully.',
+    'Warm, dim light, plugged in well out of baby\u2019s reach.'),
+  // Feeding
+  I('burp', 'feeding', 'must', 32, 'burp', 'Soft cotton burp cloths', '8 to 12',
+    'Spit-up happens every day. Cloths protect your clothes and keep laundry manageable.',
+    'Absorbent muslin squares or soft old cotton work as well as anything labeled for babies.'),
+  I('nursebra', 'feeding', 'good', 36, 'bra', 'Nursing bras and breast pads', '3 bras, 1 box of pads',
+    'Front-opening cups make feeding easier, and pads catch leaks as your milk comes in.',
+    'Buy in the last weeks and go a little roomy. Your size changes after the birth.'),
+  I('nipple', 'feeding', 'good', 36, 'cream', 'Nipple cream', '1 tube',
+    'Soothes tender skin in the first weeks while you and baby learn to latch.',
+    'Choose one made for nursing mothers.'),
+  I('nursepillow', 'feeding', 'nice', 36, 'pillow', 'Feeding pillow', '1',
+    'Takes the weight off your arms and back during long feeds.',
+    'For feeding only. Never put baby to sleep on it, and keep it out of the crib.'),
+  I('bottles', 'feeding', 'good', 36, 'bottle', 'Starter bottles, brush and sterilizer', '2 to 3 bottles',
+    'Even if you plan to breastfeed, a clean bottle is handy for expressed milk or if your doctor advises topping up.',
+    'Small bottles with slow-flow teats. Sterilize everything before first use.'),
+  I('pump', 'feeding', 'nice', 36, 'pump', 'Breast pump', '1',
+    'Lets someone else give a feed so you can sleep a longer stretch, and helps if you return to work.',
+    'Many parents wait to see how feeding goes first. A manual pump is enough to begin with.'),
+  // Diapering
+  I('diapers', 'diapering', 'must', 32, 'diaper', 'Newborn diapers, plus the next size up', '2 packs newborn, 1 pack small',
+    'Expect around ten changes a day in the early weeks. Babies outgrow newborn size fast, so do not over-stock it.',
+    'A soft waistband you can fold down below the cord stump until it falls off.',
+    { him: 'Point his penis down before you fasten the diaper, so leaks do not climb the waistband.' }),
+  I('wipes', 'diapering', 'must', 32, 'wipes', 'Fragrance-free, alcohol-free wipes', '3 to 4 packs',
+    'Newborn skin is thin and reacts easily. Plain wipes, or warm water on cotton, are the gentlest.',
+    'Look for \u201cfragrance-free\u201d and \u201calcohol-free\u201d on the pack.',
+    { her: 'Always wipe front to back. It keeps bacteria away and lowers the risk of urinary infections.' }),
+  I('rash', 'diapering', 'good', 32, 'rashcream', 'Diaper rash cream', '1 tube',
+    'A thin layer at changes forms a barrier against wetness. Changing often is still the best prevention.',
+    'Zinc-oxide or petroleum-jelly based. If a rash lingers, call your pediatrician.'),
+  I('pad', 'diapering', 'good', 32, 'changepad', 'Changing pad with washable covers', '1 pad, 3 covers',
+    'A wipe-clean surface anywhere in the house. Covers get soiled often, so keep spares. You do not need a changing table.',
+    'Never leave baby alone on it, not even for a second. Even newborns can surprise you by rolling.'),
+  I('bin', 'diapering', 'nice', 36, 'bin', 'Lidded diaper bin', '1',
+    'Keeps smells in and the nursery fresh.',
+    'A plain lidded bin with liners works as well as a special one.'),
+  // Bath and care
+  I('tub', 'bath', 'good', 36, 'tub', 'Baby bath tub', '1',
+    'A small tub is safer and warmer than a big basin. Use sponge baths until the cord stump falls off, then switch to the tub.',
+    'Sloped and non-slip. Shallow warm water only, and never leave baby alone, even briefly.'),
+  I('towels', 'bath', 'must', 32, 'towel', 'Hooded towels and soft washcloths', '2 towels, 6 cloths',
+    'A hooded towel wraps baby warm straight after a bath. Washcloths double up for sponge baths.',
+    'Soft cotton, big enough to wrap all the way round.'),
+  I('wash', 'bath', 'good', 32, 'wash', 'Mild baby wash', '1 bottle',
+    'Newborn skin is delicate. One gentle product for hair and body is all you need.',
+    'Tear-free and fragrance-free. Plain water is enough for the face.'),
+  I('nails', 'bath', 'good', 36, 'nails', 'Baby nail clippers or file', '1',
+    'Newborn nails are sharp and grow fast. Scratches on the face are common.',
+    'Round-tipped clippers or a soft file. Trim while baby is asleep or calm.'),
+  I('gauze', 'bath', 'good', 36, 'gauze', 'Sterile gauze and cotton wool', '1 pack each',
+    'Cord care is simple: keep the stump clean and dry. It falls off by itself, usually within one to three weeks.',
+    'Clean with gauze and plain water only. Never pull the stump off, even if it hangs by a thread.'),
+  // Clothing
+  I('bodysuits', 'clothing', 'must', 32, 'bodysuit', 'Cotton bodysuits', '6 to 8',
+    'Your everyday layer. Spit-ups and leaks mean several changes a day.',
+    'Envelope neckline and snaps at the bottom. Buy newborn and 0 to 3 month sizes, and wash once before first wear.'),
+  I('sleepsuits', 'clothing', 'must', 32, 'sleepsuit', 'Zip or snap sleepsuits', '4 to 6',
+    'Footed one-pieces keep feet covered and make night changes quick.',
+    'Two-way zips are easiest in the dark.'),
+  I('jhabla', 'clothing', 'good', 32, 'jhabla', 'Mulmul tie-up tops (jhablas)', '4 to 6',
+    'Soft, light and loose around the tummy, so nothing rubs the cord stump. Nothing to pull over the head.',
+    'Tie loosely at the side.'),
+  I('socks', 'clothing', 'good', 32, 'socks', 'Socks and mittens', '4 pairs socks, 3 pairs mittens',
+    'Hands and feet lose heat quickly, and mittens keep tiny nails off baby\u2019s face.',
+    'Skip them on hot days if baby feels warm.'),
+  I('caps', 'clothing', 'good', 36, 'cap', 'Soft cotton caps', '2',
+    'Keeps a newborn warm in the first hours and outdoors.',
+    'Take it off once baby is warm and indoors, and never leave one on for sleep.'),
+  I('cardigan', 'clothing', 'nice', 36, 'cardigan', 'Light cardigan or jacket', '2',
+    'Air-conditioned rooms and cool evenings call for one extra layer, which is about what a newborn needs beyond an adult.',
+    'Feel baby\u2019s chest or neck, not hands, to tell if they are too warm or too cool.'),
+  // Health
+  I('doctor', 'health', 'must', 28, 'doctor', 'Choose a pediatrician', 'Pick 1',
+    'You want someone to call, and a first visit booked, before the first night at home.',
+    'Check distance from home, ties with your hospital, and how they handle questions by phone or message.'),
+  I('thermo', 'health', 'must', 32, 'thermo', 'Digital thermometer', '1',
+    'In a baby under 3 months, a temperature of 38\u00B0C (100.4\u00B0F) or higher means calling the doctor right away. You need a reliable reading.',
+    'Digital. Ask your pediatrician to show you how to take a rectal reading, and use that thermometer for nothing else.'),
+  I('saline', 'health', 'good', 36, 'saline', 'Saline drops and nasal aspirator', '1 each',
+    'Tiny noses block easily, and young babies breathe mostly through the nose.',
+    'A drop or two of saline first to loosen mucus. Keep suction gentle and brief.'),
+  I('sanitizer', 'health', 'nice', 36, 'sanitizer', 'Hand sanitizer by the door', '1',
+    'A newborn\u2019s immune system is still learning. Clean hands before anyone holds baby is the simplest protection.',
+    'Soap and water is better when hands are visibly dirty.'),
+  // Out and about
+  I('carseat', 'out', 'must', 32, 'carseat', 'Rear-facing infant car seat', '1',
+    'The AAP advises every baby to ride rear-facing from the very first ride home, and to stay rear-facing as long as the seat allows.',
+    'Install it in the back seat weeks before the due date and have it checked. Never use it in a front seat with an active airbag. Move baby to a flat bed once you arrive.'),
+  I('stroller', 'out', 'good', 36, 'stroller', 'Stroller or pram that lies flat', '1',
+    'Newborns need to lie flat. Many strollers only recline part way.',
+    'A lie-flat seat or bassinet attachment, a one-hand fold and a big canopy.'),
+  I('carrier', 'out', 'nice', 36, 'carrier', 'Baby carrier or wrap', '1',
+    'Hands-free closeness at home, and many babies settle faster when held close.',
+    'Keep baby\u2019s face visible, chin off the chest and nose clear. Check the weight range.'),
+  I('bag', 'out', 'good', 36, 'diaperbag', 'Diaper bag, packed', '1',
+    'Keeps everything for a day out in one place: 5 to 6 diapers, wipes, a change of clothes and a changing pad.',
+    'Wide opening, wipe-clean lining, and a strap that stays on your shoulder.'),
+  I('raincover', 'out', 'nice', 36, 'raincover', 'Stroller rain cover and sun shade', '1 each',
+    'Monsoon showers and harsh sun both make outings hard. A cover keeps baby dry and shaded.',
+    'Check it fits your stroller model before buying.'),
+  // Hospital bag
+  I('docs', 'hospital', 'must', 36, 'docs', 'Document folder', '1',
+    'Admission, discharge and baby\u2019s records go smoother when everything is in one place.',
+    'ID, insurance papers, scan reports and hospital forms, with copies. Add the newborn screening reports after birth.'),
+  I('outfit', 'hospital', 'must', 36, 'outfit', 'Going-home outfit', '2 sizes',
+    'Babies can be smaller or larger than expected. Pack newborn and 0 to 3 month sizes, plus a spare for leaks.',
+    'Soft, simple, and easy to put on over a diaper.'),
+  I('pouch', 'hospital', 'good', 36, 'pouch', 'Baby\u2019s hospital pouch', '1',
+    'Hospitals vary in what they supply, so ask yours and pack the rest: about 12 newborn diapers, wipes, a swaddle and a cap.',
+    'Pack it separately so your partner can grab it in a second.'),
+  I('momkit', 'hospital', 'good', 36, 'momkit', 'Your recovery kit', '1 bag',
+    'Comfort matters after birth: front-open nightwear, maternity pads, a nursing bra, toiletries and slippers.',
+    'Ask your hospital what it provides before you buy.'),
+  I('charger', 'hospital', 'nice', 36, 'charger', 'Long charging cable and power bank', '1 each',
+    'Sockets are often far from the bed, and your phone will be busy with calls, photos and updates.',
+    'A cable of two meters or more.'),
+  // Just for him
+  I('cloths', 'special', 'good', 32, 'cloths', 'Small cloths for diaper changes', '4 to 6',
+    'Air makes babies pee mid-change, and boys are famous for it. A small cloth over him keeps you, the pad and his clothes dry.',
+    'Muslin squares or cut-down soft cotton are perfect.', null, 'him'),
+  I('kurta', 'special', 'nice', 36, 'kurta', 'Soft cotton kurta set', '1',
+    'One festive outfit for the first family function. Cotton keeps embroidery off his skin.',
+    'Choose a soft lining and no scratchy trims at the neck.', null, 'him'),
+  // Just for her
+  I('bloomers', 'special', 'good', 32, 'bloomers', 'Bloomers for frocks', '3 to 4',
+    'Frocks ride up. Bloomers cover the diaper neatly and keep her comfortable.',
+    'Soft cotton with a gentle waistband and leg elastic.', null, 'her'),
+  I('headband', 'special', 'nice', 36, 'headband', 'Soft wide headbands', '2',
+    'A little style for photos and outings.',
+    'Wide and stretchy, never tight. Take it off before sleep, and never leave baby alone wearing one.', null, 'her'),
+  I('frock', 'special', 'nice', 36, 'frock', 'Soft cotton frock set', '1',
+    'One festive outfit for the first family function. Cotton keeps frills off her skin.',
+    'Choose a soft lining and no scratchy trims at the neck.', null, 'her')
+];
+var KNOWN = {}; ITEMS.forEach(function (i) { KNOWN[i.id] = 1; });
+
+var SOURCES = [
+  ['AAP: safe sleep recommendations', 'https://www.aap.org/safesleep'],
+  ['AAP HealthyChildren: rear-facing car seats', 'https://www.healthychildren.org/English/safety-prevention/on-the-go/pages/Rear-facing-Car-Seats-for-Infants-Toddlers.aspx'],
+  ['MedlinePlus: umbilical cord care', 'https://medlineplus.gov/ency/article/001926.htm'],
+  ['KidsHealth: diapering your baby', 'https://kidshealth.org/en/parents/diapering.html'],
+  ['Brigham and Women\u2019s: fever in a newborn', 'https://healthlibrary.brighamandwomens.org/90,P02662']
+];
+
+/* =====================================================================
+   State
+   ===================================================================== */
+var KEY = 'beforebaby.v1';
+var st = { g: null, done: {}, scope: 'all' };
+try {
+  var j = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (j) {
+    if (j.g === 'him' || j.g === 'her' || j.g === 'any') st.g = j.g;
+    if (j.scope === 'must') st.scope = 'must';
+    if (j.done && typeof j.done === 'object') for (var k in j.done) if (j.done[k] === true && KNOWN[k]) st.done[k] = true;
+  }
+} catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+function vis() { return ITEMS.filter(function (i) { return !i.g || i.g === st.g; }); }
+function cats() { return CATS.filter(function (c) { return c.id !== 'special' || st.g === 'him' || st.g === 'her'; }); }
+function catName(c) { return c.id === 'special' ? (st.g === 'her' ? 'Just for her' : 'Just for him') : c.name; }
+function catArt(c) { return c.id === 'special' ? (st.g === 'her' ? 'frock' : 'cloths') : c.art; }
+function cnt(cid) {
+  var l = vis().filter(function (i) { return i.cat === cid; });
+  return { t: l.length, d: l.filter(function (i) { return st.done[i.id]; }).length };
+}
+function who() { return st.g === 'him' ? 'him' : st.g === 'her' ? 'her' : 'baby'; }
+function whoLabel() { return st.g === 'him' ? 'For him' : st.g === 'her' ? 'For her' : 'For baby'; }
+function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+var $ = function (s) { return document.querySelector(s); };
+var elW = $('#welcome'), elA = $('#app'), elN = $('#nav'), elP = $('#page');
+
+/* =====================================================================
+   Welcome
+   ===================================================================== */
+function showWelcome() {
+  document.title = 'Before Baby: what to buy, and why';
+  var nHim = ITEMS.filter(function (i) { return !i.g || i.g === 'him'; }).length;
+  var nHer = ITEMS.filter(function (i) { return !i.g || i.g === 'her'; }).length;
+  elW.innerHTML =
+    '<div class="w-top"><span class="w-mark"><svg width="18" height="18" viewBox="-20 -18 40 36" aria-hidden="true"><path d="M0 14C-24-3-14-22 0-11 14-22 24-3 0 14Z" fill="#FBE813"/></svg></span><span>Before Baby</span>' +
+    (st.g ? '<button class="w-back" data-act="back">Back to my list</button>' : '') + '</div>' +
+    '<div class="w-main"><h1>Who are we getting ready for?</h1>' +
+    '<p class="w-sub">Pick one. You get the full shopping list, illustrated, with a reason for every item.</p>' +
+    '<div class="w-cards">' +
+      '<button class="pick him" data-pick="him" aria-pressed="' + (st.g === 'him') + '"><span class="face">' + art('facehim').replace('<svg ', '<svg width="92" height="92" ') + '</span><span class="t">Him</span><span class="s">' + nHim + ' things to get</span></button>' +
+      '<button class="pick her" data-pick="her" aria-pressed="' + (st.g === 'her') + '"><span class="face">' + art('faceher').replace('<svg ', '<svg width="92" height="92" ') + '</span><span class="t">Her</span><span class="s">' + nHer + ' things to get</span></button>' +
+    '</div>' +
+    '<button class="w-neutral" data-pick="any">Keep it neutral instead</button></div>' +
+    '<div class="w-foot"><span>Free. No sign-up. Your ticks are saved on this device.</span><span>Checked against AAP, MedlinePlus and KidsHealth guidance.</span></div>';
+  elA.hidden = true; elW.hidden = false;
+  document.body.style.background = '#FBE813';
+  window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   App shell
+   ===================================================================== */
+function renderNav(active) {
+  var l = vis(), done = l.filter(function (i) { return st.done[i.id]; }).length, pct = l.length ? Math.round(done / l.length * 100) : 0;
+  var faceId = st.g === 'her' ? 'faceher' : 'facehim';
+  var avBg = st.g === 'her' ? '#FFE8DE' : st.g === 'any' ? '#FBE813' : '#E3F2F1';
+  var avArt = st.g === 'any' ? '<svg width="20" height="20" viewBox="-20 -18 40 36" aria-hidden="true"><path d="M0 14C-24-3-14-22 0-11 14-22 24-3 0 14Z" fill="#151309"/></svg>' : art(faceId).replace('<svg ', '<svg width="34" height="34" ');
+  var list = '<a class="nl" href="#/" data-nav="overview"' + (active === 'overview' ? ' aria-current="page"' : '') + '><span class="ni">' + ni('overview') + '</span><span class="nt">Overview</span><span class="nc"></span></a>';
+  cats().forEach(function (c) {
+    var n = cnt(c.id);
+    list += '<a class="nl" href="#/' + c.id + '" data-nav="' + c.id + '"' + (active === c.id ? ' aria-current="page"' : '') + '><span class="ni">' + ni(c.id) + '</span><span class="nt">' + catName(c) + '</span><span class="nc' + (n.d === n.t ? ' full' : '') + '">' + (n.d === n.t ? '\u2713' : n.d + '/' + n.t) + '</span></a>';
+  });
+  elN.innerHTML =
+    '<div class="nav-top"><a class="brand" href="#/"><i><svg width="16" height="16" viewBox="-20 -18 40 36" aria-hidden="true"><path d="M0 14C-24-3-14-22 0-11 14-22 24-3 0 14Z" fill="#151309"/></svg></i>Before Baby</a>' +
+    '<button class="who" data-act="change" aria-label="' + whoLabel() + '. Change who this list is for"><span class="av" style="background:' + avBg + '">' + avArt + '</span><span class="wt">' + whoLabel() + '</span><span class="sw">Change</span></button></div>' +
+    '<nav class="nav-list" aria-label="Sections">' + list + '</nav>' +
+    '<div class="nav-foot"><div class="nf-row"><span>Ready</span><span class="js-prog">' + done + ' of ' + l.length + '</span></div><div class="bar"><i class="js-bar" style="width:' + pct + '%"></i></div></div>';
+  var a = elN.querySelector('[aria-current=page]');
+  if (a && window.matchMedia('(max-width:959px)').matches) {
+    var sc = elN.querySelector('.nav-list'); if (sc) sc.scrollLeft = Math.max(0, a.offsetLeft - 24);
+  }
+}
+function updateChrome() {
+  var l = vis(), done = l.filter(function (i) { return st.done[i.id]; }).length, pct = l.length ? Math.round(done / l.length * 100) : 0;
+  elN.querySelectorAll('.nl[data-nav]').forEach(function (a) {
+    var id = a.getAttribute('data-nav'); if (id === 'overview') return;
+    var n = cnt(id), c = a.querySelector('.nc');
+    c.textContent = n.d === n.t ? '\u2713' : n.d + '/' + n.t; c.classList.toggle('full', n.d === n.t);
+  });
+  var p = elN.querySelector('.js-prog'); if (p) p.textContent = done + ' of ' + l.length;
+  var b = elN.querySelector('.js-bar'); if (b) b.style.width = pct + '%';
+  var rg = elP.querySelector('.js-ring'); if (rg) { rg.style.strokeDashoffset = (326.7 * (1 - pct / 100)).toFixed(1); elP.querySelector('.js-pct').textContent = pct + '%'; elP.querySelector('.js-of').textContent = done + ' of ' + l.length; }
+  var ey = elP.querySelector('.js-ey'); if (ey && ey.dataset.cat) { var n2 = cnt(ey.dataset.cat); ey.textContent = n2.d + ' of ' + n2.t + ' ready'; }
+  elP.querySelectorAll('.room[data-room]').forEach(function (r) { var n3 = cnt(r.dataset.room); r.querySelector('small').textContent = n3.d + ' of ' + n3.t; r.querySelector('.bar i').style.width = (n3.t ? n3.d / n3.t * 100 : 0) + '%'; });
+}
+
+function chips(it) {
+  return '<div class="chips"><span class="chip ' + it.pri + '">' + PRI[it.pri] + '</span><span class="chip">' + it.qty + '</span><span class="chip">Get by week ' + it.wk + '</span></div>';
+}
+function tileFor(it) {
+  var c = CATS.filter(function (x) { return x.id === it.cat; })[0];
+  return '<div class="tile" style="--tint:' + c.tint + '">' + art(it.art) + '<span class="tick">' + CHECK + '</span></div>';
+}
+function card(it, idx) {
+  var done = !!st.done[it.id];
+  var note = it.note && it.note[st.g];
+  return '<article class="card" data-id="' + it.id + '" data-done="' + done + '" style="--i:' + Math.min(idx, 8) + '">' +
+    tileFor(it) +
+    '<div class="body"><div class="head"><h3>' + it.name + '</h3>' + chips(it) + '</div><div class="rest">' +
+    '<p class="why">' + it.why + '</p>' +
+    (note ? '<p class="note"><b>For ' + who() + '</b>' + note + '</p>' : '') +
+    (it.look ? '<button class="more" aria-expanded="false" aria-controls="l-' + it.id + '">What to look for' + CHEV + '</button><div class="lookw" id="l-' + it.id + '"><div><p class="look">' + it.look + '</p></div></div>' : '') +
+    '</div></div>' +
+    '<button class="check" role="checkbox" aria-checked="' + done + '" aria-label="Got: ' + it.name.replace(/"/g, '') + '">' + CHECK + '</button></article>';
+}
+
+function renderOverview() {
+  document.title = 'Before Baby: your list for ' + who();
+  var l = vis(), done = l.filter(function (i) { return st.done[i.id]; }).length, pct = l.length ? Math.round(done / l.length * 100) : 0;
+  var mustLeft = l.filter(function (i) { return i.pri === 'must' && !st.done[i.id]; });
+  var next = mustLeft.slice().sort(function (a, b) { return a.wk - b.wk; }).slice(0, 4);
+  var resume = cats().filter(function (c) { var n = cnt(c.id); return n.d < n.t; })[0];
+  var rows = next.length ? next.map(function (it) {
+    var c = CATS.filter(function (x) { return x.id === it.cat; })[0];
+    return '<div class="row" data-id="' + it.id + '" data-done="false"><div class="tile" style="--tint:' + c.tint + '">' + art(it.art) + '</div><div><h3>' + it.name + '</h3><div class="chips"><span class="chip must">Get by week ' + it.wk + '</span><span class="chip">' + it.qty + '</span></div></div><button class="check qc" role="checkbox" aria-checked="false" aria-label="Got: ' + it.name + '">' + CHECK + '</button></div>';
+  }).join('') : '<div class="done-note"><span>All must-haves are done. Lovely. The rest is nice to have.</span></div>';
+  var rooms = cats().map(function (c) {
+    var n = cnt(c.id);
+    return '<a class="room" data-room="' + c.id + '" href="#/' + c.id + '"><div class="tile" style="--tint:' + c.tint + '">' + art(catArt(c)) + '</div><b>' + catName(c) + '<small>' + n.d + ' of ' + n.t + '</small></b><div class="bar"><i style="width:' + (n.t ? n.d / n.t * 100 : 0) + '%"></i></div></a>';
+  }).join('');
+  elP.innerHTML = '<div class="wrap">' +
+    '<section class="hero" style="--i:0"><div class="ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle class="tr" cx="74" cy="74" r="52"/><circle class="pg js-ring" cx="74" cy="74" r="52" stroke-dasharray="326.7" stroke-dashoffset="' + (326.7 * (1 - pct / 100)).toFixed(1) + '"/></svg><div class="rt"><b class="js-pct">' + pct + '%</b><span class="js-of">' + done + ' of ' + l.length + '</span></div></div>' +
+    '<div><p class="eyebrow">Your list</p><h1>Ready for ' + who() + '.</h1><p class="lede">Every item has a reason beside it, so you can skip anything that does not fit your life. Start with the must-haves.</p>' +
+    '<div class="actions">' + (resume ? '<a class="btn primary" href="#/' + resume.id + '">' + (done ? 'Continue with ' : 'Start with ') + catName(resume) + ARROW + '</a>' : '') + '<button class="btn" data-act="print">' + PRINTI + 'Print list</button></div></div></section>' +
+    '<section class="blk" style="--i:1"><h2>Start with these</h2><div class="rows">' + rows + '</div></section>' +
+    '<section class="blk" style="--i:2"><h2>Everything, by room</h2><div class="rooms">' + rooms + '</div></section>' +
+    '<section class="blk src" style="--i:3"><h2>How this was checked</h2>Safety points follow published guidance from these sources.<ul>' +
+    SOURCES.map(function (s) { return '<li><a href="' + s[1] + '" target="_blank" rel="noopener noreferrer">' + s[0] + '</a></li>'; }).join('') +
+    '</ul><p>This is general guidance, not medical advice. Your pediatrician\u2019s advice comes first. Week numbers are a suggested pace, counted in weeks of pregnancy.</p></section></div>';
+}
+
+function renderCategory(c) {
+  document.title = catName(c) + ' | Before Baby';
+  var all = vis().filter(function (i) { return i.cat === c.id; });
+  var must = all.filter(function (i) { return i.pri === 'must'; });
+  var shown = st.scope === 'must' && must.length ? must : all;
+  var n = cnt(c.id);
+  var cs = cats(), idx = cs.indexOf(c), pv = cs[idx - 1], nx = cs[idx + 1];
+  var lede = c.id === 'special' ? (st.g === 'her' ? 'Almost everything is the same for boys and girls. These few things are the difference for her.' : 'Almost everything is the same for boys and girls. These few things are the difference for him.') : c.lede;
+  elP.innerHTML = '<div class="wrap">' +
+    '<header class="ph" style="--i:0"><p class="eyebrow js-ey" data-cat="' + c.id + '">' + n.d + ' of ' + n.t + ' ready</p><h1>' + catName(c) + '</h1><p class="lede">' + lede + '</p>' +
+    (must.length && must.length < all.length ? '<div class="seg" role="group" aria-label="Show"><button data-scope="all" aria-pressed="' + (st.scope === 'all') + '">Everything<small>' + all.length + '</small></button><button data-scope="must" aria-pressed="' + (st.scope === 'must') + '">Must-haves<small>' + must.length + '</small></button></div>' : '') +
+    '</header><div class="list">' + shown.map(function (it, i) { return card(it, i + 1); }).join('') + '</div>' +
+    '<nav class="pager" aria-label="Next section">' +
+    (pv ? '<a class="pv" href="#/' + pv.id + '"><small>Previous</small><b>' + catName(pv) + '</b></a>' : '<a class="pv" href="#/"><small>Back to</small><b>Overview</b></a>') +
+    (nx ? '<a class="nx" href="#/' + nx.id + '"><small>Next</small><b>' + catName(nx) + '</b></a>' : '<a class="nx" href="#/"><small>All done here</small><b>Back to overview</b></a>') +
+    '</nav></div>';
+}
+
+/* =====================================================================
+   Router and events
+   ===================================================================== */
+function route() {
+  var h = (location.hash || '').replace(/^#\/?/, '');
+  if (!st.g || h === 'welcome') { showWelcome(); return; }
+  elW.hidden = true; elA.hidden = false;
+  document.body.style.background = '';
+  var c = cats().filter(function (x) { return x.id === h; })[0];
+  renderNav(c ? c.id : 'overview');
+  if (c) renderCategory(c); else renderOverview();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  var pick = t.closest('[data-pick]');
+  if (pick) { st.g = pick.getAttribute('data-pick'); save(); if (location.hash === '#/' || location.hash === '') route(); else location.hash = '#/'; return; }
+  var act = t.closest('[data-act]');
+  if (act) {
+    var a = act.getAttribute('data-act');
+    if (a === 'change') location.hash = '#/welcome';
+    else if (a === 'back') location.hash = '#/';
+    else if (a === 'print') { buildPrint(); window.print(); }
+    return;
+  }
+  var chk = t.closest('.check');
+  if (chk) {
+    var host = chk.closest('[data-id]'); var id = host.getAttribute('data-id');
+    var on = !st.done[id]; if (on) st.done[id] = true; else delete st.done[id]; save();
+    document.querySelectorAll('[data-id="' + id + '"]').forEach(function (n) {
+      n.setAttribute('data-done', on); var b = n.querySelector('.check'); if (b) b.setAttribute('aria-checked', on);
+    });
+    updateChrome(); return;
+  }
+  var more = t.closest('.more');
+  if (more) {
+    var open = more.getAttribute('aria-expanded') !== 'true';
+    more.setAttribute('aria-expanded', open);
+    var w = document.getElementById(more.getAttribute('aria-controls')); if (w) w.classList.toggle('open', open);
+    return;
+  }
+  var sc = t.closest('[data-scope]');
+  if (sc) { st.scope = sc.getAttribute('data-scope'); save(); var y = window.scrollY; var h = (location.hash || '').replace(/^#\/?/, ''); var c = cats().filter(function (x) { return x.id === h; })[0]; if (c) { renderCategory(c); elP.querySelectorAll('.wrap>*').forEach(function (n) { n.style.animation = 'none'; }); window.scrollTo(0, y); } return; }
+});
+
+function buildPrint() {
+  var out = '<h1>Before Baby: list for ' + who() + '</h1><p class="pl">Tick items off as you go. Week numbers count weeks of pregnancy.</p>';
+  cats().forEach(function (c) {
+    var l = vis().filter(function (i) { return i.cat === c.id; });
+    out += '<h2>' + catName(c) + '</h2><ul>' + l.map(function (i) {
+      return '<li><i></i><div><b>' + i.name + '</b> (' + i.qty + ', ' + PRI[i.pri].toLowerCase() + ', by week ' + i.wk + ')<span>' + i.why + '</span></div></li>';
+    }).join('') + '</ul>';
+  });
+  $('#print').innerHTML = out;
+}
+window.addEventListener('beforeprint', buildPrint);
+
+route();
+})();
+</script>
+</body>
+</html>
