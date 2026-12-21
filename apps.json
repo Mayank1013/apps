@@ -29,8 +29,7 @@
     "description": "Interactive product-vision walkthrough of the Virtual Relationship Manager.",
     "date": "2026-12-20",
     "tag": "Concept",
-    "icon": "app",
-    "url": "https://claude.ai/artifact/UNLVgQkkh6mKYisien6Udb"
+    "icon": "app"
   },
   {
     "name": "HDFC Life VRM",
@@ -38,17 +37,7 @@
     "description": "The first version of the VRM vision experience.",
     "date": "2026-11-30",
     "tag": "Concept",
-    "icon": "app",
-    "url": "https://claude.ai/artifact/F6wsbdjo5vYMBcnZexVtz9"
-  },
-  {
-    "name": "Partner signal orchestration",
-    "slug": "partner-signal-orchestration",
-    "description": "Concept for orchestrating partner signals in health insurance.",
-    "date": "2026-12-12",
-    "tag": "Concept",
-    "icon": "app",
-    "url": "https://claude.ai/artifact/AABjRvgWiYHFVSN47mRMXy"
+    "icon": "app"
   },
   {
     "name": "Complaints Snapshot",
@@ -56,8 +45,7 @@
     "description": "Case workspace prototype for the SRO team.",
     "date": "2026-12-10",
     "tag": "Prototype",
-    "icon": "app",
-    "url": "https://claude.ai/artifact/KXWa1RFv4S5ZBC5bvfoBDB"
+    "icon": "app"
   },
   {
     "name": "Complaint Predictor",
@@ -65,17 +53,7 @@
     "description": "Complaint predictor and forecaster for servicing.",
     "date": "2026-12-09",
     "tag": "Prototype",
-    "icon": "app",
-    "url": "https://claude.ai/artifact/AfUffEXNfb8ZhE86kADV86"
-  },
-  {
-    "name": "Project Execution OS",
-    "slug": "project-execution-os",
-    "description": "Project tracker with weekly status reports.",
-    "date": "2026-12-15",
-    "tag": "Tracker",
-    "icon": "app",
-    "url": "https://claude.ai/artifact/UCAT8s3tiuTpo2HVT71JNa"
+    "icon": "app"
   },
   {
     "name": "Agent quality score",
@@ -83,7 +61,6 @@
     "description": "Agent quality score and new business controls.",
     "date": "2026-12-04",
     "tag": "Concept",
-    "icon": "app",
-    "url": "https://claude.ai/artifact/SwzudUoE8e8nE8vFgrTpLS"
+    "icon": "app"
   }
 ]

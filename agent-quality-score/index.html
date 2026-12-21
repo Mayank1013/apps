@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent quality score and new business controls</title>
+<style>
+/* Layout: one column of bordered cards. Band colours carry state; blue carries actions and the score line. */
+:root{
+  color-scheme:light;
+  --page:#f0f2f4; --card:#fff; --line:#d6dae0; --text:#181b1f; --muted:#5a626d;
+  --accent:#1d57c9; --field:#fff; --up:#1a6b2b; --down:#b0241c;
+  --b0:#1b5e20; --on0:#fff;    --t0:#cde2d0;
+  --b1:#8bc34a; --on1:#14260a; --t1:#e9f5d9;
+  --b2:#f5b301; --on2:#2b1d00; --t2:#fdefc6;
+  --b3:#ea730c; --on3:#1f0d00; --t3:#fce0c6;
+  --b4:#c62828; --on4:#fff;    --t4:#f6d4d4;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#101215; --card:#1a1d22; --line:#333942; --text:#e8eaed; --muted:#a0a8b3;
+    --accent:#8ab0ff; --field:#12151a; --up:#7ed58d; --down:#ff938b;
+    --b0:#2e7d32; --on0:#fff;    --t0:#12301d;
+    --b1:#9ccc65; --on1:#10220a; --t1:#27361b;
+    --b2:#ffbe26; --on2:#261a00; --t2:#3a2f0f;
+    --b3:#fb8c2e; --on3:#220f00; --t3:#402711;
+    --b4:#c93a36; --on4:#fff;    --t4:#421b1d;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#101215; --card:#1a1d22; --line:#333942; --text:#e8eaed; --muted:#a0a8b3;
+  --accent:#8ab0ff; --field:#12151a; --up:#7ed58d; --down:#ff938b;
+  --b0:#2e7d32; --on0:#fff;    --t0:#12301d;
+  --b1:#9ccc65; --on1:#10220a; --t1:#27361b;
+  --b2:#ffbe26; --on2:#261a00; --t2:#3a2f0f;
+  --b3:#fb8c2e; --on3:#220f00; --t3:#402711;
+  --b4:#c93a36; --on4:#fff;    --t4:#421b1d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:14px/1.5 var(--sans)}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0 0 6px;font-size:24px;line-height:1.25;text-wrap:balance}
+h2{margin:0 0 12px;font-size:16px;line-height:1.3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+button,input{font:inherit;color:inherit}
+input[type=number]{font-family:var(--mono);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 6px;min-height:34px}
+button{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 14px;min-height:34px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pill{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:700;background:var(--solid);color:var(--on);white-space:nowrap}
+.band-0{--solid:var(--b0);--on:var(--on0)} .band-1{--solid:var(--b1);--on:var(--on1)} .band-2{--solid:var(--b2);--on:var(--on2)}
+.band-3{--solid:var(--b3);--on:var(--on3)} .band-4{--solid:var(--b4);--on:var(--on4)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <style>header p{margin:0;color:var(--muted);max-width:75ch}</style>
+  <h1>Agent quality score and new business controls</h1>
+  <p>Every agent starts with a good score. Complaints, early claims and early lapses pull it down, while clean business and persistency lift it. The band the score falls in decides the controls applied at new business (NB) login.</p>
+</header>
+
+<section class="card" aria-labelledby="h-score">
+  <style>
+    .score-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .score{font:700 56px/1 var(--mono);font-variant-numeric:tabular-nums}
+    .score-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+    .score-side small{font-size:12px;color:var(--muted)}
+    .gauge{position:relative;margin:16px 0 4px;height:18px}
+    .segments{display:flex;height:100%;border-radius:5px;overflow:hidden}
+    .segments span{flex:none;background:var(--solid)}
+    .segments span + span{border-left:2px solid var(--card)}
+    .marker{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:var(--text);border-radius:2px;box-shadow:0 0 0 2px var(--card)}
+    @media (prefers-reduced-motion:no-preference){.marker{transition:left .35s ease}}
+    .scale{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted)}
+    .cutoffs{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+    .cutoffs label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+    .cutoffs input{width:76px}
+    .cutoffs > span{color:var(--muted)}
+    @media (max-width:520px){
+      .cutoffs{display:grid;grid-template-columns:1fr 1fr}
+      .cutoffs label{flex-direction:column;align-items:stretch;gap:2px}
+      .cutoffs input{width:100%}
+      .cutoffs > span{grid-column:1 / -1}
+    }
+  </style>
+  <h2 id="h-score">Agent score</h2>
+  <div class="score-row">
+    <div class="score" id="score"></div>
+    <div class="score-side">
+      <span class="pill" id="bandPill"></span>
+      <small id="lastChange"></small>
+    </div>
+  </div>
+  <div class="gauge" id="gauge" role="img">
+    <div class="segments" id="segments"></div>
+    <div class="marker" id="marker"></div>
+  </div>
+  <div class="scale"><span>300</span><span>900</span></div>
+  <div class="cutoffs">
+    <label for="cut0">Excellent from <input id="cut0" type="number" min="310" max="890" step="10" autocomplete="off"></label>
+    <label for="cut1">Good from <input id="cut1" type="number" min="310" max="890" step="10" autocomplete="off"></label>
+    <label for="cut2">Watch from <input id="cut2" type="number" min="310" max="890" step="10" autocomplete="off"></label>
+    <label for="cut3">Poor from <input id="cut3" type="number" min="310" max="890" step="10" autocomplete="off"></label>
+    <span>Critical below that</span>
+  </div>
+  <div class="sr-only" id="announce" aria-live="polite"></div>
+</section>
+
+<div class="cols">
+  <style>
+    .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    @media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+    .events{list-style:none;margin:0 0 14px;padding:0}
+    .events li{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+    .events input{width:100%;text-align:right}
+    #chart{display:block;width:100%;height:auto}
+    #chart text{font-family:var(--mono);fill:var(--muted)}
+    #chart .z0{fill:var(--t0)} #chart .z1{fill:var(--t1)} #chart .z2{fill:var(--t2)} #chart .z3{fill:var(--t3)} #chart .z4{fill:var(--t4)}
+    #chart .grid{stroke:var(--card);stroke-width:1.5}
+    #chart .trend{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+    #chart .dot{fill:var(--accent);stroke:var(--card);stroke-width:2}
+    #chart .hit{fill:transparent}
+    #chart .value{fill:var(--text);font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4;stroke-linejoin:round}
+    .log{list-style:none;margin:10px 0 0;padding:0 8px 0 0;max-height:190px;overflow-y:auto;border-top:1px solid var(--line)}
+    .log li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+    .log .change{font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+    .log .up{color:var(--up)} .log .down{color:var(--down)} .log .flat,.log .empty{color:var(--muted)}
+  </style>
+
+  <section class="card" aria-labelledby="h-events">
+    <h2 id="h-events">Log a business event</h2>
+    <ul class="events" id="events"></ul>
+    <button type="button" id="reset">Reset to 750</button>
+  </section>
+
+  <section class="card" aria-labelledby="h-history">
+    <h2 id="h-history">Score history</h2>
+    <svg id="chart" viewBox="0 0 640 230" role="img"></svg>
+    <ol class="log" id="log" tabindex="0" aria-label="Last 12 events, newest first"></ol>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="h-controls">
+  <style>
+    .banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+    .triggers{list-style:none;margin:6px 0 12px;padding:0}
+    .triggers li{padding:9px 0;border-bottom:1px solid var(--line)}
+    .triggers strong{margin-right:10px}
+    .triggers .none{color:var(--muted)}
+    .foot{margin:0;font-size:12px;color:var(--muted)}
+  </style>
+  <h2 id="h-controls">New business login controls</h2>
+  <div class="banner">
+    <span class="pill" id="ctrlPill"></span>
+    <span id="ctrlText"></span>
+  </div>
+  <ul class="triggers" id="triggers"></ul>
+  <p class="foot">PCVC mode follows the band: Link based, Selfie, Self recording, then Interactive as the score falls.</p>
+</section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var START = 750, MIN = 300, MAX = 900;
+
+  /* Bands, best first. Each has exactly one PCVC mode. */
+  var BANDS = [
+    { key: "excellent", name: "Excellent", pcvc: "Link based" },
+    { key: "good",      name: "Good",      pcvc: "Link based" },
+    { key: "watch",     name: "Watch",     pcvc: "Selfie" },
+    { key: "poor",      name: "Poor",      pcvc: "Self recording" },
+    { key: "critical",  name: "Critical",  pcvc: "Interactive" }
+  ];
+
+  var EVENTS = [
+    { name: "Clean policy issued",             delta: 3 },
+    { name: "13th month persistency achieved", delta: 10 },
+    { name: "Complaint-free quarter",          delta: 20 },
+    { name: "Complaint logged",                delta: -40 },
+    { name: "Senior citizen complaint",        delta: -60 },
+    { name: "Early claim",                     delta: -30 },
+    { name: "Early lapse",                     delta: -15 }
+  ];
+
+  var TRIGGERS = [
+    { key: "every",   name: "Every case", baseline: true },
+    { key: "income",  name: "Income to premium ratio is high" },
+    { key: "ulip",    name: "Senior citizen, ULIP" },
+    { key: "ppt",     name: "Senior citizen, PPT" },
+    { key: "ewi",     name: "EWI High" },
+    { key: "multi",   name: "More than 3 policies in 6 months" },
+    { key: "red",     name: "Agent track record, Red branch" },
+    { key: "product", name: "Specific product version" }
+  ];
+
+  /* c("pcvc ch wc") -> { pcvc:true, ch:true, rh:false, zh:false, wc:true } */
+  function c(list) {
+    var on = list.split(" ");
+    var out = {};
+    ["pcvc", "ch", "rh", "zh", "wc"].forEach(function (k) { out[k] = on.indexOf(k) > -1; });
+    return out;
+  }
+  var ALL = "pcvc ch rh zh wc";
+
+  var CONTROLS = {
+    excellent: {
+      every: c(""), income: c(""), ulip: c("ch"), ppt: c("ch"),
+      ewi: c("pcvc wc"), multi: c("pcvc"), red: c(""), product: c("pcvc")
+    },
+    good: {
+      every: c(""), income: c("ch"), ulip: c("pcvc ch wc"), ppt: c("pcvc ch wc"),
+      ewi: c("pcvc wc"), multi: c("pcvc"), red: c(""), product: c("pcvc ch wc")
+    },
+    watch: {
+      every: c(""), income: c("pcvc ch"), ulip: c("pcvc ch rh wc"), ppt: c("pcvc ch rh wc"),
+      ewi: c("pcvc wc"), multi: c("pcvc ch"), red: c(ALL), product: c("pcvc ch rh wc")
+    },
+    poor: {
+      every: c("pcvc wc"), income: c("pcvc ch rh"), ulip: c(ALL), ppt: c(ALL),
+      ewi: c("pcvc ch rh wc"), multi: c("pcvc ch rh wc"), red: c(ALL), product: c(ALL)
+    },
+    critical: {
+      every: c("pcvc ch rh wc"), income: c(ALL), ulip: c(ALL), ppt: c(ALL),
+      ewi: c(ALL), multi: c(ALL), red: c(ALL), product: c(ALL)
+    }
+  };
+
+  var score = START;
+  var history = [];                    // { name, delta, after }
+  var cuts = [800, 700, 600, 500];     // minimum score for Excellent, Good, Watch, Poor
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function signed(n) { return n > 0 ? "+" + n : String(n); }
+
+  function bandIndex(s) {
+    for (var i = 0; i < cuts.length; i++) if (s >= cuts[i]) return i;
+    return 4;
+  }
+  function bandRange(i) {
+    var lo = i === 4 ? MIN : cuts[i];
+    var hi = i === 0 ? MAX : cuts[i - 1] - 1;
+    return lo + "–" + hi;
+  }
+
+  /* Keep cut-offs within 310–890, strictly descending and at least 10 apart.
+     The value just edited wins; its neighbours are pushed out of the way. */
+  function setCut(i, raw) {
+    var v = String(raw).trim() === "" ? NaN : Number(raw);
+    if (!isFinite(v)) v = cuts[i];
+    cuts[i] = clamp(Math.round(v), 310 + (3 - i) * 10, 890 - i * 10);
+    for (var up = i - 1; up >= 0; up--) cuts[up] = Math.max(cuts[up], cuts[up + 1] + 10);
+    for (var dn = i + 1; dn < 4; dn++) cuts[dn] = Math.min(cuts[dn], cuts[dn - 1] - 10);
+  }
+  function writeCuts() {
+    cuts.forEach(function (v, i) { $("cut" + i).value = v; });
+  }
+
+  function describe(k, mode) {
+    var parts = [];
+    if (k.pcvc) parts.push("PCVC: " + mode);
+    var approvals = ["ch", "rh", "zh"].filter(function (a) { return k[a]; })
+      .map(function (a) { return a.toUpperCase(); });
+    if (approvals.length) parts.push("Line certification: " + approvals.join(" + "));
+    if (k.wc) parts.push("Welcome calling");
+    return parts;
+  }
+
+  function renderScore() {
+    var bi = bandIndex(score);
+    $("score").textContent = score;
+    $("bandPill").textContent = BANDS[bi].name;
+    $("bandPill").className = "pill band-" + bi;
+    $("lastChange").textContent = history.length
+      ? signed(history[history.length - 1].delta) + " from last event"
+      : "Start of journey";
+
+    var edges = [MIN, cuts[3], cuts[2], cuts[1], cuts[0], MAX];
+    var segs = $("segments");
+    segs.textContent = "";
+    for (var j = 0; j < 5; j++) {
+      var band = 4 - j;
+      var s = document.createElement("span");
+      s.className = "band-" + band;
+      s.style.width = ((edges[j + 1] - edges[j]) / (MAX - MIN) * 100) + "%";
+      s.title = BANDS[band].name + ": " + bandRange(band);
+      segs.appendChild(s);
+    }
+    $("marker").style.left = ((score - MIN) / (MAX - MIN) * 100) + "%";
+    $("gauge").setAttribute("aria-label", "Score " + score + " on a scale of 300 to 900, " + BANDS[bi].name + " band");
+  }
+
+  function renderChart() {
+    var svg = $("chart");
+    var W = 640, H = 230;
+    var shown = svg.getBoundingClientRect().width || W;
+    var fs = clamp(11 * W / shown, 11, 22);          // keeps labels about 11px on screen
+    var L = fs * 2.4, R = fs, T = fs * 0.8, B = fs * 1.8;
+    var steps = Math.max(6, history.length);
+    function x(i) { return L + i / steps * (W - L - R); }
+    function y(v) { return T + (MAX - v) / (MAX - MIN) * (H - T - B); }
+
+    var out = "";
+    var edges = [MAX].concat(cuts, [MIN]);
+    for (var i = 0; i < 5; i++) {
+      out += '<rect class="z' + i + '" x="' + L + '" y="' + y(edges[i]) + '" width="' + (W - L - R) +
+             '" height="' + (y(edges[i + 1]) - y(edges[i])) + '"/>';
+    }
+    cuts.forEach(function (v) {
+      out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>';
+    });
+
+    /* Y labels, nudged apart when cut-offs sit close together */
+    var gap = fs * 0.95;
+    var ly = edges.map(y);
+    for (var a = 1; a < ly.length; a++) ly[a] = Math.max(ly[a], ly[a - 1] + gap);
+    ly[ly.length - 1] = Math.min(ly[ly.length - 1], y(MIN));
+    for (var b = ly.length - 2; b >= 0; b--) ly[b] = Math.min(ly[b], ly[b + 1] - gap);
+    edges.forEach(function (v, n) {
+      out += '<text x="' + (L - 6) + '" y="' + (ly[n] + fs * 0.35) + '" font-size="' + fs + '" text-anchor="end">' + v + '</text>';
+    });
+
+    var pts = [START].concat(history.map(function (h) { return h.after; }));
+    var last = pts.length - 1;
+    if (last > 0) {
+      out += '<polyline class="trend" points="' +
+             pts.map(function (v, n) { return x(n) + "," + y(v); }).join(" ") + '"/>';
+    }
+    out += '<circle class="dot" cx="' + x(last) + '" cy="' + y(pts[last]) + '" r="' + (fs * 0.45) + '"/>';
+
+    var vy = y(pts[last]) - fs * 0.8;
+    if (vy < fs) vy = y(pts[last]) + fs * 1.5;
+    var anchor = x(last) > W - R - fs * 2 ? "end" : (last === 0 ? "start" : "middle");
+    out += '<text class="value" x="' + x(last) + '" y="' + vy + '" font-size="' + (fs * 1.15) +
+           '" text-anchor="' + anchor + '">' + pts[last] + '</text>';
+
+    out += '<text x="' + L + '" y="' + (H - fs * 0.4) + '" font-size="' + fs + '">start</text>';
+    out += '<text x="' + (W - R) + '" y="' + (H - fs * 0.4) + '" font-size="' + fs +
+           '" text-anchor="end">events applied: ' + history.length + '</text>';
+
+    /* hover targets for each point */
+    var hitR = Math.max(4, Math.min(fs * 0.8, (W - L - R) / steps / 2));
+    pts.forEach(function (v, n) {
+      var tip = n === 0 ? "Start: " + v
+        : n + ". " + history[n - 1].name + ": " + signed(history[n - 1].delta) + " → " + v;
+      out += '<circle class="hit" cx="' + x(n) + '" cy="' + y(v) + '" r="' + hitR + '"><title>' + tip + '</title></circle>';
+    });
+
+    svg.innerHTML = out;
+    svg.setAttribute("aria-label", "Score history. " + history.length + " events applied, current score " + pts[last] + ".");
+  }
+
+  function renderLog() {
+    var log = $("log");
+    log.textContent = "";
+    if (!history.length) {
+      var empty = document.createElement("li");
+      empty.className = "empty";
+      empty.textContent = "No events yet. Apply one on the left.";
+      log.appendChild(empty);
+      return;
+    }
+    history.slice(-12).reverse().forEach(function (h) {
+      var li = document.createElement("li");
+      var name = document.createElement("span");
+      var change = document.createElement("span");
+      name.textContent = h.name;
+      change.textContent = signed(h.delta) + " → " + h.after;
+      change.className = "change " + (h.delta > 0 ? "up" : h.delta < 0 ? "down" : "flat");
+      li.appendChild(name);
+      li.appendChild(change);
+      log.appendChild(li);
+    });
+    log.scrollTop = 0;
+  }
+
+  function renderControls() {
+    var bi = bandIndex(score), band = BANDS[bi];
+    $("ctrlPill").textContent = band.name + " band";
+    $("ctrlPill").className = "pill band-" + bi;
+    $("ctrlText").textContent = "Score " + score + " falls in " + bandRange(bi) + ". PCVC mode: " + band.pcvc + ".";
+
+    var list = $("triggers");
+    list.textContent = "";
+    TRIGGERS.forEach(function (t) {
+      var parts = describe(CONTROLS[band.key][t.key], band.pcvc);
+      if (t.baseline && !parts.length) return;
+      var li = document.createElement("li");
+      var name = document.createElement("strong");
+      var text = document.createElement("span");
+      name.textContent = t.name;
+      text.textContent = parts.length ? parts.join(" · ") : "No extra control";
+      if (!parts.length) text.className = "none";
+      li.appendChild(name);
+      li.appendChild(document.createTextNode(" "));
+      li.appendChild(text);
+      list.appendChild(li);
+    });
+  }
+
+  function render() {
+    renderScore();
+    renderChart();
+    renderLog();
+    renderControls();
+  }
+  function announce() {
+    $("announce").textContent = "Score " + score + ", " + BANDS[bandIndex(score)].name + " band.";
+  }
+
+  EVENTS.forEach(function (ev, i) {
+    var li = document.createElement("li");
+    var label = document.createElement("label");
+    var input = document.createElement("input");
+    var button = document.createElement("button");
+    label.htmlFor = input.id = "ev" + i;
+    label.textContent = ev.name;
+    input.type = "number";
+    input.step = "1";
+    input.autocomplete = "off";
+    input.value = ev.delta;
+    button.type = "button";
+    button.textContent = "Apply";
+    button.setAttribute("aria-label", "Apply " + ev.name);
+    button.addEventListener("click", function () {
+      var raw = input.value.trim();
+      var delta = raw !== "" && Number.isInteger(Number(raw)) ? Number(raw) : ev.delta;
+      var before = score;
+      score = clamp(before + delta, MIN, MAX);
+      history.push({ name: ev.name, delta: score - before, after: score });
+      render();
+      announce();
+    });
+    li.appendChild(label);
+    li.appendChild(input);
+    li.appendChild(button);
+    $("events").appendChild(li);
+  });
+
+  $("reset").addEventListener("click", function () {
+    score = START;
+    history = [];
+    render();
+    announce();
+  });
+
+  [0, 1, 2, 3].forEach(function (i) {
+    $("cut" + i).addEventListener("change", function () {
+      setCut(i, this.value);
+      writeCuts();
+      render();
+      announce();
+    });
+  });
+
+  writeCuts();
+  render();
+
+  var chartWidth = $("chart").getBoundingClientRect().width;
+  window.addEventListener("resize", function () {
+    var w = $("chart").getBoundingClientRect().width;
+    if (w !== chartWidth) { chartWidth = w; renderChart(); }
+  });
+})();
+</script>
+</body>
+</html>

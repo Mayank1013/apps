@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VRM · Virtual Relationship Manager · concept</title>
+<meta name="claude:search" content="An app-style vision site for VRM, a customer-level intelligence layer for a life insurer. Two pages. Vision: text on the left and one live white-clay 3D model on the right; slides zoom into one customer moment, the Customer 360 profile, the four-question brain, what happens after a call and an inbound WhatsApp chat. Moments and path: all 34 moments by life stage and the three stages (VSM, VEM, VRM) they go live in, with what each moment needs. Clean blue and white, one fixed colour per channel. Concept draft.">
+<meta name="description" content="Concept: VRM decides whom to reach, how and about what, then hands each moment to the right agent, channel or person.">
+<meta name="color-scheme" content="light">
+<link rel="preload" href="fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside class="side" id="side" aria-label="Pages">
+    <div class="rail-mark" aria-hidden="true" title="VRM · Virtual Relationship Manager. Concept draft, figures are illustrative.">VRM</div>
+    <div class="logo" id="logo">
+      <img src="assets/hdfc-life-logo.png" alt="HDFC Life" onerror="this.remove();document.getElementById('logoFallback').hidden=false">
+      <span class="logo-fallback" id="logoFallback" hidden><b>HDFC Life</b></span>
+    </div>
+    <div class="brandline"><b>VRM</b> · Virtual Relationship Manager</div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <p class="draft">Concept draft. Figures are illustrative.</p>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="icon-btn" id="burger" type="button" aria-label="Open menu"></button>
+      <span class="tb-t" id="tbTitle">VRM</span>
+      <span class="tag">Concept</span>
+    </div>
+    <header class="phead">
+      <div>
+        <h1 id="ptitle"></h1>
+        <p id="psub"></p>
+      </div>
+      <div class="pactions" id="pactions"></div>
+    </header>
+    <section class="page" id="page" tabindex="-1"></section>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="iso.js"></script>
+<script src="panels.js"></script>
+<script src="panels-a.js"></script>
+<script src="panels-b.js"></script>
+<script src="story.js"></script>
+<script src="moments.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
