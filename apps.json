@@ -5,39 +5,39 @@
     "description": "Test app that proves the publish pipeline works.",
     "date": "2026-12-20",
     "tag": "Test",
-    "icon": "spark"
+    "art": "hello"
   },
   {
     "name": "Before Baby",
     "slug": "before-baby",
-    "description": "Illustrated him/her newborn shopping list, with a reason for every item.",
+    "description": "Illustrated newborn shopping list, with reasons.",
     "date": "2026-12-20",
     "tag": "Checklist",
-    "icon": "heart"
+    "art": "baby"
   },
   {
     "name": "Download",
     "slug": "download",
-    "description": "Files made by Claude, ready to download to your laptop.",
+    "description": "Files made by Claude, ready to download.",
     "date": "2026-12-21",
     "tag": "Files",
-    "icon": "download"
+    "art": "download"
   },
   {
     "name": "VRM concept",
     "slug": "vrm-concept",
-    "description": "Interactive product-vision walkthrough of the Virtual Relationship Manager.",
+    "description": "Interactive vision of the Virtual Relationship Manager.",
     "date": "2026-12-20",
     "tag": "Concept",
-    "icon": "app"
+    "art": "vrm"
   },
   {
     "name": "HDFC Life VRM",
     "slug": "hdfc-life-vrm",
-    "description": "The first version of the VRM vision experience.",
+    "description": "First version of the VRM vision experience.",
     "date": "2026-11-30",
     "tag": "Concept",
-    "icon": "app"
+    "art": "vrm"
   },
   {
     "name": "Complaints Snapshot",
@@ -45,7 +45,7 @@
     "description": "Case workspace prototype for the SRO team.",
     "date": "2026-12-10",
     "tag": "Prototype",
-    "icon": "app"
+    "art": "snapshot"
   },
   {
     "name": "Complaint Predictor",
@@ -53,7 +53,7 @@
     "description": "Complaint predictor and forecaster for servicing.",
     "date": "2026-12-09",
     "tag": "Prototype",
-    "icon": "app"
+    "art": "forecast"
   },
   {
     "name": "Agent quality score",
@@ -61,6 +61,6 @@
     "description": "Agent quality score and new business controls.",
     "date": "2026-12-04",
     "tag": "Concept",
-    "icon": "app"
+    "art": "gauge"
   }
 ]
