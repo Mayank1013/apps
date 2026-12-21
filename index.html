@@ -253,9 +253,11 @@
   function card(app, featured) {
     var li = el('li');
     var a = el('a', 'doc' + (featured ? ' featured' : ''));
-    a.href = encodeURIComponent(app.slug) + '/';
+    var external = /^https:\/\//.test(app.url || '');
+    a.href = external ? app.url : encodeURIComponent(app.slug) + '/';
+    if (external) { a.target = '_blank'; a.rel = 'noopener'; }
     a.setAttribute('data-hue', String(hash(app.slug) % 4 + 1));
-    a.setAttribute('aria-label', 'Open ' + app.name);
+    a.setAttribute('aria-label', 'Open ' + app.name + (external ? ' (opens in a new tab)' : ''));
 
     var art = el('div', 'art');
     art.setAttribute('aria-hidden', 'true');
@@ -271,7 +273,7 @@
 
     var foot = el('div', 'foot-row');
     var when = fmtDate(app.date);
-    foot.appendChild(el('span', 'meta', (featured ? 'Latest' + (when ? ' \u00b7 ' : '') : '') + when));
+    foot.appendChild(el('span', 'meta', (featured ? 'Latest' + (when ? ' \u00b7 ' : '') : '') + when + (external ? ' \u00b7 on Claude' : '')));
     var go = el('span', 'go');
     go.setAttribute('aria-hidden', 'true');
     go.innerHTML = ICONS.arrow;
