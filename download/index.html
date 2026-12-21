@@ -5,76 +5,236 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Download · Apps</title>
 <meta name="description" content="Files made by Claude, ready to download.">
+<meta name="theme-color" content="#F6F5F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
 <style>
   :root {
-    --bg: #F7F6F3; --surface: #FFFFFF; --ink: #15151A; --muted: #6C6C75;
-    --line: #E6E4DE; --accent: #1F6F5B; --accent-ink: #FFFFFF; --tag: #EEF3F1;
+    --bg: #F6F5F1; --surface: #FFFFFF; --ink: #14171A; --muted: #62656D; --line: #E7E5DE;
+    --grid: rgba(20, 23, 26, 0.05);
+    --accent: #1F6F5B; --feat: #1F6F5B;
+    --c1: #1F6F5B; --c2: #4C5FD5; --c3: #C9772B; --c4: #C2476D;
+    --deepen: #000; --deepen-pct: 68%;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0F1012; --surface: #17181B; --ink: #F2F2F0; --muted: #9A9AA3;
-            --line: #26272B; --accent: #4FD1A5; --accent-ink: #0F1012; --tag: #1E2522; }
+    :root {
+      --bg: #0E0F11; --surface: #16181B; --ink: #F1F1EE; --muted: #9B9EA7; --line: #25282C;
+      --grid: rgba(255, 255, 255, 0.04);
+      --accent: #4FD1A5; --feat: #14463A;
+      --c1: #4FD1A5; --c2: #8B98F2; --c3: #F0A25A; --c4: #F07FA0;
+      --deepen: transparent; --deepen-pct: 100%;
+    }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
+    margin: 0; min-height: 100vh; display: grid; grid-template-columns: 72px 1fr;
+    background: var(--bg); color: var(--ink);
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 640px; margin: 0 auto; padding: 56px 24px 96px; }
-  .back { display: inline-block; margin-bottom: 28px; color: var(--muted); text-decoration: none; font-size: 15px; }
-  .back:hover { color: var(--accent); }
-  .back:focus-visible, .get:focus-visible, .help a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
-  header { margin-bottom: 36px; }
-  h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 8px; }
-  header p { margin: 0; color: var(--muted); }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  li.file {
-    display: flex; align-items: center; gap: 16px; padding: 16px 18px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  /* A faint grid that fades out away from the top, so the page has texture but no noise. */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 60% 0%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(ellipse 90% 70% at 60% 0%, #000 0%, transparent 78%);
   }
-  .tag {
-    flex: none; width: 52px; height: 52px; display: grid; place-items: center;
-    border-radius: 12px; background: var(--tag); color: var(--accent);
-    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+
+  /* Left rail */
+  .rail {
+    position: sticky; top: 0; height: 100vh; height: 100dvh; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 0;
+    background: var(--surface); border-right: 1px solid var(--line);
   }
-  .info { flex: 1; min-width: 0; }
-  .name { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-  .note { color: var(--muted); font-size: 15px; margin-top: 1px; }
-  .meta { margin-top: 4px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .mark {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent); margin: 10px 0 22px;
+  }
+  .rail-link {
+    position: relative; width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 12px; color: var(--muted); text-decoration: none; transition: background .15s, color .15s;
+  }
+  .rail-link svg, .get svg, .badge svg {
+    fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .rail-link svg { width: 20px; height: 20px; }
+  .rail-link:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+  .rail-link[aria-current="page"] { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
+  .rail-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rail-link .lbl { display: none; }
+  .rail-link::after {
+    content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%);
+    padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg);
+    font-size: 12.5px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s;
+  }
+  .rail-link:hover::after, .rail-link:focus-visible::after { opacity: 1; }
+  .rail .push { margin-top: auto; }
+
+  /* Page */
+  main { width: 100%; max-width: 1000px; margin: 0 auto; padding: 64px 48px 96px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 36px; }
+  h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.025em; font-weight: 650; margin: 0 0 8px; }
+  .head p { margin: 0; color: var(--muted); max-width: 44ch; }
+  .count { color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; padding-bottom: 4px; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+  /* Document card */
+  .doc {
+    --h: var(--c1); --card: var(--surface);
+    --h-ink: color-mix(in srgb, var(--h) var(--deepen-pct), var(--deepen));
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .doc[data-hue="2"] { --h: var(--c2); }
+  .doc[data-hue="3"] { --h: var(--c3); }
+  .doc[data-hue="4"] { --h: var(--c4); }
+  .doc:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -18px color-mix(in srgb, var(--h) 55%, transparent); }
+  .art {
+    height: 96px; color: var(--h); opacity: .5;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
+  }
+  .art svg { display: block; width: 100%; height: 100%; }
+  .badge {
+    position: absolute; left: 22px; top: 74px; width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 50%; background: var(--card); color: var(--h-ink); border: 1px solid var(--line);
+    box-shadow: 0 0 0 6px var(--card);
+  }
+  .badge svg { width: 20px; height: 20px; }
+  .body { padding: 36px 22px 0; }
+  .name { font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; overflow-wrap: anywhere; }
+  .pill {
+    display: inline-block; margin-top: 10px; padding: 4px 9px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+    background: color-mix(in srgb, var(--h) 12%, transparent); color: var(--h); color: var(--h-ink);
+  }
+  .note { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .meta { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .actions {
+    margin-top: auto; padding: 20px 22px 22px; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 8px;
+  }
   .get {
-    flex: none; display: inline-block; padding: 10px 18px; border-radius: 999px;
-    background: var(--accent); color: var(--accent-ink); text-decoration: none;
-    font-weight: 600; font-size: 15px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px;
+    border-radius: 14px; text-decoration: none; color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 6%, transparent); transition: background .15s;
   }
-  .get:hover { filter: brightness(1.08); }
-  .empty { color: var(--muted); padding: 8px 2px; }
-  .help { margin-top: 40px; color: var(--muted); font-size: 14px; }
-  .help a { color: var(--accent); text-decoration: none; font-weight: 500; }
-  @media (max-width: 480px) {
-    li.file { flex-wrap: wrap; }
-    .info { flex-basis: calc(100% - 68px); }
-    .get { margin-left: 68px; }
+  .get:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+  .get.primary { background: color-mix(in srgb, var(--h) 13%, transparent); color: var(--h-ink); }
+  .get.primary:hover { background: color-mix(in srgb, var(--h) 22%, transparent); }
+  .get:focus-visible { outline: 2px solid var(--h-ink); outline-offset: 2px; }
+  .get .t { display: block; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .get .s { display: block; font-size: 12px; line-height: 1.25; margin-top: 2px; color: var(--muted); }
+  .get.primary .s { color: inherit; opacity: .8; }
+  .get svg { flex: none; width: 16px; height: 16px; stroke-width: 1.8; }
+
+  /* The newest document is the one filled card */
+  .doc.featured { --h: #fff; --h-ink: #fff; --card: var(--feat); border-color: transparent; color: #fff; }
+  .doc.featured:hover { box-shadow: 0 16px 32px -18px color-mix(in srgb, var(--feat) 70%, transparent); }
+  .doc.featured .art { opacity: .34; }
+  .doc.featured .badge { background: #fff; color: var(--feat); border-color: transparent; }
+  .doc.featured .pill { background: rgba(0, 0, 0, .2); color: #fff; }
+  .doc.featured .note, .doc.featured .meta { color: rgba(255, 255, 255, .88); }
+  .doc.featured .get { background: rgba(0, 0, 0, .2); color: #fff; }
+  .doc.featured .get:hover { background: rgba(0, 0, 0, .3); }
+  .doc.featured .get .s { color: #fff; opacity: .88; }
+  .doc.featured .get.primary { background: #fff; color: #12483B; }
+  .doc.featured .get.primary:hover { background: rgba(255, 255, 255, .9); }
+  .doc.featured .get.primary .s { color: #12483B; opacity: .8; }
+  .doc.featured .get:focus-visible { outline-color: #fff; }
+
+  .doc.skeleton { min-height: 300px; background: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
+  .doc.skeleton:hover { transform: none; box-shadow: none; }
+  .empty {
+    grid-column: 1 / -1; padding: 44px 24px; text-align: center; color: var(--muted);
+    border: 1px dashed var(--line); border-radius: 20px;
+  }
+  .foot { margin: 40px 0 0; color: var(--muted); font-size: 13.5px; max-width: 58ch; }
+  .foot a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .foot a:hover { text-decoration: underline; }
+  .foot a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  @media (max-width: 720px) {
+    body { grid-template-columns: 1fr; }
+    .rail {
+      position: fixed; inset: auto 0 0 0; height: auto; flex-direction: row; justify-content: space-around;
+      gap: 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+      border-right: 0; border-top: 1px solid var(--line);
+    }
+    .mark { display: none; }
+    .rail .push { margin-top: 0; }
+    .rail-link { width: auto; min-width: 76px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .rail-link .lbl { display: block; font-size: 11px; font-weight: 500; line-height: 1; }
+    .rail-link::after { display: none; }
+    main { padding: 36px 20px 112px; }
+    .head { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .grid { grid-template-columns: 1fr; gap: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .doc, .rail-link, .get { transition: none; }
+    .doc:hover { transform: none; }
   }
 </style>
 </head>
 <body>
-<main>
-  <a class="back" href="../">← Apps</a>
-  <header>
-    <h1>Download</h1>
-    <p>Files made by Claude. Tap Download to save one.</p>
+<nav class="rail" aria-label="Site">
+  <span class="mark" aria-hidden="true"></span>
+  <a class="rail-link" href="../" data-tip="Apps" aria-label="Apps">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+    <span class="lbl">Apps</span>
+  </a>
+  <a class="rail-link" href="./" aria-current="page" data-tip="Download" aria-label="Download">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M5 15.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-2.5"/></svg>
+    <span class="lbl">Download</span>
+  </a>
+  <a class="rail-link push" href="https://github.com/Mayank1013/apps/tree/main/download/files" target="_blank" rel="noopener" data-tip="Add files on GitHub" aria-label="Add files on GitHub (opens in a new tab)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span class="lbl">Add files</span>
+  </a>
+</nav>
+
+<main id="main">
+  <header class="head">
+    <div>
+      <h1>Download</h1>
+      <p>Slides and files Claude has made for you.</p>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
   </header>
-  <ul id="list"><li class="empty">Loading…</li></ul>
-  <p class="help">
+  <ul class="grid" id="list" aria-busy="true">
+    <li class="doc skeleton" aria-hidden="true"></li>
+    <li class="doc skeleton" aria-hidden="true"></li>
+  </ul>
+  <noscript><p class="foot">This page needs JavaScript to list the files.</p></noscript>
+  <p class="foot">
     To add a file yourself, open the
-    <a href="https://github.com/Mayank1013/apps/tree/main/download/files">files folder on GitHub</a>
-    and choose Add file, then Upload files. It shows up here after a minute.
+    <a href="https://github.com/Mayank1013/apps/tree/main/download/files">files folder on GitHub</a>,
+    choose Add file, then Upload files. It shows up here within a minute.
   </p>
 </main>
+
 <script>
+(function () {
   var API = 'https://api.github.com/repos/Mayank1013/apps/contents/download/files?ref=main';
+
+  var ICONS = {
+    slides: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M14 3.5V7.5h4M9 12.5h6M9 16h4"/></svg>',
+    sheet: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M4 9.5h16M4 14.5h16M10 9.5v10"/></svg>',
+    down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v11M7.5 11.5L12 16l4.5-4.5M5.5 19.5h13"/></svg>'
+  };
+  var FORMATS = {
+    pptx: { label: 'PowerPoint', rank: 1, type: 'Presentation', icon: 'slides' },
+    ppt:  { label: 'PowerPoint', rank: 1, type: 'Presentation', icon: 'slides' },
+    docx: { label: 'Word', rank: 1, type: 'Document', icon: 'doc' },
+    xlsx: { label: 'Excel', rank: 1, type: 'Spreadsheet', icon: 'sheet' },
+    csv:  { label: 'CSV', rank: 2, type: 'Spreadsheet', icon: 'sheet' },
+    pdf:  { label: 'PDF', rank: 3, type: 'PDF', icon: 'doc' }
+  };
 
   function getJSON(url) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) {
@@ -88,51 +248,142 @@
     if (n < 1048576) { return Math.round(n / 1024) + ' KB'; }
     return (n / 1048576).toFixed(1) + ' MB';
   }
-  function ext(name) {
-    var i = name.lastIndexOf('.');
-    return i > 0 ? name.slice(i + 1).toUpperCase().slice(0, 4) : 'FILE';
+  function extOf(name) { var i = name.lastIndexOf('.'); return i > 0 ? name.slice(i + 1).toLowerCase() : ''; }
+  function stemOf(name) { var i = name.lastIndexOf('.'); return i > 0 ? name.slice(0, i) : name; }
+  function fmtOf(file) {
+    var e = extOf(file);
+    return FORMATS[e] || { label: e ? e.toUpperCase() : 'File', rank: 5, type: e ? e.toUpperCase() : 'File', icon: 'doc' };
   }
-  function row(f) {
-    var li = document.createElement('li');
-    li.className = 'file';
-    var tag = document.createElement('div');
-    tag.className = 'tag';
-    tag.textContent = ext(f.file);
-    var info = document.createElement('div');
-    info.className = 'info';
-    var name = document.createElement('div');
-    name.className = 'name';
-    name.textContent = f.title || f.file;
-    info.appendChild(name);
-    if (f.note) {
-      var note = document.createElement('div');
-      note.className = 'note';
-      note.textContent = f.note;
-      info.appendChild(note);
+  function fmtDate(d) {
+    if (!d) { return ''; }
+    var t = new Date(d + 'T00:00:00');
+    return isNaN(t) ? d : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; } return h; }
+  function rng(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // A quiet halftone: dots swell inside two soft blobs. Each document gets its own shape.
+  // Drawn at 1:1 from the left edge, so dots stay round and the blobs sit inside any card width.
+  function halftone(seed) {
+    var rnd = rng(seed), W = 480, H = 96, S = 8, dots = [];
+    var blobs = [
+      { x: 200 + 130 * rnd(), y: 26 + 20 * rnd(), rx: 80 + 50 * rnd(), ry: 34 + 14 * rnd() },
+      { x: 20 + 120 * rnd(), y: 30 + 24 * rnd(), rx: 40 + 36 * rnd(), ry: 24 + 12 * rnd() }
+    ];
+    for (var row = 0; row * S < H; row++) {
+      var y = row * S + S / 2, shift = row % 2 ? S / 2 : 0;
+      for (var x = S / 2 + shift; x < W + S; x += S) {
+        var d = 9;
+        for (var b = 0; b < blobs.length; b++) {
+          var dx = (x - blobs[b].x) / blobs[b].rx, dy = (y - blobs[b].y) / blobs[b].ry;
+          d = Math.min(d, Math.sqrt(dx * dx + dy * dy));
+        }
+        var t = 1 - d;
+        if (t <= 0) { continue; }
+        var r = 3.1 * Math.pow(t, 0.8);
+        if (r < 0.55) { continue; }
+        dots.push('<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(2) + '"/>');
+      }
     }
-    var bits = [size(f.size), f.date].filter(Boolean);
-    var meta = document.createElement('div');
-    meta.className = 'meta';
-    meta.textContent = bits.join(' · ');
-    info.appendChild(meta);
-    var a = document.createElement('a');
-    a.className = 'get';
-    a.href = 'files/' + encodeURIComponent(f.file);
-    a.setAttribute('download', f.file);
-    a.textContent = 'Download';
-    li.appendChild(tag);
-    li.appendChild(info);
-    li.appendChild(a);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMinYMid slice" fill="currentColor" aria-hidden="true">' + dots.join('') + '</svg>';
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text) { n.textContent = text; }
+    return n;
+  }
+
+  function groupFiles(items) {
+    var map = {}, order = [];
+    items.forEach(function (f) {
+      var key = stemOf(f.file).toLowerCase();
+      if (!map[key]) { map[key] = { stem: stemOf(f.file), files: [] }; order.push(key); }
+      map[key].files.push(f);
+    });
+    return order.map(function (k) {
+      var g = map[k];
+      g.files.sort(function (a, b) { return fmtOf(a.file).rank - fmtOf(b.file).rank || a.file.localeCompare(b.file); });
+      var lead = g.files[0];
+      var titled = g.files.filter(function (f) { return f.title; })[0];
+      var noted = g.files.filter(function (f) { return f.note; })[0];
+      var raw = (lead.title || (titled && titled.title) || g.stem.replace(/[-_]+/g, ' ').trim());
+      g.title = raw.replace(/\s*\((editable|pdf|word|excel|powerpoint|pptx|docx|xlsx)\)\s*$/i, '');
+      g.title = g.title.charAt(0).toUpperCase() + g.title.slice(1);
+      g.note = lead.note || (noted && noted.note) || '';
+      g.date = g.files.reduce(function (m, f) { return (f.date || '') > m ? f.date : m; }, '');
+      g.rank = Math.min.apply(null, g.files.map(function (f) { return typeof f.order === 'number' ? f.order : 9999; }));
+      return g;
+    }).sort(function (a, b) {
+      return (b.date || '').localeCompare(a.date || '') || a.rank - b.rank || a.title.localeCompare(b.title);
+    });
+  }
+
+  function card(g, featured) {
+    var lead = fmtOf(g.files[0].file);
+    var li = el('li', 'doc' + (featured ? ' featured' : ''));
+    li.setAttribute('data-hue', String(hash(g.stem) % 4 + 1));
+
+    var art = el('div', 'art');
+    art.setAttribute('aria-hidden', 'true');
+    art.innerHTML = halftone(hash(g.stem));
+    var badge = el('div', 'badge');
+    badge.setAttribute('aria-hidden', 'true');
+    badge.innerHTML = ICONS[lead.icon];
+
+    var body = el('div', 'body');
+    body.appendChild(el('h2', 'name', g.title));
+    body.appendChild(el('span', 'pill', lead.type));
+    if (g.note) { body.appendChild(el('p', 'note', g.note)); }
+    var when = fmtDate(g.date);
+    var meta = (featured ? 'Latest' + (when ? ' \u00b7 ' : '') : '') + when;
+    if (meta) { body.appendChild(el('p', 'meta', meta)); }
+
+    var actions = el('div', 'actions');
+    g.files.forEach(function (f, i) {
+      var fm = fmtOf(f.file), sz = size(f.size);
+      var a = el('a', 'get' + (i === 0 ? ' primary' : ''));
+      a.href = 'files/' + encodeURIComponent(f.file);
+      a.setAttribute('download', f.file);
+      a.setAttribute('aria-label', 'Download ' + g.title + ' as ' + fm.label + (sz ? ', ' + sz : ''));
+      var txt = el('span');
+      txt.appendChild(el('span', 't', fm.label));
+      if (sz) { txt.appendChild(el('span', 's', sz)); }
+      a.appendChild(txt);
+      var ic = el('span');
+      ic.innerHTML = ICONS.down;
+      a.appendChild(ic);
+      actions.appendChild(a);
+    });
+
+    li.appendChild(art);
+    li.appendChild(badge);
+    li.appendChild(body);
+    li.appendChild(actions);
     return li;
   }
+
   function render(items) {
     var list = document.getElementById('list');
+    var count = document.getElementById('count');
     list.textContent = '';
+    list.removeAttribute('aria-busy');
     if (!items.length) {
-      list.innerHTML = '<li class="empty">No files yet.</li>';
+      list.appendChild(el('li', 'empty', 'Nothing here yet. Ask Claude for a slide, a sheet or a document and it will appear here.'));
+      count.textContent = '';
       return;
     }
-    items.forEach(function (f) { list.appendChild(row(f)); });
+    var groups = groupFiles(items);
+    groups.forEach(function (g, i) { list.appendChild(card(g, i === 0)); });
+    count.textContent = groups.length + (groups.length === 1 ? ' document' : ' documents');
   }
 
   // files.json holds optional titles, notes and dates; the GitHub folder listing finds every file.
@@ -140,22 +391,20 @@
     getJSON('files.json').catch(function () { return []; }),
     getJSON(API).catch(function () { return null; })
   ]).then(function (res) {
-    var meta = {}, listed = res[0], live = res[1], items = [];
-    listed.forEach(function (m) { meta[m.file] = m; });
+    var meta = {}, listed = Array.isArray(res[0]) ? res[0] : [], live = res[1], items = [];
+    listed.forEach(function (m, i) { m.order = i; meta[m.file] = m; });
     if (live) {
       live.filter(function (e) { return e.type === 'file' && e.name.charAt(0) !== '.'; })
         .forEach(function (e) {
           var m = meta[e.name] || {};
-          items.push({ file: e.name, size: e.size, title: m.title, note: m.note, date: m.date });
+          items.push({ file: e.name, size: e.size, title: m.title, note: m.note, date: m.date, order: m.order });
         });
     } else {
       items = listed.slice();
     }
-    items.sort(function (a, b) {
-      return (b.date || '').localeCompare(a.date || '') || a.file.localeCompare(b.file);
-    });
     render(items);
   });
+})();
 </script>
 </body>
 </html>
