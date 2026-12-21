@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download · Apps</title>
+<meta name="description" content="Files made by Claude, ready to download.">
+<style>
+  :root {
+    --bg: #F7F6F3; --surface: #FFFFFF; --ink: #15151A; --muted: #6C6C75;
+    --line: #E6E4DE; --accent: #1F6F5B; --accent-ink: #FFFFFF; --tag: #EEF3F1;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0F1012; --surface: #17181B; --ink: #F2F2F0; --muted: #9A9AA3;
+            --line: #26272B; --accent: #4FD1A5; --accent-ink: #0F1012; --tag: #1E2522; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 56px 24px 96px; }
+  .back { display: inline-block; margin-bottom: 28px; color: var(--muted); text-decoration: none; font-size: 15px; }
+  .back:hover { color: var(--accent); }
+  .back:focus-visible, .get:focus-visible, .help a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  header { margin-bottom: 36px; }
+  h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 8px; }
+  header p { margin: 0; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  li.file {
+    display: flex; align-items: center; gap: 16px; padding: 16px 18px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  }
+  .tag {
+    flex: none; width: 52px; height: 52px; display: grid; place-items: center;
+    border-radius: 12px; background: var(--tag); color: var(--accent);
+    font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  }
+  .info { flex: 1; min-width: 0; }
+  .name { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .note { color: var(--muted); font-size: 15px; margin-top: 1px; }
+  .meta { margin-top: 4px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .get {
+    flex: none; display: inline-block; padding: 10px 18px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink); text-decoration: none;
+    font-weight: 600; font-size: 15px;
+  }
+  .get:hover { filter: brightness(1.08); }
+  .empty { color: var(--muted); padding: 8px 2px; }
+  .help { margin-top: 40px; color: var(--muted); font-size: 14px; }
+  .help a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  @media (max-width: 480px) {
+    li.file { flex-wrap: wrap; }
+    .info { flex-basis: calc(100% - 68px); }
+    .get { margin-left: 68px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Apps</a>
+  <header>
+    <h1>Download</h1>
+    <p>Files made by Claude. Tap Download to save one.</p>
+  </header>
+  <ul id="list"><li class="empty">Loading…</li></ul>
+  <p class="help">
+    To add a file yourself, open the
+    <a href="https://github.com/Mayank1013/apps/tree/main/download/files">files folder on GitHub</a>
+    and choose Add file, then Upload files. It shows up here after a minute.
+  </p>
+</main>
+<script>
+  var API = 'https://api.github.com/repos/Mayank1013/apps/contents/download/files?ref=main';
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) { throw new Error(String(r.status)); }
+      return r.json();
+    });
+  }
+  function size(n) {
+    if (typeof n !== 'number') { return ''; }
+    if (n < 1024) { return n + ' B'; }
+    if (n < 1048576) { return Math.round(n / 1024) + ' KB'; }
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+  function ext(name) {
+    var i = name.lastIndexOf('.');
+    return i > 0 ? name.slice(i + 1).toUpperCase().slice(0, 4) : 'FILE';
+  }
+  function row(f) {
+    var li = document.createElement('li');
+    li.className = 'file';
+    var tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.textContent = ext(f.file);
+    var info = document.createElement('div');
+    info.className = 'info';
+    var name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = f.title || f.file;
+    info.appendChild(name);
+    if (f.note) {
+      var note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = f.note;
+      info.appendChild(note);
+    }
+    var bits = [size(f.size), f.date].filter(Boolean);
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = bits.join(' · ');
+    info.appendChild(meta);
+    var a = document.createElement('a');
+    a.className = 'get';
+    a.href = 'files/' + encodeURIComponent(f.file);
+    a.setAttribute('download', f.file);
+    a.textContent = 'Download';
+    li.appendChild(tag);
+    li.appendChild(info);
+    li.appendChild(a);
+    return li;
+  }
+  function render(items) {
+    var list = document.getElementById('list');
+    list.textContent = '';
+    if (!items.length) {
+      list.innerHTML = '<li class="empty">No files yet.</li>';
+      return;
+    }
+    items.forEach(function (f) { list.appendChild(row(f)); });
+  }
+
+  // files.json holds optional titles, notes and dates; the GitHub folder listing finds every file.
+  Promise.all([
+    getJSON('files.json').catch(function () { return []; }),
+    getJSON(API).catch(function () { return null; })
+  ]).then(function (res) {
+    var meta = {}, listed = res[0], live = res[1], items = [];
+    listed.forEach(function (m) { meta[m.file] = m; });
+    if (live) {
+      live.filter(function (e) { return e.type === 'file' && e.name.charAt(0) !== '.'; })
+        .forEach(function (e) {
+          var m = meta[e.name] || {};
+          items.push({ file: e.name, size: e.size, title: m.title, note: m.note, date: m.date });
+        });
+    } else {
+      items = listed.slice();
+    }
+    items.sort(function (a, b) {
+      return (b.date || '').localeCompare(a.date || '') || a.file.localeCompare(b.file);
+    });
+    render(items);
+  });
+</script>
+</body>
+</html>

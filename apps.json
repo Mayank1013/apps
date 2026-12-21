@@ -10,5 +10,11 @@
     "slug": "before-baby",
     "description": "Illustrated him/her newborn shopping list, with a reason for every item.",
     "date": "2026-12-20"
+  },
+  {
+    "name": "Download",
+    "slug": "download",
+    "description": "Files made by Claude, ready to download to your laptop.",
+    "date": "2026-12-21"
   }
 ]
