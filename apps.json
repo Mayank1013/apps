@@ -3,18 +3,24 @@
     "name": "Hello",
     "slug": "hello",
     "description": "Test app that proves the publish pipeline works.",
-    "date": "2026-12-20"
+    "date": "2026-12-20",
+    "tag": "Test",
+    "icon": "spark"
   },
   {
     "name": "Before Baby",
     "slug": "before-baby",
     "description": "Illustrated him/her newborn shopping list, with a reason for every item.",
-    "date": "2026-12-20"
+    "date": "2026-12-20",
+    "tag": "Checklist",
+    "icon": "heart"
   },
   {
     "name": "Download",
     "slug": "download",
     "description": "Files made by Claude, ready to download to your laptop.",
-    "date": "2026-12-21"
+    "date": "2026-12-21",
+    "tag": "Files",
+    "icon": "download"
   }
 ]
