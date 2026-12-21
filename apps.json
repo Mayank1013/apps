@@ -8,14 +8,6 @@
     "art": "hello"
   },
   {
-    "name": "Before Baby",
-    "slug": "before-baby",
-    "description": "Illustrated newborn shopping list, with reasons.",
-    "date": "2026-12-20",
-    "tag": "Checklist",
-    "art": "baby"
-  },
-  {
     "name": "Download",
     "slug": "download",
     "description": "Files made by Claude, ready to download.",

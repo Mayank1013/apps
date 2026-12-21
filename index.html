@@ -56,6 +56,11 @@
   .rail-link[aria-current="page"] { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
   .rail-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .rail-link .lbl { display: none; }
+  .rail-link[hidden] { display: none !important; }
+  button.rail-link { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .rail-link[data-on] { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
+  .rail-link .i-open, .rail-link[data-on] .i-shut { display: none; }
+  .rail-link[data-on] .i-open { display: block; }
   .rail-link::after {
     content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%);
     padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg);
@@ -170,6 +175,11 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M5 15.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-2.5"/></svg>
     <span class="lbl">Download</span>
   </a>
+  <button class="rail-link" id="lock" type="button" data-tip="Private apps" aria-label="Private apps" hidden>
+    <svg class="i-shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <svg class="i-open" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>
+    <span class="lbl" id="lock-lbl">Private</span>
+  </button>
   <a class="rail-link push" href="https://github.com/Mayank1013/apps" target="_blank" rel="noopener" data-tip="Source on GitHub" aria-label="Source on GitHub (opens in a new tab)">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>
     <span class="lbl">Source</span>
@@ -192,6 +202,7 @@
   </ul>
 </main>
 
+<script src="shared/vault.js"></script>
 <script>
 (function () {
   var ARROWS = {
@@ -208,7 +219,7 @@
       '<circle class="p" cx="46" cy="30" r="11"/><path class="p" d="M22 66a24 24 0 0 1 48 0z"/>' +
       '<rect class="s" x="62" y="4" width="30" height="20" rx="9"/><path class="s" d="M68 23l-3 8 10-7z"/>' +
       '<circle class="p" cx="71" cy="14" r="2.2"/><circle class="p" cx="78" cy="14" r="2.2"/><circle class="p" cx="85" cy="14" r="2.2"/>',
-    baby:
+    bottle:
       '<rect class="s" x="30" y="24" width="30" height="42" rx="10"/><rect class="p" x="27" y="20" width="36" height="8" rx="4"/>' +
       '<path class="p" d="M37 20c0-9 4-13 8-13s8 4 8 13z"/>' +
       '<rect class="w" x="37" y="36" width="16" height="3" rx="1.5"/><rect class="w" x="37" y="44" width="11" height="3" rx="1.5"/><rect class="w" x="37" y="52" width="16" height="3" rx="1.5"/>' +
@@ -241,11 +252,6 @@
       '<rect class="s" x="12" y="10" width="72" height="52" rx="9"/><rect class="p" x="12" y="10" width="72" height="14" rx="7"/>' +
       '<rect class="p" x="22" y="32" width="22" height="20" rx="5"/><rect class="p" x="50" y="32" width="24" height="6" rx="3"/><rect class="p" x="50" y="44" width="16" height="6" rx="3"/>'
   };
-  var ART_BY_SLUG = {
-    hello: 'hello', 'before-baby': 'baby', download: 'download', 'vrm-concept': 'vrm', 'hdfc-life-vrm': 'vrm',
-    'partner-signal-orchestration': 'signals', 'complaints-snapshot': 'snapshot', 'complaint-predictor': 'forecast',
-    'project-execution-os': 'tracker', 'agent-quality-score': 'gauge'
-  };
 
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; } return h; }
   function el(tag, cls, text) {
@@ -263,13 +269,14 @@
   function card(app, featured) {
     var li = el('li');
     var a = el('a', 'doc' + (featured ? ' featured' : ''));
-    var external = /^https:\/\//.test(app.url || '');
-    a.href = external ? app.url : encodeURIComponent(app.slug) + '/';
+    var priv = !!app.k;   // a private app: its page lives encrypted in /vault and opens through /private
+    var external = !priv && /^https:\/\//.test(app.url || '');
+    a.href = priv ? 'private/?k=' + encodeURIComponent(app.k) : external ? app.url : encodeURIComponent(app.slug) + '/';
     if (external) { a.target = '_blank'; a.rel = 'noopener'; }
-    a.setAttribute('data-hue', String(hash(app.slug) % 4 + 1));
-    a.setAttribute('aria-label', 'Open ' + app.name + (external ? ' (opens in a new tab)' : ''));
+    a.setAttribute('data-hue', String(hash(app.k || app.slug) % 4 + 1));
+    a.setAttribute('aria-label', 'Open ' + app.name + (priv ? ' (private)' : external ? ' (opens in a new tab)' : ''));
 
-    a.appendChild(el('p', 'eyebrow', app.tag || 'App'));
+    a.appendChild(el('p', 'eyebrow', (app.tag || 'App') + (priv ? ' · Private' : '')));
     a.appendChild(el('h2', 'name', app.name));
     if (app.description) { a.appendChild(el('p', 'note', app.description)); }
 
@@ -279,7 +286,7 @@
     go.innerHTML = external ? ARROWS.outside : ARROWS.inside;
     var illo = el('span', 'illo');
     illo.setAttribute('aria-hidden', 'true');
-    illo.innerHTML = '<svg viewBox="0 0 96 72">' + (ART[app.art] || ART[ART_BY_SLUG[app.slug]] || ART.app) + '</svg>';
+    illo.innerHTML = '<svg viewBox="0 0 96 72">' + (ART[app.art] || ART.app) + '</svg>';
     foot.appendChild(go);
     foot.appendChild(illo);
     a.appendChild(foot);
@@ -295,22 +302,70 @@
     document.getElementById('count').textContent = '';
   }
 
+  var shown = [];          // public apps from apps.json
+  var hidden = [];         // private apps, only after the code has been entered
+  var unlocked = false;
+  var lockBtn = document.getElementById('lock');
+
+  function render() {
+    var all = shown.concat(unlocked ? hidden : []);
+    // Newest first; for the same day, the one added last comes first.
+    var sorted = all.map(function (a, i) { return { app: a, i: i }; }).sort(function (x, y) {
+      return (y.app.date || '').localeCompare(x.app.date || '') || y.i - x.i;
+    }).map(function (x) { return x.app; });
+    if (!sorted.length) { message('Nothing here yet. Ask Claude for an app and it will appear here.'); return; }
+    var firstPublic = sorted.filter(function (a) { return !a.k; })[0];
+    var list = document.getElementById('list');
+    list.textContent = '';
+    list.removeAttribute('aria-busy');
+    sorted.forEach(function (app) { list.appendChild(card(app, app === firstPublic)); });
+    document.getElementById('count').textContent = sorted.length + (sorted.length === 1 ? ' app' : ' apps');
+  }
+
+  function paintLock() {
+    if (!lockBtn) { return; }
+    var label = unlocked ? 'Lock private apps' : 'Private apps';
+    lockBtn.toggleAttribute('data-on', unlocked);
+    lockBtn.setAttribute('aria-label', label);
+    lockBtn.setAttribute('aria-pressed', unlocked ? 'true' : 'false');
+    lockBtn.setAttribute('data-tip', label);
+    document.getElementById('lock-lbl').textContent = unlocked ? 'Lock' : 'Private';
+  }
+
+  if (lockBtn && window.Vault) {
+    lockBtn.hidden = false;
+    lockBtn.addEventListener('click', function () {
+      if (unlocked) {
+        Vault.lock();
+        unlocked = false;
+        hidden = [];
+        paintLock();
+        render();
+        return;
+      }
+      Vault.ask().then(function (m) {
+        if (!m) { return; }
+        hidden = m.apps || [];
+        unlocked = true;
+        paintLock();
+        render();
+      });
+    });
+  }
+
   fetch('apps.json', { cache: 'no-cache' })
     .then(function (r) {
       if (!r.ok) { throw new Error(String(r.status)); }
       return r.json();
     })
     .then(function (apps) {
-      if (!Array.isArray(apps) || !apps.length) { message('Nothing here yet. Ask Claude for an app and it will appear here.'); return; }
-      // Newest first; for the same day, the one added last in apps.json comes first.
-      var sorted = apps.map(function (a, i) { return { app: a, i: i }; }).sort(function (x, y) {
-        return (y.app.date || '').localeCompare(x.app.date || '') || y.i - x.i;
-      }).map(function (x) { return x.app; });
-      var list = document.getElementById('list');
-      list.textContent = '';
-      list.removeAttribute('aria-busy');
-      sorted.forEach(function (app, i) { list.appendChild(card(app, i === 0)); });
-      document.getElementById('count').textContent = sorted.length + (sorted.length === 1 ? ' app' : ' apps');
+      shown = Array.isArray(apps) ? apps : [];
+      // If this tab was already unlocked, open straight back into the private view.
+      return (window.Vault ? Vault.resume() : Promise.resolve(null)).then(function (m) {
+        if (m) { hidden = m.apps || []; unlocked = true; }
+        paintLock();
+        render();
+      });
     })
     .catch(function () { message('Could not load the app list. Pull to refresh to try again.'); });
 })();
