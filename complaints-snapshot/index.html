@@ -338,11 +338,47 @@ td b.cid{font-weight:650;color:var(--ink)}td b.cn{font-weight:600;white-space:no
 .tg{font-weight:600}.tg.tg-s{color:var(--in)}.tg.tg-c{color:var(--wn)}.tg.tg-n{color:var(--ink)}
 .vhl{display:flex;flex-direction:column;gap:10px}.vhl div{display:flex;gap:12px}.vhl span{color:var(--faint);width:36px;flex:none;font-size:12px;padding-top:1px}
 
+/* My cases: calmer overview */
+.ovr{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.75fr);gap:12px}
+.att{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:14px 16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);text-align:left;min-width:0;transition:transform .28s var(--ease),box-shadow .28s}
+.att:hover{transform:translateY(-2px)}.att:active{transform:scale(.99)}.att.on{box-shadow:0 0 0 2px var(--pri),var(--sh)}
+.att .lb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mute)}
+.att .big{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin-top:2px}
+.att .sb{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.att.zero .big{color:var(--faint)}
+.qc{padding:14px 16px 10px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+.qh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;color:var(--mute)}.qh b{color:var(--ink);font-weight:600}
+.qbar{display:flex;gap:3px;height:8px}.qbar i{border-radius:4px;transition:opacity .25s}.qbar.f i:not(.on){opacity:.22}
+.q0{background:var(--pri)}.q1{background:color-mix(in srgb,var(--pri) 55%,var(--card))}.q2{background:color-mix(in srgb,var(--pri) 28%,var(--card))}.q3{background:var(--er-i)}
+.qlg{display:flex;flex-wrap:wrap;gap:2px;margin:0 -8px}
+.qlg button{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 8px;border-radius:9px;font-size:12.5px;color:var(--mute);transition:background .15s,color .15s}
+.qlg button i{width:8px;height:8px;border-radius:3px}.qlg button b{color:var(--ink);font-weight:600}
+.qlg button:hover,.qlg button.on{background:var(--fill);color:var(--ink)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fchip{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 5px 0 11px;border-radius:99px;background:var(--pri-s);color:var(--pri);font-size:12px;font-weight:550;white-space:nowrap}
+.fchip button{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:inherit}.fchip button:hover{background:color-mix(in srgb,var(--pri) 16%,transparent)}
+.dt .cnt{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--pri);color:var(--on-pri);font-size:11px;font-weight:600;display:grid;place-items:center}
+.fp{width:430px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fp label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);font-weight:500}
+.fp select{height:34px;border-radius:10px;border:0;background:var(--fill);padding:0 10px;color:var(--ink);cursor:pointer}
+.fp .ff{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--faint)}
+.vm{width:250px}.vm h5{font-size:11.5px;font-weight:600;color:var(--faint);padding:8px 12px 4px}
+.vm .cb2{margin-left:auto;width:18px;height:18px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;color:transparent;transition:background .15s}
+.vm .cb2.on{background:var(--pri);box-shadow:none;color:#fff}
+.vm hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+tr.grp td{padding:16px 12px 6px;border-bottom:0;font-size:12px;color:var(--mute);font-weight:600;cursor:default}
+tr.grp td b{font-weight:500;color:var(--faint);margin-left:6px}
+tr.grp:first-child td{padding-top:8px}
+.stx{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.emc{display:inline-grid;color:var(--ok-i);vertical-align:-2px;margin-left:6px}
+td.sla b{font-weight:550;white-space:nowrap}td.sla b.er{color:var(--er)}td.sla b.wn{color:var(--wn)}
+td .faint{color:var(--faint)}
+
 @media(max-width:1100px){
  body{height:auto;min-height:100%;overflow:auto;padding:8px}.rail{display:none}.stage{min-width:0}
  .page,.ws,.wsl,.wsr,.pane,.g,.col,.stack{height:auto;overflow:visible;min-height:0}
  .ws{grid-template-columns:1fr}.g2,.g21,.kv2{grid-template-columns:1fr}.g{grid-template-rows:none}
- .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats,.ovr{grid-template-columns:repeat(2,minmax(0,1fr))}.qc{grid-column:1/-1}.fp{width:min(430px,86vw)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .meta{grid-template-columns:repeat(2,1fr)}.r1{flex-wrap:wrap}.card>.cb{overflow:visible}.card>.cb.flush{overflow:auto}
  .hide-s{display:none}.bar{flex-wrap:wrap;height:auto;padding:8px}.search{min-width:180px}
 }
@@ -504,12 +540,12 @@ hist:'M3 3v5h5M3.05 13A9 9 0 1012 3a9 9 0 00-6.9 3.2L3 8M12 7v5l4 2',
 spark:'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
 book:'M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5',
 x:'M18 6L6 18M6 6l12 12',plus:'M12 5v14M5 12h14',link:'M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7',
-sort:'M7 15l5 5 5-5M7 9l5-5 5 5',up:'M18 15l-6-6-6 6',home:'M3 11l9-8 9 8M5 10v10h14V10'};
+sort:'M7 15l5 5 5-5M7 9l5-5 5 5',up:'M18 15l-6-6-6 6',home:'M3 11l9-8 9 8M5 10v10h14V10',cols:'M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM12 3v18'};
 const ico=(n,s=16,w=1.8,fill)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="${fill?'none':'currentColor'}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
 /* ===== state ===== */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const S={view:'list',cid:null,tab:'ov',team:'',stream:'',f:{src:'',is:'',status:'',esc:'',pc:'',off:''},kpi:'',q:'',sort:['sla',1],mode:'video',vt:'player',tlf:'All',pl:{on:0,t:0,dur:252},theme:'system',unread:3,typing:false,ex:{}};
+const S={view:'list',cid:null,tab:'ov',team:'',stream:'',f:{src:'',is:'',status:'',esc:'',pc:'',off:''},kpi:'',q:'',sort:['sla',1],mode:'video',vt:'player',tlf:'All',pl:{on:0,t:0,dur:252},theme:'system',cols:{},keep:'',unread:3,typing:false,ex:{}};
 const SEG={},A={},F={};
 const TONE={Available:'ok','Retrieval pending':'wn',Unavailable:'er','Retrieval failed':'er',Fresh:'in','Under investigation':'in',Pending:'wn',Reopened:'er',High:'wn',Critical:'er'};
 const PEND=['Retrieval pending','Unavailable','Retrieval failed'];
@@ -551,23 +587,41 @@ function renderPage(anim){const p=$('#page');
  if(anim){Object.keys(SEG).forEach(k=>delete SEG[k]);p.classList.add('anim');clearTimeout(p._t);p._t=setTimeout(()=>p.classList.remove('anim'),1400)}
  p.innerHTML=S.view==='list'?pgList():S.view==='case'?pgCase():S.view==='rep'?pgRep():pgSet();
  if(S.view==='case')renderPane(false);
+ if(S.keep){const d=$('#dd-'+S.keep);if(d){d.classList.add('open');const m=$('.menu',d);if(m){m.style.transition='none';void m.offsetWidth;m.style.transition=''}}S.keep=''}
  placeThumbs();$$('.nb').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.view==='case'?'list':S.view)));
  if(anim&&!RM)countUp()}
 
 /* --- list --- */
 function vis(){const q=S.q.trim().toLowerCase(),f=S.f;
- const r=teamCases().filter(c=>(!q||[c.id,c.cu,c.pol,c.app].some(x=>x.toLowerCase().includes(q)))&&(!S.stream||c.st===S.stream)&&(!f.src||c.src===f.src)&&(!f.is||c.is===f.is)&&(!f.status||c.status===f.status)&&(!f.esc||c.esc===f.esc)&&(!f.pc||c.pc===f.pc)&&(!f.off||c.off===f.off)&&(!S.kpi||(S.kpi==='pcvc'?PEND.includes(c.pc):c.status===S.kpi)));
+ const r=teamCases().filter(c=>(!q||[c.id,c.cu,c.pol,c.app].some(x=>x.toLowerCase().includes(q)))&&(!S.stream||c.st===S.stream)&&(!f.src||c.src===f.src)&&(!f.is||c.is===f.is)&&(!f.status||c.status===f.status)&&(!f.esc||c.esc===f.esc)&&(!f.pc||c.pc===f.pc)&&(!f.off||c.off===f.off)&&(!S.kpi||(S.kpi==='pcvc'?PEND.includes(c.pc):S.kpi==='od'?days(c.sla)<0:S.kpi==='wk'?days(c.sla)>=0&&days(c.sla)<=7:c.status===S.kpi)));
  const[k,d]=S.sort;return r.sort((a,b)=>(String(a[k])>String(b[k])?1:-1)*d)}
 const FD=[['src','Source'],['is','Issue'],['status','Status'],['esc','Escalation'],['pc','PCVC'],['off','Officer']];
-function pgList(){const all=teamCases(),n=all.length||1,cnt=f=>all.filter(f).length,pc=x=>Math.round(x/n*100),sla=cnt(c=>days(c.sla)>=0),rows=vis();
- const st=[['','Total assigned',all.length,pc(sla),'in',`${sla} within SLA`],['Fresh','Fresh',cnt(c=>c.status==='Fresh'),null,'in'],['Under investigation','Under investigation',cnt(c=>c.status==='Under investigation'),null,'in'],['Pending','Pending',cnt(c=>c.status==='Pending'),null,'wn'],['Reopened','Reopened',cnt(c=>c.status==='Reopened'),null,'er'],['pcvc','Awaiting PCVC',cnt(c=>PEND.includes(c.pc)),null,'wn']];
- const act=S.stream||S.kpi||S.q||Object.values(S.f).some(Boolean);
+const KL={od:'Overdue',wk:'Due within 7 days',pcvc:'Awaiting PCVC',Fresh:'Fresh','Under investigation':'Under investigation',Pending:'Pending',Reopened:'Reopened'};
+const QS=[['Fresh','q0'],['Under investigation','q1'],['Pending','q2'],['Reopened','q3']];
+const OPT=[['pol','Policy number'],['rc','Received'],['off','Officer'],['pr','Priority']];
+const SORTS=[['sla','SLA due'],['rc','Received'],['id','Case ID'],['cu','Customer']];
+function pgList(){const all=teamCases(),n=all.length||1,cnt=f=>all.filter(f).length,rows=vis(),C=S.cols;
+ const od=all.filter(c=>days(c.sla)<0).sort((a,b)=>days(a.sla)-days(b.sla)),wk=all.filter(c=>days(c.sla)>=0&&days(c.sla)<=7),pv=all.filter(c=>PEND.includes(c.pc)),dt0=cnt(c=>days(c.sla)===0),sla=cnt(c=>days(c.sla)>=0),ropen=R.filter(r=>r.status==='Retrieval pending'&&all.some(c=>c.id===r.cid)).length;
+ const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',dl=new Date(TODAY+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+ const att=[['od','er','Overdue',od.length,od.length?(od.length===1?od[0].id+' · '+(-days(od[0].sla))+' days':'Oldest '+(-days(od[0].sla))+' days over'):'Nothing overdue'],['wk','wn','Due within 7 days',wk.length,dt0?dt0+' due today':'None due today'],['pcvc','in','Awaiting PCVC',pv.length,ropen?ropen+' retrieval'+(ropen>1?'s':'')+' open':'No retrievals open']];
+ const fa=Object.entries(S.f).filter(([,v])=>v),act=S.stream||S.kpi||S.q||fa.length;
+ const chips=[...(S.kpi?[[KL[S.kpi],'kclr','']]:[]),...fa.map(([k,v])=>[`${FD.find(x=>x[0]===k)[1]}: ${v}`,'fclr',k])];
+ const showG=S.sort[0]==='sla'&&S.sort[1]>0,grp=c=>{const d=days(c.sla);return d<=0?0:d<=7?1:2},GN=['Needs action today','This week','Later'];
  const th=(k,l)=>`<th class="s" data-a="sort" data-v="${k}">${l}${S.sort[0]===k?ico(S.sort[1]>0?'up':'chev',13,2.2):''}</th>`;
- const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',od=cnt(c=>days(c.sla)<0),dt0=cnt(c=>days(c.sla)===0),pv=cnt(c=>PEND.includes(c.pc)),dl=new Date(TODAY+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
- return `<div class="ph1 rise" style="--i:0"><div><h1>${gr}, Priya</h1><p class="mute">You have <b>${all.length} cases</b>${od?` · <b class="er">${od} overdue</b>`:''}${dt0?` · <b class="wn">${dt0} due today</b>`:''}${pv?` · ${pv} waiting on PCVC evidence`:''}</p></div><span class="dpill">${ico('clock',15)}${dl}</span></div>
-<div class="stats">${st.map(([id,l,v,p,t,sub],i)=>`<button class="stat k${i} rise ${id&&S.kpi===id?'on':''}" style="--i:${i+1}" data-a="kpi" data-v="${id}" aria-pressed="${!!id&&S.kpi===id}"><div><span class="lb">${l}</span><b class="big num cu" data-n="${v}">${v}</b><span class="sb">${sub||pc(v)+'% of queue'}</span></div>${ring(p??pc(v),t)}</button>`).join('')}</div>
-<section class="card rise" style="--i:7;flex:1"><div class="tb">${seg('streams',[['','All streams'],['Mis-selling','Mis-selling'],['Policy servicing','Policy servicing']],S.stream,'stream')}<span class="grow"></span>${FD.map(([k,l])=>dd('f-'+k,S.f[k]||l,[['','All'],...uniq(k).map(v=>[v,v])],S.f[k],{cls:'dt sm'+(S.f[k]?' act':''),r:1})).join('')}${act?`<button class="btn gh sm" data-a="reset">Reset</button>`:''}</div>
-<div class="cb flush">${rows.length?`<table><thead><tr>${th('id','Case ID')}${th('cu','Customer')}<th>Stream</th><th>Source</th><th>Issue / sub-issue</th>${th('rc','Received')}<th>PCVC</th><th>Status</th>${th('sla','SLA due')}<th></th></tr></thead><tbody>${rows.map(c=>`<tr class="rw ${c.emp?'emp':''}" data-a="open" data-v="${c.id}" tabindex="0"><td class="nw"><b class="cid">${c.id}</b>${c.emp?`<em><span class="emptag">${ico('shieldok',12,2)}Empowerment eligible</span></em>`:`<em><i class="pd p-${c.pr.toLowerCase()}"></i>${c.pr} priority</em>`}</td><td><b class="cn">${c.cu}</b><em>${c.pol}</em>${c.fl.length?`<span class="fls">${c.fl.map(f=>`<i>${f}</i>`).join('')}</span>`:''}</td><td>${c.st}</td><td>${c.src}</td><td>${c.is}<em>${c.sub}</em></td><td class="nw">${fd(c.rc)}<em>${-days(c.rc)} days ago</em></td><td>${chip(c.pc,null,1)}</td><td>${chip(c.status,null,1)}<em>Escalation ${c.esc}</em></td><td class="nw">${fd(c.sla)}<em class="${slaTone(c)}">${slaTxt(c)}</em></td><td><span class="go">${ico('right',15,2)}</span></td></tr>`).join('')}</tbody></table>`:emptyState('search','No cases match','Try a different search, or clear the filters to see your whole queue.',`<button class="btn pri" data-a="reset">Clear filters</button>`)}</div></section>`}
+ const ncol=6+OPT.filter(([k])=>C[k]).length;
+ const row=c=>`<tr class="rw" data-a="open" data-v="${c.id}" tabindex="0"><td class="nw"><i class="pd p-${c.pr.toLowerCase()}" title="${c.pr} priority"></i><b class="cid">${c.id}</b>${c.emp?`<span class="emc" title="Empowerment eligible">${ico('shieldok',14,2)}</span>`:''}<em>${c.cu}${c.fl.length?' · '+c.fl.join(', '):''}</em></td>
+<td>${c.sub}<em>${c.st} · ${SRC[c.src]||c.src}</em></td>${C.pol?`<td class="nw">${c.pol}<em>${c.app}</em></td>`:''}${C.rc?`<td class="nw">${fd(c.rc)}<em>${-days(c.rc)} days ago</em></td>`:''}
+<td><span class="stx"><i class="sd ${TONE[c.status]||''}"></i>${c.status}</span>${c.esc!=='L1'?`<em>Escalation ${c.esc}</em>`:''}</td>
+<td>${c.pc==='Not applicable'?'<span class="faint" title="Not applicable">—</span>':`<span class="stx"><i class="sd ${TONE[c.pc]||''}"></i>${c.pc}</span>`}</td>${C.off?`<td class="nw">${c.off}<em>Team ${c.tm}</em></td>`:''}${C.pr?`<td class="nw">${c.pr}</td>`:''}
+<td class="nw sla"><b class="${slaTone(c)}">${slaTxt(c)}</b><em>${fd(c.sla)}</em></td><td><span class="go">${ico('right',15,2)}</span></td></tr>`;
+ let body='';if(showG){[0,1,2].forEach(g=>{const r=rows.filter(c=>grp(c)===g);if(r.length)body+=`<tr class="grp"><td colspan="${ncol}">${GN[g]}<b>${r.length}</b></td></tr>`+r.map(row).join('')})}else body=rows.map(row).join('');
+ const filt=`<div class="dd" id="dd-filt"><button class="dt sm ${fa.length?'act':''}" data-a="dd" aria-haspopup="dialog">${ico('sliders',15)}<span>Filters</span>${fa.length?`<span class="cnt">${fa.length}</span>`:''}${ico('chev',16)}</button><div class="menu r keep fp" role="dialog" aria-label="Filters">${FD.map(([k,l])=>`<label>${l}<select data-fk="${k}"><option value="">All</option>${uniq(k).map(v=>`<option ${S.f[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`).join('')}<div class="ff"><span>${rows.length} of ${all.length} cases shown</span>${fa.length?`<button class="btn gh sm" data-a="fall">Clear filters</button>`:''}</div></div></div>`;
+ const view=`<div class="dd" id="dd-view"><button class="dt sm" data-a="dd" aria-haspopup="menu" aria-label="View options">${ico('cols',15)}<span>View</span>${ico('chev',16)}</button><div class="menu r keep vm" role="menu"><h5>Sort by</h5>${SORTS.map(([k,l])=>`<button class="mi ${S.sort[0]===k?'sel':''}" data-a="sortby" data-v="${k}" role="menuitemradio"><span>${l}</span><i class="ck">${ico('check',16,2.2)}</i></button>`).join('')}<hr><h5>More columns</h5>${OPT.map(([k,l])=>`<button class="mi" data-a="col" data-v="${k}" role="menuitemcheckbox" aria-checked="${!!C[k]}"><span>${l}</span><i class="cb2 ${C[k]?'on':''}">${ico('check',12,2.6)}</i></button>`).join('')}</div></div>`;
+ return `<div class="ph1 rise" style="--i:0"><div><h1>${gr}, Priya</h1><p class="mute">You have <b>${all.length} cases</b>${od.length?` · <b class="er">${od.length} overdue</b>`:''}${dt0?` · <b class="wn">${dt0} due today</b>`:''}</p></div><span class="dpill">${ico('clock',15)}${dl}</span></div>
+<div class="ovr">${att.map(([id,t,l,v,sub],i)=>`<button class="att rise ${v?'':'zero'} ${S.kpi===id?'on':''}" style="--i:${i+1}" data-a="kpi" data-v="${id}" aria-pressed="${S.kpi===id}"><span class="lb"><i class="sd ${v?t:''}"></i>${l}</span><b class="big num cu" data-n="${v}">${v}</b><span class="sb">${sub}</span></button>`).join('')}
+<div class="qc rise" style="--i:4"><div class="qh"><span>Queue by status</span><span><b>${all.length}</b> cases · ${Math.round(sla/n*100)}% within SLA</span></div><div class="qbar ${QS.some(q=>q[0]===S.kpi)?'f':''}">${QS.map(([k,q])=>{const v=cnt(c=>c.status===k);return v?`<i class="${q} ${S.kpi===k?'on':''}" style="flex:${v}" title="${k}: ${v}"></i>`:''}).join('')}</div><div class="qlg">${QS.map(([k,q])=>`<button class="${S.kpi===k?'on':''}" data-a="kpi" data-v="${k}" aria-pressed="${S.kpi===k}"><i class="${q}"></i>${k}<b>${cnt(c=>c.status===k)}</b></button>`).join('')}</div></div></div>
+<section class="card rise" style="--i:5;flex:1"><div class="tb">${seg('streams',[['','All streams'],['Mis-selling','Mis-selling'],['Policy servicing','Policy servicing']],S.stream,'stream')}<div class="fchips">${chips.map(([l,a,k])=>`<span class="fchip">${esc(l)}<button data-a="${a}" data-v="${k}" aria-label="Remove ${esc(l)}">${ico('x',12,2.4)}</button></span>`).join('')}${act?`<button class="btn gh sm" data-a="reset">Clear all</button>`:''}</div><span class="grow"></span>${filt}${view}</div>
+<div class="cb flush">${rows.length?`<table><thead><tr>${th('id','Case')}<th>Complaint</th>${C.pol?'<th>Policy</th>':''}${C.rc?th('rc','Received'):''}<th>Status</th><th>PCVC</th>${C.off?'<th>Officer</th>':''}${C.pr?'<th>Priority</th>':''}${th('sla','SLA due')}<th></th></tr></thead><tbody>${body}</tbody></table>`:emptyState('search','No cases match','Try a different search, or clear the filters to see your whole queue.',`<button class="btn pri" data-a="reset">Clear filters</button>`)}</div></section>`}
 
 /* --- reports / settings --- */
 function pgRep(){const all=teamCases(),n=all.length||1,pc=x=>Math.round(x/n*100),c=f=>all.filter(f).length;
@@ -741,6 +795,11 @@ A.pick=t=>{const id=t.dataset.dd,v=t.dataset.v;if(id==='team'){S.team=v;renderBa
 A.kpi=t=>{S.kpi=S.kpi===t.dataset.v?'':t.dataset.v;renderPage(false)};
 A.stream=t=>{S.stream=t.dataset.v;renderPage(false)};
 A.sort=t=>{const k=t.dataset.v;S.sort=S.sort[0]===k?[k,-S.sort[1]]:[k,1];renderPage(false)};
+A.kclr=()=>{S.kpi='';renderPage(false)};
+A.fclr=t=>{S.f[t.dataset.v]='';renderPage(false)};
+A.fall=()=>{Object.keys(S.f).forEach(k=>S.f[k]='');S.keep='filt';renderPage(false)};
+A.col=t=>{S.cols[t.dataset.v]=!S.cols[t.dataset.v];S.keep='view';renderPage(false)};
+A.sortby=t=>{const k=t.dataset.v;S.sort=[k,k==='rc'?-1:1];S.keep='view';renderPage(false)};
 A.reset=()=>{S.stream='';S.kpi='';S.q='';$('#q').value='';Object.keys(S.f).forEach(k=>S.f[k]='');renderPage(false)};
 A.theme=t=>{S.theme=t.dataset.v;applyTheme();renderPage(false)};
 A.sig=t=>{if(t.dataset.v)setTab(t.dataset.v)};
@@ -802,7 +861,8 @@ async function exportRca(c){const ms=c.st==='Mis-selling',X=t=>String(t).replace
 
 /* ===== theme + init ===== */
 function applyTheme(){const r=document.documentElement;if(S.theme==='system')r.removeAttribute('data-theme');else r.dataset.theme=S.theme}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]'),open=$$('.dd.open');
+document.addEventListener('change',e=>{const x=e.target.closest('select[data-fk]');if(x){S.f[x.dataset.fk]=x.value;S.keep='filt';renderPage(false)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]'),open=$$('.dd.open');if(e.target.closest('.menu.keep')&&(!t||t.closest('.menu.keep'))){if(t){const f=A[t.dataset.a];if(f)f(t,e)}return}
  if(!t||t.dataset.a!=='dd')open.forEach(d=>d.classList.remove('open'));else open.forEach(d=>{if(d!==t.closest('.dd'))d.classList.remove('open')});
  if(!t)return;const f=A[t.dataset.a];if(f)f(t,e)});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(f){e.preventDefault();F[f.dataset.f](f)}});
