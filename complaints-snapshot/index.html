@@ -315,8 +315,8 @@ td b.cid{font-weight:650;color:var(--ink)}td b.cn{font-weight:600;white-space:no
 .dfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
 .dfoot .btn{margin-right:-8px}
 /* AI investigation call */
-.vb-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:14px 8px 12px}
-.vb-hero .ei{width:52px;height:52px;border-radius:50%;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;margin-bottom:6px}
+.vb-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:4px 8px 10px}
+.vb-hero .ei{width:46px;height:46px;border-radius:50%;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;margin-bottom:6px}
 .vb-hero b{font-size:15px;font-weight:650}.vb-hero p{color:var(--mute);max-width:440px}
 .vset{border-top:1px solid var(--line);margin-top:4px}.vset .kv{align-items:center;min-height:46px}
 .vguard{display:flex;gap:9px;font-size:12px;color:var(--mute);background:var(--fill);border-radius:12px;padding:10px 12px;margin-top:10px}.vguard svg{margin-top:2px}
@@ -335,7 +335,7 @@ td b.cid{font-weight:650;color:var(--ink)}td b.cn{font-weight:600;white-space:no
 .vq li.cur .n{background:var(--pri);color:var(--on-pri);box-shadow:0 0 0 4px var(--pri-s)}
 .vq li.done .n{background:var(--pri-s);color:var(--pri)}
 .vq p{font-weight:550;line-height:1.45}.vq small{display:block;color:var(--mute);font-size:12px;margin-top:3px;line-height:1.45}
-.tg{font-weight:600}.tg.s{color:var(--in)}.tg.c{color:var(--wn)}.tg.n{color:var(--mute)}
+.tg{font-weight:600}.tg.tg-s{color:var(--in)}.tg.tg-c{color:var(--wn)}.tg.tg-n{color:var(--ink)}
 .vhl{display:flex;flex-direction:column;gap:10px}.vhl div{display:flex;gap:12px}.vhl span{color:var(--faint);width:36px;flex:none;font-size:12px;padding-top:1px}
 
 @media(max-width:1100px){
@@ -673,11 +673,11 @@ const vbDur=c=>{const v=VS[c.id],sc=vbScript(c),n=v&&v.st==='done'?v.i:sc.length
 const vline=(l,nw)=>l[1]==='sys'?`<div class="l s ${nw?'nw':''}"><span class="chip">${ico('check',12,2.2)}${l[2]}</span></div>`:`<div class="l ${l[1]==='Customer'?'c':''} ${nw?'nw':''}"><div class="bub"><small>${l[1]==='Bot'?'AI agent':'Customer'} · ${l[0]}</small>${esc(l[2])}</div></div>`;
 function pVb(c){const v=vbS(c),p=VB[c.id],sc=vbScript(c),ms=c.st==='Mis-selling',shown=sc.slice(0,v.i),last=shown[shown.length-1],
  ans=new Set(shown.filter(l=>l[1]==='Customer'&&l[3]>=0).map(l=>l[3])),cur=v.st==='live'&&last&&last[3]>=0&&last[3]<p.q.length&&!ans.has(last[3])?last[3]:-1,a=AID[c.id],n=p.q.length;
- const plan=card('What the call covers',`<p class="sm mute" style="margin-bottom:4px">${ms?'Mis-selling':'Policy servicing'} script for <b style="color:var(--ink);font-weight:550">${c.sub.toLowerCase()}</b> · ${n} questions · about ${Math.max(1,Math.round(parseInt(sc[sc.length-1][0])+.5))} min</p><ol class="vq">${p.q.map((q,i)=>`<li class="${ans.has(i)?'done':''} ${cur===i?'cur':''}"><span class="n">${ans.has(i)?ico('check',12,2.6):i+1}</span><div><p>${q[0]}</p>${ans.has(i)?`<small><span class="tg ${q[3]}">${TAG[q[3]]}.</span> ${q[2]}</small>`:''}</div></li>`).join('')}</ol>`,{icon:'list'});
+ const plan=card('What the call covers',`<p class="sm mute" style="margin-bottom:4px">${ms?'Mis-selling':'Policy servicing'} script for <b style="color:var(--ink);font-weight:550">${c.sub.toLowerCase()}</b> · ${n} questions · about ${Math.max(1,Math.round(parseInt(sc[sc.length-1][0])+.5))} min</p><ol class="vq">${p.q.map((q,i)=>`<li class="${ans.has(i)?'done':''} ${cur===i?'cur':''}"><span class="n">${ans.has(i)?ico('check',12,2.6):i+1}</span><div><p>${q[0]}</p>${ans.has(i)?`<small><span class="tg tg-${q[3]}">${TAG[q[3]]}.</span> ${q[2]}</small>`:''}</div></li>`).join('')}</ol>`,{icon:'list'});
  let right;
  if(v.st==='idle'){const sl=slots(c);right=card('AI investigation call',`<div class="vb-hero"><div class="ei">${ico('mic',24)}</div><b>Let the AI voice agent call ${c.cu.split(' ')[0]}</b><p>It asks the questions for this complaint type, records the answers and brings a summary and transcript back to this case.</p></div>
 <div class="vset">${kv([['Calls',`${c.mob} · registered mobile`],['Language',seg('vblang',LANGS.map(l=>[l,l]),v.lang,'vblang',{sm:1})],['When',seg('vbwhen',[['now','Call now'],['sched','Schedule']],v.when,'vbwhen',{sm:1})],...(v.when==='sched'?[['Time slot',dd('vbslot',sl[v.slot],sl.map((x,i)=>[String(i),x]),String(v.slot),{cls:'dt sm',r:1})]]:[])])}</div>${p.tz?`<p class="sm faint" style="margin-top:6px">${p.tz}</p>`:''}
-<div class="vguard">${ico('shield',15)}<span>The agent says it is an AI assistant, asks consent to record, hands the call to you if the customer asks for a person or sounds distressed, and never promises an outcome.</span></div>`,{icon:'mic',foot:`<button class="btn pri" data-a="vbgo">${ico(v.when==='now'?'mic':'clock',15)}${v.when==='now'?'Start AI call':'Schedule call'}</button>`})}
+<div class="vguard">${ico('shield',15)}<span>The agent says it is an AI, asks consent to record, never promises an outcome, and hands the call to you if the customer asks for a person.</span></div>`,{icon:'mic',foot:`<button class="btn pri" data-a="vbgo">${ico(v.when==='now'?'mic':'clock',15)}${v.when==='now'?'Start AI call':'Schedule call'}</button>`})}
  else if(v.st==='sched')right=card('AI investigation call',`<div class="vb-hero" style="padding-top:36px"><div class="ei">${ico('clock',24)}</div><b>Call scheduled</b><p>${slots(c)[v.slot]} · ${v.lang}</p><p class="sm">The agent will call ${c.mob}. The summary appears here when the call ends.</p></div>`,{icon:'mic',act:chip('Scheduled','in',1),foot:`<button class="btn gh" data-a="vbcancel">Cancel call</button><button class="btn pri" data-a="vbnow">${ico('mic',15)}Start now</button>`});
  else if(v.st==='live'){const ph=v.i===0?'Dialling '+c.mob:last[3]<0?'Consent and identity check':last[3]<n?`Question ${last[3]+1} of ${n}`:'Wrapping up';
   right=card('AI investigation call',`<div class="vlive"><i class="vdot"></i><b>${ph}</b><span class="num">${last?last[0]:'0:00'}</span></div><div class="vtx">${shown.map((l,i)=>vline(l,i===shown.length-1)).join('')}${v.i===0?'<div class="l"><div class="bub typing"><i></i><i></i><i></i></div></div>':''}</div>${v.lang!=='English'&&v.i?`<p class="sm faint" style="margin-top:10px">Shown in English, translated from ${v.lang}.</p>`:''}`,{icon:'mic',cls:'vbcard',act:chip('Live','er',1),foot:`<button class="btn out" data-a="vbtake">${ico('user',15)}Take over call</button><button class="btn out" data-a="vbend">End call</button>`})}
