@@ -399,13 +399,16 @@ td .faint{color:var(--faint)}
 .vt-i:hover{background:var(--fill);color:var(--ink)}.vt-i:hover svg{color:var(--mute)}
 .vt-i.on{background:var(--pri-s);color:var(--pri);font-weight:600}.vt-i.on svg{color:var(--pri)}
 .vt-i .sd{margin-left:auto}
-.vt-i:focus-visible,.q2:focus-visible,.al2:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.vt-i:focus-visible,.qk:focus-visible,.qs:focus-visible,.al2:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
 .qlk{margin-top:auto;border-top:1px solid var(--line);padding:12px 0 0}
 .qlk h5{font-size:11.5px;color:var(--faint);font-weight:550;margin:0 8px 6px}
-.qg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.q2{display:flex;align-items:center;gap:7px;height:30px;padding:0 8px;border-radius:9px;font-size:12px;color:var(--mute);min-width:0;transition:background .15s,color .15s}
-.q2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.q2 svg{color:var(--faint);flex:none}
-.q2:hover{background:var(--fill);color:var(--ink)}.q2:hover svg{color:var(--pri)}
+.qg{display:flex;flex-direction:column;gap:1px}
+.qk{display:flex;align-items:center;gap:9px;height:30px;padding:0 10px;border-radius:9px;font-size:12.5px;color:var(--mute);min-width:0;transition:background .15s,color .15s}
+.qk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qk svg{color:var(--faint);flex:none}
+.qk:hover{background:var(--fill);color:var(--ink)}.qk:hover svg{color:var(--pri)}
+.qsys{display:flex;flex-wrap:wrap;gap:4px;padding:8px 6px 2px}
+.qs{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:99px;background:var(--fill);font-size:11.5px;font-weight:550;color:var(--mute);transition:background .15s,color .15s}
+.qs:hover{background:var(--pri-s);color:var(--pri)}
 /* hierarchy: primary cards lift, reference panels sit flat */
 .card.hero{box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 28%,transparent),0 10px 28px -14px color-mix(in srgb,var(--pri) 45%,transparent)}
 .panel{box-shadow:0 0 0 1px var(--line);background:var(--card)}
@@ -721,7 +724,7 @@ function pgCase(){const c=get(S.cid),d=days(c.sla),sg=signals(c).filter(x=>!/^SL
 <button class="btn out" data-a="rca">${ico('down',15)}Export RCA</button><div class="dd" id="dd-act"><button class="btn pri" data-a="dd" aria-haspopup="menu">Take action ${ico('chev',15)}</button><div class="menu r" role="menu"><button class="mi prim" data-a="close" role="menuitem">${ico(c.res?'file':'check',16,2)}<span>${c.res?(c.status==='Closed'?'View resolution':'View approval request'):'Close complaint'}</span></button><hr>${[['vbstart','mic','Start AI investigation call'],['note','plus','Add internal note'],['query','chat','Raise query to another team'],['linked','link','View linked cases'],['assign','users','View assignment details']].map(([a,i,l])=>`<button class="mi" data-a="${a}" role="menuitem">${ico(i,16)}<span>${l}</span></button>`).join('')}</div></div></div>
 <div class="hmeta">${[['Stream',`${c.st} · ${SRC[c.src]||c.src}`],['Priority',c.pr],['Escalation',c.esc],['Received',fd(c.rc)],['Assigned',`Team ${c.tm} · ${c.off}`]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}${sg.length?`<div class="alerts">${sg.map(([t,i,h,s2,go])=>`<button class="al2 ${t}" data-a="sig" data-v="${go||''}" title="${esc(s2)}">${t==='er'||t==='wn'?ico(i,14,2):`<i class="sd ${t}"></i>`}${h}</button>`).join('')}</div>`:''}</div></header>
 <div class="wbody"><nav class="card vnav rise" style="--i:1" aria-label="Case sections"><div class="vt" role="tablist" aria-orientation="vertical">${TABS.map(([k,l,ic])=>`<button role="tab" class="vt-i ${S.tab===k?'on':''}" aria-selected="${S.tab===k}" data-a="tab" data-v="${k}">${ico(ic,17)}<span>${l}</span>${tabX(k,c)}</button>`).join('')}</div>
-<div class="qlk"><h5>Quick links</h5><div class="qg">${QL2.map(([v,i,l])=>`<button class="q2" data-a="ql" data-v="${v}" title="${l}">${ico(i,14)}<span>${l}</span></button>`).join('')}</div></div></nav>
+<div class="qlk"><h5>Quick links</h5><div class="qg">${QL2.filter(q=>!q[0].startsWith('sys:')).map(([v,i,l])=>`<button class="qk" data-a="ql" data-v="${v}">${ico(i,15)}<span>${l}</span></button>`).join('')}</div><div class="qsys">${QL2.filter(q=>q[0].startsWith('sys:')).map(([v,i,l])=>`<button class="qs" data-a="ql" data-v="${v}" title="Open ${l}">${l}${ico('ext',11,2)}</button>`).join('')}</div></div></nav>
 <section class="pane rise" style="--i:2" id="pane"></section></div></div>`}
 function renderPane(swap){const c=get(S.cid),pn=$('#pane');if(!pn||!c)return;
  if(swap)Object.keys(SEG).forEach(k=>{if(k!=='tabs')delete SEG[k]});
