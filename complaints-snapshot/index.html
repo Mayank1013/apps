@@ -394,19 +394,19 @@ td .faint{color:var(--faint)}
 .wbody{flex:1;min-height:0;display:grid;grid-template-columns:208px minmax(0,1fr);gap:12px}
 .vnav{padding:10px;overflow:auto;gap:6px}
 .vt{display:flex;flex-direction:column;gap:2px}
-.vt-i{display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:11px;color:var(--mute);font-weight:500;white-space:nowrap;transition:background .18s,color .18s}
+.vt-i{display:flex;align-items:center;gap:11px;height:36px;padding:0 12px;border-radius:11px;color:var(--mute);font-weight:500;white-space:nowrap;transition:background .18s,color .18s}
 .vt-i svg{color:var(--faint);transition:color .18s}
 .vt-i:hover{background:var(--fill);color:var(--ink)}.vt-i:hover svg{color:var(--mute)}
 .vt-i.on{background:var(--pri-s);color:var(--pri);font-weight:600}.vt-i.on svg{color:var(--pri)}
 .vt-i .sd{margin-left:auto}
 .vt-i:focus-visible,.qk:focus-visible,.qs:focus-visible,.al2:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
-.qlk{margin-top:auto;border-top:1px solid var(--line);padding:12px 0 0}
+.qlk{margin-top:auto;border-top:1px solid var(--line);padding:10px 0 0}
 .qlk h5{font-size:11.5px;color:var(--faint);font-weight:550;margin:0 8px 6px}
 .qg{display:flex;flex-direction:column;gap:1px}
-.qk{display:flex;align-items:center;gap:9px;height:30px;padding:0 10px;border-radius:9px;font-size:12.5px;color:var(--mute);min-width:0;transition:background .15s,color .15s}
+.qk{display:flex;align-items:center;gap:9px;height:28px;padding:0 10px;border-radius:9px;font-size:12.5px;color:var(--mute);min-width:0;transition:background .15s,color .15s}
 .qk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qk svg{color:var(--faint);flex:none}
 .qk:hover{background:var(--fill);color:var(--ink)}.qk:hover svg{color:var(--pri)}
-.qsys{display:flex;flex-wrap:wrap;gap:4px;padding:8px 6px 2px}
+.qsys{display:flex;flex-wrap:wrap;gap:4px;padding:6px 6px 0}
 .qs{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:99px;background:var(--fill);font-size:11.5px;font-weight:550;color:var(--mute);transition:background .15s,color .15s}
 .qs:hover{background:var(--pri-s);color:var(--pri)}
 /* hierarchy: primary cards lift, reference panels sit flat */
@@ -426,7 +426,7 @@ td .faint{color:var(--faint)}
 .tipc li{display:flex;gap:8px}.tipc li svg{margin-top:2px;flex:none}.tipc li.y svg{color:var(--ok-i)}.tipc li.n{color:var(--mute)}.tipc li.n svg{color:var(--faint)}
 .tipc p{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.tipc p span{display:block;font-size:11.5px;color:var(--faint);font-weight:500;margin-bottom:2px}
 .tipc small{display:block;margin-top:8px;color:var(--faint);font-size:11px}
-.empl{display:flex;gap:8px;align-items:flex-start}.empl svg{margin-top:3px;flex:none;color:var(--faint)}.empl.ok svg{color:var(--ok-i)}
+.empl{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}.empl svg{margin-top:3px;flex:none;color:var(--wn-i)}.empl.yes svg{color:var(--ok-i)}.empl.no svg{color:var(--faint)}
 
 /* close complaint */
 .fm label.ck2{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink);font-weight:500;cursor:pointer}
@@ -739,7 +739,7 @@ const meter=n=>`<span class="m" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i clas
 const vbFull=c=>{const v=VS[c.id];return !!v&&v.st==='done'&&v.ans===VB[c.id].q.length};
 const decision=c=>{const t=TD[c.id],a=AID[c.id],v=VS[c.id],full=vbFull(c),cf=full?VB[c.id].c2:a.c,[tn,ol]=OUT[a.o],ev=[...t[2],...(full?['AI call summary']:[])];
  return card('Tentative decision',`<div class="rec"><small>AI proposes</small><div class="o"><i class="${tn}"></i>${ol}</div><div class="r">${a.h}${a.amt?` <em>· ${a.amt}</em>`:''}</div><div class="conf">Confidence ${meter(cf)}<b>${confL(cf)} · ${cf}%</b>${full&&cf!==a.c?`<span class="${cf>a.c?'up':'dn'}">${cf>a.c?'up':'down'} from ${a.c}% after the AI call</span>`:v&&v.st==='live'?`<span>AI call in progress</span>`:''}</div></div>
-<h4>Why</h4><p>${a.why}</p><h4>Empowerment</h4><p class="empl ${c.emp?'ok':''}">${ico(c.emp?'shieldok':'info',15,2)}<span>${EMP[c.id].dec}</span></p><h4>Before you decide</h4><p>${t[0]}.</p><h4>Evidence used</h4><div class="chips">${ev.map(e=>`<span class="chip in">${e}</span>`).join('')}</div>
+<h4>Why</h4><p>${a.why}</p><h4>Empowerment</h4><p class="empl ${ownClose(c)?'yes':c.emp?'':'no'}">${ico(ownClose(c)?'shieldok':c.emp?'alert':'info',15,2)}<span>${EMP[c.id].dec}</span></p><h4>Before you decide</h4><p>${t[0]}.</p><h4>Evidence used</h4><div class="chips">${ev.map(e=>`<span class="chip in">${e}</span>`).join('')}</div>
 <div class="dfoot"><p class="sm faint">AI recommendation only. You make the final decision.</p>${v&&v.st!=='idle'?'':`<button class="btn gh sm" data-a="vbopen">${ico('mic',14)}Verify with an AI call</button>`}</div>`,{icon:'spark',cls:'hero',act:`<span class="chip in">${ico('spark',12,2)}AI recommendation</span>`})};
 function pOv(c){return `<div class="g g57">${card('Complaint summary',`<div class="quote">${esc(c.n)}</div>${kv([['Original letter',`<button class="lnk" data-a="doc" data-v="Complaint letter|Available">View letter</button>`],['Date received',fd(c.rc)],['Complaint channel',SRC[c.src]||c.src],['Customer asks for',esc(c.ask)]])}<h4>Allegations</h4><ol class="al">${c.al.map((a,i)=>`<li><b>${i+1}</b><span>${esc(a)}</span></li>`).join('')}</ol>`,{icon:'file',cls:'summ',foot:`<button class="btn out" data-a="note">${ico('plus',15)}Add note</button><button class="btn pri" data-a="query">${ico('chat',15)}Raise query</button>`})}
 <div class="stack">${decision(c)}${card('Key case details',`<div class="kv2">${kv([['Customer',c.cu],['Customer ID',c.cid],['Policy number',c.pol],['Application no.',c.app],['Policy issue date',fd(c.iss)],['RCD',fd(c.rcd)],['Channel',c.ch],['Number of policies',1],['Case owner',c.off],['Case status',c.status]])}</div><div class="kv" style="margin-top:0"><span>Channel hierarchy</span><b>${c.hier}</b></div>`,{strip:1})}</div></div>`}
