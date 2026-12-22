@@ -425,6 +425,13 @@ td .faint{color:var(--faint)}
 .tipc small{display:block;margin-top:8px;color:var(--faint);font-size:11px}
 .empl{display:flex;gap:8px;align-items:flex-start}.empl svg{margin-top:3px;flex:none;color:var(--faint)}.empl.ok svg{color:var(--ok-i)}
 
+/* close complaint */
+.fm label.ck2{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink);font-weight:500;cursor:pointer}
+.fm label.ck2 input{width:18px;height:18px;padding:0;accent-color:var(--pri);flex:none}
+.note.okn{background:var(--ok-s);color:var(--ok)}
+.mi.prim{color:var(--pri);font-weight:600}.mi.prim svg{color:var(--pri)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+
 @media(max-width:1100px){
  body{height:auto;min-height:100%;overflow:auto;padding:8px}.rail{display:none}.stage{min-width:0}
  .page,.ws,.wsl,.wsr,.pane,.g,.col,.stack{height:auto;overflow:visible;min-height:0}
@@ -609,7 +616,7 @@ const ico=(n,s=16,w=1.8,fill)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S={view:'list',cid:null,tab:'ov',team:'',stream:'',f:{src:'',is:'',status:'',esc:'',pc:'',off:''},kpi:'',q:'',sort:['sla',1],mode:'video',vt:'player',tlf:'All',pl:{on:0,t:0,dur:252},theme:'light',cols:{},keep:'',unread:3,typing:false,ex:{}};
 const SEG={},A={},F={};
-const TONE={Available:'ok','Retrieval pending':'wn',Unavailable:'er','Retrieval failed':'er',Fresh:'in','Under investigation':'in',Pending:'wn',Reopened:'er',High:'wn',Critical:'er'};
+const TONE={Available:'ok','Retrieval pending':'wn',Unavailable:'er','Retrieval failed':'er',Fresh:'in','Under investigation':'in',Pending:'wn',Reopened:'er',Closed:'ok','Pending approval':'wn',High:'wn',Critical:'er'};
 const PEND=['Retrieval pending','Unavailable','Retrieval failed'];
 const chip=(t,tone,dot)=>`<span class="chip ${tone??TONE[t]??''} ${dot?'dot':''}">${esc(t)}</span>`;
 const BT={spark:'v',mic:'v',list:'b',file:'b',shield:'v',user:'t',card:'a',clock:'a',mail:'b',chat:'v',link:'b',bell:'r'};
@@ -711,7 +718,7 @@ function pgCase(){const c=get(S.cid),d=days(c.sla),sg=signals(c).filter(x=>!/^SL
 <header class="card hdr2 rise" style="--i:0"><div class="r1"><button class="ib out" data-a="back" aria-label="Back to my cases">${ico('back',18)}</button>
 <div class="idb"><div class="ttl"><h1>${c.id}</h1>${chip(c.status,null,1)}${c.emp?`<span class="chip ok">${ico('shieldok',12,2)}Empowerment eligible</span>${empTip(c,'emp-tip')}`:''}</div><p class="sub"><b>${c.cu}</b>${c.fl.length?' · '+c.fl.join(', '):''} · ${c.is} › ${c.sub}</p></div>
 <span class="grow"></span><div class="slab ${d<0?'er':d===0?'wn':''}"><span>SLA</span><b>${slaTxt(c)}</b><small>Due ${fd(c.sla)}</small></div><span class="vsep"></span>
-<button class="btn out" data-a="rca">${ico('down',15)}Export RCA</button><div class="dd" id="dd-act"><button class="btn pri" data-a="dd" aria-haspopup="menu">Take action ${ico('chev',15)}</button><div class="menu r" role="menu">${[['vbstart','mic','Start AI investigation call'],['note','plus','Add internal note'],['query','chat','Raise query to another team'],['linked','link','View linked cases'],['assign','users','View assignment details']].map(([a,i,l])=>`<button class="mi" data-a="${a}" role="menuitem">${ico(i,16)}<span>${l}</span></button>`).join('')}</div></div></div>
+<button class="btn out" data-a="rca">${ico('down',15)}Export RCA</button><div class="dd" id="dd-act"><button class="btn pri" data-a="dd" aria-haspopup="menu">Take action ${ico('chev',15)}</button><div class="menu r" role="menu"><button class="mi prim" data-a="close" role="menuitem">${ico(c.res?'file':'check',16,2)}<span>${c.res?(c.status==='Closed'?'View resolution':'View approval request'):'Close complaint'}</span></button><hr>${[['vbstart','mic','Start AI investigation call'],['note','plus','Add internal note'],['query','chat','Raise query to another team'],['linked','link','View linked cases'],['assign','users','View assignment details']].map(([a,i,l])=>`<button class="mi" data-a="${a}" role="menuitem">${ico(i,16)}<span>${l}</span></button>`).join('')}</div></div></div>
 <div class="hmeta">${[['Stream',`${c.st} · ${SRC[c.src]||c.src}`],['Priority',c.pr],['Escalation',c.esc],['Received',fd(c.rc)],['Assigned',`Team ${c.tm} · ${c.off}`]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}${sg.length?`<div class="alerts">${sg.map(([t,i,h,s2,go])=>`<button class="al2 ${t}" data-a="sig" data-v="${go||''}" title="${esc(s2)}">${t==='er'||t==='wn'?ico(i,14,2):`<i class="sd ${t}"></i>`}${h}</button>`).join('')}</div>`:''}</div></header>
 <div class="wbody"><nav class="card vnav rise" style="--i:1" aria-label="Case sections"><div class="vt" role="tablist" aria-orientation="vertical">${TABS.map(([k,l,ic])=>`<button role="tab" class="vt-i ${S.tab===k?'on':''}" aria-selected="${S.tab===k}" data-a="tab" data-v="${k}">${ico(ic,17)}<span>${l}</span>${tabX(k,c)}</button>`).join('')}</div>
 <div class="qlk"><h5>Quick links</h5><div class="qg">${QL2.map(([v,i,l])=>`<button class="q2" data-a="ql" data-v="${v}" title="${l}">${ico(i,14)}<span>${l}</span></button>`).join('')}</div></div></nav>
@@ -850,6 +857,24 @@ F.ret=(f)=>{const d=Object.fromEntries(new FormData(f)),c=get(S.cid),r={ref:'RET
 const addEv=(f,name,ref)=>{const d=Object.fromEntries(new FormData(f)),c=get(S.cid);ADD.push([TODAY+' '+hm(),'Case',name+(d.x?' to '+d.x:'')+': '+d.t.slice(0,80),'Case system',ref+'-'+(ADD.length+1),c.id]);closeModal();toast(name);if(S.view==='case'&&S.tab==='hi')renderPane(false)};
 F.note=f=>addEv(f,'Note added','NOTE');F.query=f=>addEv(f,'Query raised','QRY');
 
+
+/* ===== close complaint ===== */
+const ownClose=c=>!!c.emp&&!EMP[c.id].no.some(x=>/above the SRO limit/.test(x));
+function closeM(){const c=get(S.cid),a=AID[c.id],own=ownClose(c);
+ if(c.res)return modal(c.status==='Closed'?'Resolution':'Waiting for approval',kv([['Status',c.status],['Decision',OUT[c.res.o][1]],['Remedy',esc(c.res.h)],[c.status==='Closed'?'Closed on':'Sent on',c.res.at],['Summary',esc(c.res.t)]]));
+ modal('Close complaint · '+c.id,`<form class="fm" data-f="close"><div class="note ${own?'okn':''}" style="margin:0">${ico(own?'shieldok':'info',15,2)}<span>${own?'Within your empowerment. You can close this complaint yourself.':esc(EMP[c.id].dec)+' Sending it moves the case to Pending approval.'}</span></div>
+<div class="r2"><label>Decision<select name="o">${Object.keys(OUT).map(o=>`<option value="${o}" ${o===a.o?'selected':''}>${OUT[o][1]}</option>`).join('')}</select></label><label>Remedy<input name="h" value="${esc(a.h+(a.amt?' · '+a.amt:''))}"></label></div>
+<label>Closure summary<textarea name="t" rows="4" required>${esc(a.why)}</textarea></label>
+<label class="ck2"><input type="checkbox" name="rep" required>Final reply sent to the customer</label>
+<label class="ck2"><input type="checkbox" name="rca">RCA filled in and saved</label>
+<p class="sm faint">Filled in from the AI recommendation. Change anything before you ${own?'close':'send'}.</p>
+<div class="df" style="padding:0;border:0"><button type="button" class="btn gh" data-a="mclose">Cancel</button><button class="btn pri">${ico(own?'check':'right',15,2)}${own?'Close complaint':'Send for approval'}</button></div></form>`)}
+F.close=f=>{const d=Object.fromEntries(new FormData(f)),c=get(S.cid),own=ownClose(c),at=fd(TODAY)+', '+hm();
+ c.res={o:d.o,h:d.h,t:d.t,at,rca:!!d.rca};c.status=own?'Closed':'Pending approval';
+ ADD.push([TODAY+' '+hm(),'Case',own?`Complaint closed: ${OUT[d.o][1]}`:`Sent to Head of SRO for approval: ${OUT[d.o][1]}`,'Case system','CLS-'+c.id.slice(-5),c.id]);
+ closeModal();toast(own?'Complaint closed':'Sent to Head of SRO for approval');renderPage(false)};
+A.close=()=>{closeMenus();closeM()};
+
 /* ===== actions ===== */
 A.nav=t=>{S.view=t.dataset.v;renderPage(true)};
 A.open=t=>{const c=get(t.dataset.v);if(!c)return;S.view='case';S.cid=c.id;S.tab='ov';S.mode=MK[c.mode]||'video';S.vt='player';S.tlf='All';S.pl={on:0,t:0,dur:252};S.typing=false;S.ex={};renderPage(true)};
@@ -913,7 +938,7 @@ async function exportRca(c){const ms=c.st==='Mis-selling',X=t=>String(t).replace
   L('Customer Profile / Income',c.occ+' [Self Employed / Salaried]'),L('Customer Profession','[Doctor / Business / Teacher / IT Engineer / Banker etc.]'),L('Customer Annual Income',c.inc),
   H('PCVC Remarks'),L('PCVC Mode',ms?c.mode+' (evidence: '+c.pc.toLowerCase()+') [Outbound Call / Video PCVC / Email / Chat / AVF / Webchat]':'Not applicable'),L('PCVC Remarks','[SRO to listen to the PCVC and share the remarks]'),
   H('Calling Remarks'),L('Customer Contacted',vbFull(c)?'Yes, AI investigation call ('+vbDur(c)+', '+VS[c.id].lang+')':'[Yes / No]'),L('Number of attempts',f),L('Direct Escalation','[Yes / No] (current level '+c.esc+')'),L('Calling Comments',vbFull(c)?VB[c.id].sum:'[Gist of customer VOC and your discussion, in 3 to 4 points]'),
-  H('Sales Inputs'),L('Sales Remarks',f),L('Sales Recommendation',f),H('Resolution: SRO decision on the case'),Pp(f),Pp('Empowerment: '+EMP[c.id].dec),Pp('AI recommendation for reference (draft): '+OUT[AID[c.id].o][1]+'. '+AID[c.id].h+(AID[c.id].amt?' ('+AID[c.id].amt+')':'')+'. Before deciding: '+TD[c.id][0]+'.')].join('');
+  H('Sales Inputs'),L('Sales Remarks',f),L('Sales Recommendation',f),H('Resolution: SRO decision on the case'),Pp(c.res?OUT[c.res.o][1]+'. '+c.res.h+'. '+c.res.t:f),Pp('Empowerment: '+EMP[c.id].dec),Pp('AI recommendation for reference (draft): '+OUT[AID[c.id].o][1]+'. '+AID[c.id].h+(AID[c.id].amt?' ('+AID[c.id].amt+')':'')+'. Before deciding: '+TD[c.id][0]+'.')].join('');
  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
  const blob=zip([['[Content_Types].xml',hd+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
   ['_rels/.rels',hd+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
