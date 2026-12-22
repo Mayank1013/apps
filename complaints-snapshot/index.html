@@ -302,6 +302,42 @@ td b.cid{font-weight:650;color:var(--ink)}td b.cn{font-weight:600;white-space:no
 .meta b span{font-size:inherit;font-weight:inherit;color:inherit;display:inline}.meta b span.er{color:var(--er)}.meta b span.wn{color:var(--wn)}
 @media(max-width:1440px){.stat .lb{font-size:12px}.stat .ring{width:40px;height:40px}.stat{padding-right:14px}}
 
+/* AI recommendation */
+.rec{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--fill);margin-bottom:2px}
+.rec small{font-size:11.5px;color:var(--mute);font-weight:550}
+.rec .o{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650;letter-spacing:-.01em;margin-top:1px}
+.rec .o i{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.rec .o i.ok{background:var(--ok-i)}.rec .o i.wn{background:var(--wn-i)}.rec .o i.er{background:var(--er-i)}
+.rec .r{font-size:13px;line-height:1.45}.rec .r em{font-style:normal;color:var(--mute)}
+.conf{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin-top:8px;font-size:12px;color:var(--mute)}
+.conf .m{display:inline-flex;gap:3px}.conf .m i{width:14px;height:5px;border-radius:3px;background:var(--line);transition:background .4s}.conf .m i.on{background:var(--pri)}
+.conf b{color:var(--ink);font-weight:600}.conf .up{color:var(--ok)}.conf .dn{color:var(--wn)}
+.dfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dfoot .btn{margin-right:-8px}
+/* AI investigation call */
+.vb-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:14px 8px 12px}
+.vb-hero .ei{width:52px;height:52px;border-radius:50%;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;margin-bottom:6px}
+.vb-hero b{font-size:15px;font-weight:650}.vb-hero p{color:var(--mute);max-width:440px}
+.vset{border-top:1px solid var(--line);margin-top:4px}.vset .kv{align-items:center;min-height:46px}
+.vguard{display:flex;gap:9px;font-size:12px;color:var(--mute);background:var(--fill);border-radius:12px;padding:10px 12px;margin-top:10px}.vguard svg{margin-top:2px}
+.vlive{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--fill);margin-bottom:12px;position:sticky;top:0;z-index:1}
+.vlive b{font-weight:600}.vlive .num{margin-left:auto;color:var(--mute)}
+.vdot{width:8px;height:8px;border-radius:50%;background:var(--er-i);flex:none;animation:vpulse 1.4s infinite}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--er-i) 55%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.vtx{display:flex;flex-direction:column;gap:10px}
+.vtx .l{display:flex}.vtx .l.nw{animation:rise .4s var(--ease) both}
+.vtx .l.c{justify-content:flex-end}.vtx .l.s{justify-content:center}
+.vtx .bub{max-width:86%}.vtx .l.c .bub{background:var(--pri-s);border-radius:16px;border-top-right-radius:6px}
+.vtx .bub small{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}
+.vq{list-style:none;display:flex;flex-direction:column}
+.vq li{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}.vq li:last-child{border-bottom:0}
+.vq .n{width:22px;height:22px;border-radius:50%;background:var(--fill);color:var(--mute);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none;margin-top:1px;transition:background .3s,color .3s,box-shadow .3s}
+.vq li.cur .n{background:var(--pri);color:var(--on-pri);box-shadow:0 0 0 4px var(--pri-s)}
+.vq li.done .n{background:var(--pri-s);color:var(--pri)}
+.vq p{font-weight:550;line-height:1.45}.vq small{display:block;color:var(--mute);font-size:12px;margin-top:3px;line-height:1.45}
+.tg{font-weight:600}.tg.s{color:var(--in)}.tg.c{color:var(--wn)}.tg.n{color:var(--mute)}
+.vhl{display:flex;flex-direction:column;gap:10px}.vhl div{display:flex;gap:12px}.vhl span{color:var(--faint);width:36px;flex:none;font-size:12px;padding-top:1px}
+
 @media(max-width:1100px){
  body{height:auto;min-height:100%;overflow:auto;padding:8px}.rail{display:none}.stage{min-width:0}
  .page,.ws,.wsl,.wsr,.pane,.g,.col,.stack{height:auto;overflow:visible;min-height:0}
@@ -373,6 +409,62 @@ const TD={
 'SR-2026-12417':['Confirm the debit failure cause, then complete the open reactivation','A failed debit and a pending reactivation request are on record. The bank-side claim still needs confirming.',['Debit attempt ECS-RTN-5521','Reactivation REV-7712','Premium due notice']],
 'SR-2026-12431':['Confirm mandate update status with Billing','Request MND-3340 is pending and two debits failed on the old mandate.',['Mandate request MND-3340','Customer call CALL-8821']],
 'SR-2026-12299':['Review the earlier response and OTP record afresh','The case is reopened. The OTP record shows what was sent, not what the customer understood.',['OTP verification record','Previous case SR-2026-11902','Benefit illustration']]};
+
+/* AI recommendation per case (fictional, illustrative) */
+const AID={
+'SR-2026-12345':{o:'Accept',h:'Cancel the policy and refund premiums paid',amt:'₹1,00,000',c:68,why:'The PCVC transcript mentions the illustration but never says the benefits are non-guaranteed. The policy is under two years old and the customer asks only for a refund.'},
+'SR-2026-12388':{o:'Reject',h:'Policy continues as issued',amt:null,c:44,why:'The signed proposal form and the policy document both show a 20-year term, and the document was delivered over two years ago. The verification call could change this once it is retrieved.'},
+'SR-2026-12402':{o:'Accept',h:'Cancel from inception and refund premiums, less the survival benefit paid',amt:'₹3,60,000 less payout',c:58,why:'PCVC is unavailable and KYC documents were never received, so the sale cannot be shown to be genuine. The customer is a senior citizen and denies applying.'},
+'SR-2026-12417':{o:'Partially accept',h:'Reactivate on payment of the missed premium and waive the late fee',amt:'₹18,500 due',c:81,why:'The bank return code shows insufficient balance, so the failed debit was not our error. The first notice reached her only after the status changed, so a fee waiver is fair.'},
+'SR-2026-12431':{o:'Accept',h:'Activate the new mandate and re-present both missed premiums with no charges',amt:'₹5,000',c:92,why:'The mandate update was requested on 18 Oct and is still pending. Both failed debits hit the old, inactive mandate, so the delay is on our side.'},
+'SR-2026-12299':{o:'Reject',h:'Uphold the earlier response; the policy continues',amt:null,c:57,why:'The OTP journey shows the illustration, marked non-guaranteed, was sent and confirmed. The free-look period has passed and the reopened complaint adds no new facts.'}};
+const OUT={Accept:['ok','Accept complaint'],'Partially accept':['wn','Partially accept'],Reject:['er','Reject complaint']};
+/* AI voice agent call plans by complaint type: [question, customer answer, finding, tag s=supports complaint c=contradicts n=new information] */
+const VB={
+'SR-2026-12345':{lang:'English',c2:79,q:[
+ ['Who explained the plan to you, and where?','An agent from the branch came to my office. He had a printed sheet with the returns on it.','Sold in person by the branch agent, using a printed sheet.','n'],
+ ['What were you told about the returns?','He said I would get about 8 percent every year, guaranteed, like a fixed deposit.','Says returns were described as a guaranteed 8% a year.','s'],
+ ['Did you receive and read the benefit illustration before signing?','I got it with the papers, but I only signed where he showed me.','Received the illustration but did not read it before signing.','s'],
+ ['Do you remember the verification call? Was "non-guaranteed" mentioned?','I remember a video call. They asked if I had read the illustration. Nobody said the returns could change.','Recalls the video PCVC and says non-guaranteed was not stated, which matches the transcript.','s'],
+ ['What outcome are you looking for?','I want my two premiums back. I do not want to continue the policy.','Confirms the ask: cancel and refund ₹1,00,000.','n']],
+ sum:'The customer gave a consistent account. The agent promised a guaranteed 8% from a printed sheet, and the verification call did not correct it. This supports the allegation.'},
+'SR-2026-12388':{lang:'English',c2:38,q:[
+ ['What policy term were you told at the time of sale?','The bank RM told me ten years. I remember because I wanted it for my daughter\'s college.','Says the RM quoted 10 years, tied to a clear goal.','s'],
+ ['Did you read the proposal form before signing it?','It was already filled in. I signed on the tablet at the branch.','The proposal was pre-filled and signed at the branch without reading.','s'],
+ ['When did you receive the policy document, and did you check the term?','It came by courier in August, I think. I did not open it properly until this year.','Received the policy document in Aug 2024 but did not check it.','c'],
+ ['Were you told you could cancel within the free-look period?','No, nobody told me about that.','Says the free-look option was not explained.','s'],
+ ['What would resolve this for you?','Cancel it and return what I paid. Or change it to ten years, if that is possible.','Open to a term change instead of cancellation.','n']],
+ sum:'The customer is consistent that the RM quoted 10 years, but she received the policy document and did not check it. This lowers confidence in rejecting. She is open to a term change, which is a new option to weigh.'},
+'SR-2026-12402':{lang:'Hindi',c2:71,q:[
+ ['Did you meet anyone about a life insurance policy in 2023?','No. Someone from a finance company called me about a loan, that is all.','Denies any sales meeting; recalls only a loan call.','s'],
+ ['Did you share documents such as PAN or Aadhaar with anyone then?','I sent my PAN and Aadhaar copies on WhatsApp for the loan.','Shared PAN and Aadhaar on WhatsApp for a loan, a possible route for misuse.','n'],
+ ['Are the premiums paid from your own bank account?','Yes, from my savings account. I thought it was the loan EMI.','Premiums come from his own account; he believed they were loan EMIs.','n'],
+ ['Did you receive a payment from HDFC Life in November 2025?','Some money came in. I did not know where it was from.','Received the survival benefit without knowing its source.','n'],
+ ['What would you like us to do?','Stop this policy, return my money, and find out who did this.','Confirms the ask: cancellation, refund and investigation.','n']],
+ sum:'The customer denies meeting anyone and says he shared PAN and Aadhaar on WhatsApp for a loan. He thought the premiums were loan EMIs. This points to third-party misuse and supports the signature review.'},
+'SR-2026-12417':{lang:'English',c2:90,tz:'She is in Dubai, 1.5 hours behind IST.',slots:['Today, 5:30 PM IST (4:00 PM in Dubai)','Tomorrow, 11:30 AM IST (10:00 AM in Dubai)','Tomorrow, 7:30 PM IST (6:00 PM in Dubai)'],q:[
+ ['Which bank account is the premium debited from?','My NRE account with the same bank, ending 2207.','Confirms the NRE account on the mandate.','n'],
+ ['Was there enough balance on 15 October?','I moved money that week. It may have been short for a day.','Says the balance may have been short on the debit date.','c'],
+ ['Did you get a notice before the policy status changed?','I only got an SMS in November, after I raised the request.','Says the first notice came in November, which matches the SMS log.','s'],
+ ['Can you pay the missed premium now to reactivate the policy?','Yes. Send me a link and I will pay today.','Ready to pay the ₹18,500 today.','n'],
+ ['How would you like future reminders?','WhatsApp and email, please. SMS is unreliable here.','Wants reminders by WhatsApp and email.','n']],
+ sum:'The customer accepts the balance may have been short, so the bank-error claim does not hold. She is ready to pay today and wants WhatsApp reminders. Reactivating with a fee waiver fits.'},
+'SR-2026-12431':{lang:'English',c2:95,q:[
+ ['Can you confirm the new account ending 9034?','Yes, that is my salary account now.','Confirms the new account ending 9034.','n'],
+ ['How and when did you submit the update?','On the website, around 18 October. I got a reference number.','Submitted online on 18 Oct with a reference, matching MND-3340.','s'],
+ ['Did anyone tell you the update was pending or had failed?','No. I only found out when the bank said the debit failed.','Was never told the request was pending.','s'],
+ ['Can we debit both missed premiums from the new account?','Yes, please, as long as there is no penalty.','Consents to re-presenting ₹5,000 if there is no penalty.','n'],
+ ['Is there anything else about the policy you want to raise?','No, just fix the mandate.','No other issues raised.','n']],
+ sum:'The customer confirms the new account and the online request on 18 Oct, and agrees to re-presenting both premiums without a penalty. Nothing contradicts the recommendation.'},
+'SR-2026-12299':{lang:'English',c2:54,tz:'She is in Singapore, 2.5 hours ahead of IST.',slots:['Today, 11:30 AM IST (2:00 PM in Singapore)','Today, 4:30 PM IST (7:00 PM in Singapore)','Tomorrow, 9:30 AM IST (12:00 PM in Singapore)'],q:[
+ ['What was unclear in our earlier response?','It only repeated that I had confirmed by OTP. Nobody explained anything.','Unhappy that the earlier reply only cited the OTP.','n'],
+ ['Did you open the benefit illustration sent with the OTP?','I opened the link, but it was a long PDF on my phone. I did not read the notes.','Opened the illustration but did not read the notes.','c'],
+ ['What did you understand about the returns when you bought?','The website showed a big maturity number. I assumed that was what I would get.','Relied on the headline maturity figure on the website.','s'],
+ ['Did the website show that some benefits are not guaranteed?','Maybe in small text. It was not obvious.','Says the non-guaranteed label was not prominent.','s'],
+ ['What outcome would you accept now?','A refund. If not, at least a call that explains what I will really get.','Would accept a clear explanation call if there is no refund.','n']],
+ sum:'The customer opened the illustration but relied on the website\'s headline maturity figure. Her concern is the clarity of the journey, not new facts, and she would accept a clear explanation call.'}};
+const TAG={s:'Supports complaint',c:'Contradicts complaint',n:'New information'};
+const LANGS=['English','Hindi','Marathi'],VS={},VSC={};
 const NOTIFS=[['SR-2026-12417','wn','alert','SLA due today','Debit failure complaint needs a response'],['SR-2026-12388','in','clock','PCVC retrieval in progress','RET-240611 is with the Telephony Repository Team'],['SR-2026-12299','er','err','Case reopened','Linked to SR-2026-11902']];
 const SRC={IGMS:'IGMS portal',Bank:'Bank referral',TP:'Third-party partner',VOC:'Voice of customer','SR Escalation':'Service request escalation'};
 
@@ -422,7 +514,7 @@ const SEG={},A={},F={};
 const TONE={Available:'ok','Retrieval pending':'wn',Unavailable:'er','Retrieval failed':'er',Fresh:'in','Under investigation':'in',Pending:'wn',Reopened:'er',High:'wn',Critical:'er'};
 const PEND=['Retrieval pending','Unavailable','Retrieval failed'];
 const chip=(t,tone,dot)=>`<span class="chip ${tone??TONE[t]??''} ${dot?'dot':''}">${esc(t)}</span>`;
-const BT={file:'b',shield:'v',user:'t',card:'a',clock:'a',mail:'b',chat:'v',link:'b',bell:'r'};
+const BT={spark:'v',mic:'v',list:'b',file:'b',shield:'v',user:'t',card:'a',clock:'a',mail:'b',chat:'v',link:'b',bell:'r'};
 const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(),hue=n=>[...n].reduce((a,ch)=>a+ch.charCodeAt(0),0)%6;
 const teamCases=()=>CASES.filter(c=>!S.team||c.tm===S.team);
 const uniq=k=>[...new Set(CASES.map(c=>c[k]))].sort();
@@ -484,7 +576,7 @@ function pgRep(){const all=teamCases(),n=all.length||1,pc=x=>Math.round(x/n*100)
 function pgSet(){return `<div class="ph1 rise" style="--i:0"><div><h1>Settings</h1><p class="mute">Preferences for this prototype.</p></div></div><section class="card rise" style="--i:1;max-width:520px"><div class="ch"><h2>Appearance</h2></div><div class="cb"><p class="mute" style="margin-bottom:12px">Choose how the workspace looks. System follows your device.</p>${seg('theme',[['system','System'],['light','Light'],['dark','Dark']],S.theme,'theme')}</div></section>`}
 
 /* --- case workspace --- */
-const TABS=[['ov','Overview','home'],['pc','PCVC evidence','video'],['cp','Customer & policy','user'],['pf','Payments','card'],['dc','Documents','file'],['hi','History','hist'],['dr','Draft reply','mail']];
+const TABS=[['ov','Overview','home'],['pc','PCVC evidence','video'],['cp','Customer & policy','user'],['pf','Payments','card'],['dc','Documents','file'],['hi','History','hist'],['vb','AI call','mic'],['dr','Draft reply','mail']];
 function signals(c){const d=days(c.sla),s=[];
  s.push([d<0?'er':d<=5?'wn':'in',d<0?'err':'alert',d<0?`SLA overdue by ${-d} day${d<-1?'s':''}`:d===0?'SLA due today':`SLA due in ${d} days`,`Due ${fd(c.sla)}`,null]);
  if(c.st==='Mis-selling'){const m={Available:['ok','ok','PCVC evidence available',`${c.mode} · recorded ${fd(c.pcm.dt)}`],'Retrieval pending':['in','clock','PCVC retrieval in progress',(R.find(r=>r.cid===c.id)||{}).ref||'Request open'],Unavailable:['er','err','PCVC evidence unavailable','Request retrieval to view it'],'Retrieval failed':['er','err','PCVC retrieval failed','Raise a fresh request']}[c.pc];if(m)s.push([...m,'pc'])}
@@ -493,13 +585,15 @@ function signals(c){const d=days(c.sla),s=[];
  if(c.fail)s.push(['wn','alert',`${c.fail} failed premium debit${c.fail>1?'s':''}`,c.tx[c.tx.length-1][1].replace('Failed · ',''),'pf']);
  if(c.sd)s.push(['wn','alert','Specialist review likely','Signature comparison may be needed','dc']);
  if(c.fl.length)s.push(['in','info','Priority handling: '+c.fl.join(', '),'Flagged on customer profile','cp']);
+ const vs=VS[c.id];if(vs&&vs.st!=='idle')s.splice(1,0,vs.st==='live'?['in','mic','AI call in progress','The voice agent is speaking with the customer','vb']:vs.st==='sched'?['in','clock','AI call scheduled',slots(c)[vs.slot],'vb']:['ok','mic','AI call completed',vbDur(c)+' · summary ready','vb']);
  return s}
 const QL=[['Case records',[['c360','user','Customer 360'],['tl','hist','Policy timeline'],['svc','list','Service history'],['prev','file','Past cases']]],['Systems',[['sys:CSPS','ext','CSPS'],['sys:Orion','ext','Orion'],['sys:Talisma','ext','Talisma'],['sys:LMS','ext','LMS'],['sys:Copilot','spark','Copilot']]],['Response',[['draft','chat','Draft reply'],['guide','book','Guidelines']]]];
+function tabX(k,c){if(k==='pc'&&c.st==='Mis-selling')return `<i class="sd ${TONE[c.pc]||''}"></i>`;const v=VS[c.id];if(k==='vb'&&v&&v.st!=='idle')return `<i class="sd ${v.st==='done'?'ok':'in'}"></i>`;return ''}
 function pgCase(){const c=get(S.cid),sg=signals(c);
  return `<div class="ws"><div class="wsl">
-<header class="card hdr ${c.emp?'emp':''} rise" style="--i:0"><div class="r1"><button class="ib out" data-a="back" aria-label="Back to my cases">${ico('back',18)}</button><div class="ttl"><h1>${c.id}</h1>${chip(c.status,null,1)}${chip(c.pr+' priority')}${chip('Escalation '+c.esc)}${c.fl.map(f=>chip(f,'in')).join('')}${c.emp?`<span class="chip solid">${ico('shieldok',13,2)}Empowerment eligible</span>`:''}</div><span class="grow"></span><button class="btn out" data-a="rca">${ico('down',15)}Export RCA</button><div class="dd" id="dd-act"><button class="btn pri" data-a="dd" aria-haspopup="menu">Take action ${ico('chev',15)}</button><div class="menu r" role="menu">${[['note','plus','Add internal note'],['query','chat','Raise query to another team'],['linked','link','View linked cases'],['assign','users','View assignment details']].map(([a,i,l])=>`<button class="mi" data-a="${a}" role="menuitem">${ico(i,16)}<span>${l}</span></button>`).join('')}</div></div></div>
+<header class="card hdr ${c.emp?'emp':''} rise" style="--i:0"><div class="r1"><button class="ib out" data-a="back" aria-label="Back to my cases">${ico('back',18)}</button><div class="ttl"><h1>${c.id}</h1>${chip(c.status,null,1)}${chip(c.pr+' priority')}${chip('Escalation '+c.esc)}${c.fl.map(f=>chip(f,'in')).join('')}${c.emp?`<span class="chip solid">${ico('shieldok',13,2)}Empowerment eligible</span>`:''}</div><span class="grow"></span><button class="btn out" data-a="rca">${ico('down',15)}Export RCA</button><div class="dd" id="dd-act"><button class="btn pri" data-a="dd" aria-haspopup="menu">Take action ${ico('chev',15)}</button><div class="menu r" role="menu">${[['vbstart','mic','Start AI investigation call'],['note','plus','Add internal note'],['query','chat','Raise query to another team'],['linked','link','View linked cases'],['assign','users','View assignment details']].map(([a,i,l])=>`<button class="mi" data-a="${a}" role="menuitem">${ico(i,16)}<span>${l}</span></button>`).join('')}</div></div></div>
 <div class="meta">${[['Customer',c.cu],['Stream',`${c.st} · ${c.src}`],['Issue',c.is],['Sub-issue',c.sub],['Received',fd(c.rc)],['SLA due',`<span class="${slaTone(c)}">${fd(c.sla)} · ${slaTxt(c)}</span>`],['Assigned to',`Team ${c.tm} · ${c.off}`]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></header>
-<div class="rise" style="--i:1">${seg('tabs',TABS.map(([k,l])=>[k,l,k==='pc'&&c.st==='Mis-selling'?`<i class="sd ${TONE[c.pc]||''}"></i>`:'']),S.tab,'tab')}</div>
+<div class="rise" style="--i:1">${seg('tabs',TABS.map(([k,l])=>[k,l,tabX(k,c)]),S.tab,'tab')}</div>
 <section class="pane rise" style="--i:2" id="pane"></section></div>
 <aside class="wsr">${card('Quick links',QL.map(([h,items])=>`<div class="ql-h">${h}</div><div class="ql ${{'Case records':'rec',Systems:'sys',Response:'res'}[h]}">${items.map(([v,i,l])=>`<button class="q" data-a="ql" data-v="${v}">${ico(i,15)}<span>${l}</span></button>`).join('')}</div>`).join(''),{cls:'rise',icon:'link'}).replace('class="card ','style="--i:3;flex:none" class="card ')}
 ${card('Case alerts',`<div class="sigs">${sg.map(([t,i,h,s,go],k)=>`<button class="sig ${t}" style="--i:${k}" data-a="sig" data-v="${go||''}"><span class="si">${ico(i,17)}</span><div><b>${h}</b><span>${s}</span></div>${go?`<span class="go">${ico('right',15)}</span>`:''}</button>`).join('')}</div>`,{icon:'bell',act:`<span class="chip">${sg.length}</span>`,cls:'rise'}).replace('class="card ','style="--i:4;flex:1" class="card ')}</aside></div>`}
@@ -511,7 +605,13 @@ function renderPane(swap){const c=get(S.cid),pn=$('#pane');if(!pn||!c)return;
 function setTab(t){S.tab=t;$$('#tabs button').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});placeThumbs();renderPane(true)}
 
 /* --- panes --- */
-const decision=c=>{const t=TD[c.id];return card('Tentative decision',`<p class="dtitle">${t[0]}</p><h4>Rationale</h4><p>${t[1]}</p><h4>Evidence</h4><div class="chips">${t[2].map(e=>`<span class="chip in">${e}</span>`).join('')}</div><p class="sm faint" style="margin-top:12px">Advisory only. You decide; nothing here closes or answers the case.</p>`,{icon:'shield',act:chip('Draft · needs update','wn')})};
+const confL=n=>n<50?'Low':n<75?'Medium':'High';
+const meter=n=>`<span class="m" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<Math.round(n/20)?'on':''}"></i>`).join('')}</span>`;
+const vbFull=c=>{const v=VS[c.id];return !!v&&v.st==='done'&&v.ans===VB[c.id].q.length};
+const decision=c=>{const t=TD[c.id],a=AID[c.id],v=VS[c.id],full=vbFull(c),cf=full?VB[c.id].c2:a.c,[tn,ol]=OUT[a.o],ev=[...t[2],...(full?['AI call summary']:[])];
+ return card('Tentative decision',`<div class="rec"><small>AI proposes</small><div class="o"><i class="${tn}"></i>${ol}</div><div class="r">${a.h}${a.amt?` <em>· ${a.amt}</em>`:''}</div><div class="conf">Confidence ${meter(cf)}<b>${confL(cf)} · ${cf}%</b>${full&&cf!==a.c?`<span class="${cf>a.c?'up':'dn'}">${cf>a.c?'up':'down'} from ${a.c}% after the AI call</span>`:v&&v.st==='live'?`<span>AI call in progress</span>`:''}</div></div>
+<h4>Why</h4><p>${a.why}</p><h4>Before you decide</h4><p>${t[0]}.</p><h4>Evidence used</h4><div class="chips">${ev.map(e=>`<span class="chip in">${e}</span>`).join('')}</div>
+<div class="dfoot"><p class="sm faint">AI recommendation only. You make the final decision.</p>${v&&v.st!=='idle'?'':`<button class="btn gh sm" data-a="vbopen">${ico('mic',14)}Verify with an AI call</button>`}</div>`,{icon:'spark',act:`<span class="chip in">${ico('spark',12,2)}AI recommendation</span>`})};
 function pOv(c){return `<div class="g g2">${card('Complaint summary',`<div class="quote">${esc(c.n)}</div>${kv([['Original letter',`<button class="lnk" data-a="doc" data-v="Complaint letter|Available">View letter</button>`],['Date received',fd(c.rc)],['Complaint channel',SRC[c.src]||c.src],['Customer asks for',esc(c.ask)]])}<h4>Allegations</h4><ol class="al">${c.al.map((a,i)=>`<li><b>${i+1}</b><span>${esc(a)}</span></li>`).join('')}</ol>`,{icon:'file',cls:'summ',foot:`<button class="btn out" data-a="note">${ico('plus',15)}Add note</button><button class="btn pri" data-a="query">${ico('chat',15)}Raise query</button>`})}
 <div class="stack">${decision(c)}${card('Key case details',`<div class="kv2">${kv([['Customer',c.cu],['Customer ID',c.cid],['Policy number',c.pol],['Application no.',c.app],['Policy issue date',fd(c.iss)],['RCD',fd(c.rcd)],['Channel',c.ch],['Number of policies',1],['Case owner',c.off],['Case status',c.status]])}</div><div class="kv" style="margin-top:0"><span>Channel hierarchy</span><b>${c.hier}</b></div>`,{strip:1})}</div></div>`}
 
@@ -561,7 +661,56 @@ function draft(c,v){const ms=c.st==='Mis-selling',rev=ms?'the proposal form, the
 function pDr(c){const ch=CHAT[c.id]||(CHAT[c.id]=[['a','I drafted a reply to the customer from the case details. Review it before you send. It does not state an outcome.'],['d','full']]);
  const body=ch.map((m,i)=>{if(m[0]==='u')return `<div class="row u"><div class="bub">${esc(m[1])}</div></div>`;if(m[0]==='a')return `<div class="row"><div class="av2">CS</div><div class="bub">${m[1]}</div></div>`;const d=draft(c,m[1]);return `<div class="row"><div class="av2">CS</div><div class="mail"><div class="mh"><span>To: <b>${esc(c.cu)}</b></span><span>Subject: <b>${esc(d.s)}</b></span></div><div class="mt">${esc(d.b)}</div><div class="mf"><button class="btn pri sm" data-a="copy" data-v="${i}">${ico('copy',14)}Copy email</button></div></div></div>`}).join('')+(S.typing?`<div class="row"><div class="av2">CS</div><div class="bub typing"><i></i><i></i><i></i></div></div>`:'');
  return `<div class="g g1">${card('Draft reply',`<div class="chat">${body}</div>`,{icon:'chat',cls:'chatcard',act:`${chip('Draft · review before sending','wn')}<button class="btn out sm" data-a="guide">${ico('book',14)}Guidelines</button>`,foot:`<div class="sugg"><span class="mute">Change the draft</span>${[['full','Full reply'],['short','Shorter'],['info','Ask for more information']].map(([v,l])=>`<button class="btn out sm" data-a="variant" data-v="${v}|${l}">${l}</button>`).join('')}</div>`})}</div>`}
-const PANES={ov:pOv,pc:pPc,cp:pCp,pf:pPf,dc:pDc,hi:pHi,dr:pDr};
+
+/* --- AI investigation call (voice agent) --- */
+const vbS=c=>VS[c.id]||(VS[c.id]={st:'idle',when:'now',slot:0,lang:VB[c.id].lang,i:0,ans:0,view:'sum'});
+const slots=c=>VB[c.id].slots||['Today, 4:00 PM','Tomorrow, 10:30 AM','Tomorrow, 6:00 PM'];
+function vbScript(c){if(VSC[c.id])return VSC[c.id];const p=VB[c.id],L=[['Bot',`Hello, I am an AI assistant calling from HDFC Life about your complaint ${c.id}. This call is recorded so your officer can review it. Is it all right to continue?`,-1],['Customer','Yes, go ahead.',-1],['sys','Consent recorded · identity verified',-1]];
+ p.q.forEach((q,i)=>L.push(['Bot',q[0],i],['Customer',q[1],i]));
+ L.push(['Bot',`Thank you. I have noted everything for your Service Recovery Officer, who will reply by ${fd(c.sla)}.`,p.q.length]);
+ let t=3;return VSC[c.id]=L.map(l=>{const r=[mm(t),...l];t+=4+Math.round(l[1].length*.12);return r})}
+const vbDur=c=>{const v=VS[c.id],sc=vbScript(c),n=v&&v.st==='done'?v.i:sc.length;return (sc[Math.min(n,sc.length)-1]||['0:00'])[0]};
+const vline=(l,nw)=>l[1]==='sys'?`<div class="l s ${nw?'nw':''}"><span class="chip">${ico('check',12,2.2)}${l[2]}</span></div>`:`<div class="l ${l[1]==='Customer'?'c':''} ${nw?'nw':''}"><div class="bub"><small>${l[1]==='Bot'?'AI agent':'Customer'} · ${l[0]}</small>${esc(l[2])}</div></div>`;
+function pVb(c){const v=vbS(c),p=VB[c.id],sc=vbScript(c),ms=c.st==='Mis-selling',shown=sc.slice(0,v.i),last=shown[shown.length-1],
+ ans=new Set(shown.filter(l=>l[1]==='Customer'&&l[3]>=0).map(l=>l[3])),cur=v.st==='live'&&last&&last[3]>=0&&last[3]<p.q.length&&!ans.has(last[3])?last[3]:-1,a=AID[c.id],n=p.q.length;
+ const plan=card('What the call covers',`<p class="sm mute" style="margin-bottom:4px">${ms?'Mis-selling':'Policy servicing'} script for <b style="color:var(--ink);font-weight:550">${c.sub.toLowerCase()}</b> · ${n} questions · about ${Math.max(1,Math.round(parseInt(sc[sc.length-1][0])+.5))} min</p><ol class="vq">${p.q.map((q,i)=>`<li class="${ans.has(i)?'done':''} ${cur===i?'cur':''}"><span class="n">${ans.has(i)?ico('check',12,2.6):i+1}</span><div><p>${q[0]}</p>${ans.has(i)?`<small><span class="tg ${q[3]}">${TAG[q[3]]}.</span> ${q[2]}</small>`:''}</div></li>`).join('')}</ol>`,{icon:'list'});
+ let right;
+ if(v.st==='idle'){const sl=slots(c);right=card('AI investigation call',`<div class="vb-hero"><div class="ei">${ico('mic',24)}</div><b>Let the AI voice agent call ${c.cu.split(' ')[0]}</b><p>It asks the questions for this complaint type, records the answers and brings a summary and transcript back to this case.</p></div>
+<div class="vset">${kv([['Calls',`${c.mob} · registered mobile`],['Language',seg('vblang',LANGS.map(l=>[l,l]),v.lang,'vblang',{sm:1})],['When',seg('vbwhen',[['now','Call now'],['sched','Schedule']],v.when,'vbwhen',{sm:1})],...(v.when==='sched'?[['Time slot',dd('vbslot',sl[v.slot],sl.map((x,i)=>[String(i),x]),String(v.slot),{cls:'dt sm',r:1})]]:[])])}</div>${p.tz?`<p class="sm faint" style="margin-top:6px">${p.tz}</p>`:''}
+<div class="vguard">${ico('shield',15)}<span>The agent says it is an AI assistant, asks consent to record, hands the call to you if the customer asks for a person or sounds distressed, and never promises an outcome.</span></div>`,{icon:'mic',foot:`<button class="btn pri" data-a="vbgo">${ico(v.when==='now'?'mic':'clock',15)}${v.when==='now'?'Start AI call':'Schedule call'}</button>`})}
+ else if(v.st==='sched')right=card('AI investigation call',`<div class="vb-hero" style="padding-top:36px"><div class="ei">${ico('clock',24)}</div><b>Call scheduled</b><p>${slots(c)[v.slot]} · ${v.lang}</p><p class="sm">The agent will call ${c.mob}. The summary appears here when the call ends.</p></div>`,{icon:'mic',act:chip('Scheduled','in',1),foot:`<button class="btn gh" data-a="vbcancel">Cancel call</button><button class="btn pri" data-a="vbnow">${ico('mic',15)}Start now</button>`});
+ else if(v.st==='live'){const ph=v.i===0?'Dialling '+c.mob:last[3]<0?'Consent and identity check':last[3]<n?`Question ${last[3]+1} of ${n}`:'Wrapping up';
+  right=card('AI investigation call',`<div class="vlive"><i class="vdot"></i><b>${ph}</b><span class="num">${last?last[0]:'0:00'}</span></div><div class="vtx">${shown.map((l,i)=>vline(l,i===shown.length-1)).join('')}${v.i===0?'<div class="l"><div class="bub typing"><i></i><i></i><i></i></div></div>':''}</div>${v.lang!=='English'&&v.i?`<p class="sm faint" style="margin-top:10px">Shown in English, translated from ${v.lang}.</p>`:''}`,{icon:'mic',cls:'vbcard',act:chip('Live','er',1),foot:`<button class="btn out" data-a="vbtake">${ico('user',15)}Take over call</button><button class="btn out" data-a="vbend">End call</button>`})}
+ else{const early=v.ans<n,hi=shown.filter(l=>l[1]==='Customer'&&l[3]>=0&&p.q[l[3]][3]!=='n').slice(0,3);
+  const sum=`<div class="chips" style="margin-bottom:10px">${chip(early?'Ended early':'Completed',early?'wn':'ok',1)}<span class="chip">${vbDur(c)}</span><span class="chip">${v.lang}</span><span class="chip">Recording saved</span></div>
+<p>${early?`The call ended after ${v.ans} of ${n} questions. The answers so far are on the left; the recommendation is unchanged.`:p.sum}</p>
+${early?'':`<div class="rec" style="margin-top:12px"><small>Effect on the AI recommendation</small><div class="conf" style="margin-top:3px"><b>${OUT[a.o][1]}</b>${meter(p.c2)}<b>${p.c2}%</b><span class="${p.c2>=a.c?'up':'dn'}">${p.c2>=a.c?'up':'down'} from ${a.c}%</span></div></div>`}
+${hi.length?`<h4>Transcript highlights</h4><div class="vhl">${hi.map(l=>`<div><span class="num">${l[0]}</span><p>“${esc(l[2])}”</p></div>`).join('')}</div>`:''}`;
+  right=card('AI investigation call',`${seg('vbview',[['sum','Summary'],['tx','Transcript']],v.view,'vbview',{sm:1})}<div style="height:14px"></div>${v.view==='tx'?`<div class="vtx">${shown.map(l=>vline(l)).join('')}</div>${v.lang!=='English'?`<p class="sm faint" style="margin-top:10px">Translated from ${v.lang}.</p>`:''}`:sum}`,{icon:'mic',foot:`<button class="btn gh" data-a="vbagain">Call again</button><button class="btn out" data-a="vbnote">${ico('plus',15)}Add to case notes</button><button class="btn pri" data-a="vbov">${ico('spark',15)}View recommendation</button>`})}
+ return `<div class="g g21">${plan}${right}</div>`}
+const inVb=id=>S.view==='case'&&S.cid===id;
+function vbPaint(id){if(!inVb(id)||S.tab!=='vb')return;renderPane(false);const b=$('.vbcard>.cb');if(b)b.scrollTo({top:b.scrollHeight,behavior:RM?'auto':'smooth'})}
+function vbStart(id){const c=get(id),v=vbS(c),sc=vbScript(c);clearTimeout(v._t);Object.assign(v,{st:'live',i:0,ans:0,view:'sum'});if(inVb(id))renderPage(false);
+ const step=()=>{if(v.st!=='live')return;if(v.i>=sc.length)return vbFinish(id);v.i++;vbPaint(id);v._t=setTimeout(step,RM?450:v.i>=sc.length?1400:1250)};
+ v._t=setTimeout(step,RM?500:1800)}
+function vbFinish(id){const c=get(id),v=VS[id];if(!v||v.st!=='live')return;clearTimeout(v._t);
+ if(v.i===0){v.st='idle';toast('Call ended before it connected');if(inVb(id))renderPage(false);return}
+ const sc=vbScript(c),shown=sc.slice(0,v.i);v.ans=new Set(shown.filter(l=>l[1]==='Customer'&&l[3]>=0).map(l=>l[3])).size;v.st='done';v.view='sum';
+ ADD.push([TODAY+' '+hm(),'Case',`AI investigation call ${v.ans<VB[id].q.length?'ended early':'completed'} (${vbDur(c)}, ${v.lang})`,'AI voice agent','VBC-'+id.slice(-5),id]);
+ toast(v.ans<VB[id].q.length?'Call ended · partial summary saved':'AI call completed · summary ready');if(inVb(id))renderPage(false)}
+A.vbopen=()=>setTab('vb');A.vbov=()=>setTab('ov');
+A.vbstart=()=>{closeMenus();setTab('vb')};
+A.vblang=t=>{vbS(get(S.cid)).lang=t.dataset.v;renderPane(false)};
+A.vbwhen=t=>{vbS(get(S.cid)).when=t.dataset.v;renderPane(false)};
+A.vbgo=()=>{const c=get(S.cid),v=vbS(c);if(v.when==='sched'){v.st='sched';toast('AI call scheduled · '+slots(c)[v.slot]);renderPage(false)}else vbStart(c.id)};
+A.vbnow=()=>vbStart(S.cid);
+A.vbcancel=()=>{vbS(get(S.cid)).st='idle';toast('Scheduled call cancelled');renderPage(false)};
+A.vbend=()=>vbFinish(S.cid);
+A.vbtake=()=>toast('Prototype: this would connect the call to your phone');
+A.vbview=t=>{vbS(get(S.cid)).view=t.dataset.v;renderPane(false)};
+A.vbnote=()=>{const c=get(S.cid);ADD.push([TODAY+' '+hm(),'Case','Note added: AI call summary saved to case notes','Case system','NOTE-'+(ADD.length+1),c.id]);toast('Call summary added to case notes')};
+A.vbagain=()=>{const v=vbS(get(S.cid));clearTimeout(v._t);Object.assign(v,{st:'idle',i:0,ans:0,view:'sum',when:'now'});renderPage(false)};
+const PANES={ov:pOv,pc:pPc,cp:pCp,pf:pPf,dc:pDc,hi:pHi,vb:pVb,dr:pDr};
 
 /* ===== modals ===== */
 function c360(){const c=get(S.cid);modal('Customer 360 · '+esc(c.cu),`<p class="sm mute" style="margin-bottom:8px">Prototype summary. In production this opens the Customer 360 record.</p>${kv([['Customer ID',c.cid],['Active policies',1],['Mobile',c.mob],['Email',c.em],['Last interaction','Service request · '+fd(c.sh[0][2])]])}`)}
@@ -588,7 +737,7 @@ A.open=t=>{const c=get(t.dataset.v);if(!c)return;S.view='case';S.cid=c.id;S.tab=
 A.back=()=>{S.view='list';renderPage(true)};
 A.tab=t=>setTab(t.dataset.v);
 A.dd=t=>{const d=t.closest('.dd');d.classList.toggle('open');if(d.id==='dd-bell'){S.unread=0;const b=$('.badge');if(b)b.remove()}};
-A.pick=t=>{const id=t.dataset.dd,v=t.dataset.v;if(id==='team'){S.team=v;renderBar();renderPage(false)}else if(id.startsWith('f-')){S.f[id.slice(2)]=v;renderPage(false)}};
+A.pick=t=>{const id=t.dataset.dd,v=t.dataset.v;if(id==='team'){S.team=v;renderBar();renderPage(false)}else if(id.startsWith('f-')){S.f[id.slice(2)]=v;renderPage(false)}else if(id==='vbslot'){vbS(get(S.cid)).slot=+v;renderPane(false)}};
 A.kpi=t=>{S.kpi=S.kpi===t.dataset.v?'':t.dataset.v;renderPage(false)};
 A.stream=t=>{S.stream=t.dataset.v;renderPage(false)};
 A.sort=t=>{const k=t.dataset.v;S.sort=S.sort[0]===k?[k,-S.sort[1]]:[k,1];renderPage(false)};
@@ -639,8 +788,8 @@ async function exportRca(c){const ms=c.st==='Mis-selling',X=t=>String(t).replace
   L('Customer Approached during FLC','[Yes / No]'),L('Case process through STP','[Yes / No]'),L('First premium Debit Mode',c.pm+' [confirm: NACH / Cheque / Online]'),L('Green Channel Eligibility','[Yes / No]'),
   L('Customer Profile / Income',c.occ+' [Self Employed / Salaried]'),L('Customer Profession','[Doctor / Business / Teacher / IT Engineer / Banker etc.]'),L('Customer Annual Income',c.inc),
   H('PCVC Remarks'),L('PCVC Mode',ms?c.mode+' (evidence: '+c.pc.toLowerCase()+') [Outbound Call / Video PCVC / Email / Chat / AVF / Webchat]':'Not applicable'),L('PCVC Remarks','[SRO to listen to the PCVC and share the remarks]'),
-  H('Calling Remarks'),L('Customer Contacted','[Yes / No]'),L('Number of attempts',f),L('Direct Escalation','[Yes / No] (current level '+c.esc+')'),L('Calling Comments','[Gist of customer VOC and your discussion, in 3 to 4 points]'),
-  H('Sales Inputs'),L('Sales Remarks',f),L('Sales Recommendation',f),H('Resolution: SRO decision on the case'),Pp(f),Pp('Tentative position for reference (draft): '+TD[c.id][0])].join('');
+  H('Calling Remarks'),L('Customer Contacted',vbFull(c)?'Yes, AI investigation call ('+vbDur(c)+', '+VS[c.id].lang+')':'[Yes / No]'),L('Number of attempts',f),L('Direct Escalation','[Yes / No] (current level '+c.esc+')'),L('Calling Comments',vbFull(c)?VB[c.id].sum:'[Gist of customer VOC and your discussion, in 3 to 4 points]'),
+  H('Sales Inputs'),L('Sales Remarks',f),L('Sales Recommendation',f),H('Resolution: SRO decision on the case'),Pp(f),Pp('AI recommendation for reference (draft): '+OUT[AID[c.id].o][1]+'. '+AID[c.id].h+(AID[c.id].amt?' ('+AID[c.id].amt+')':'')+'. Before deciding: '+TD[c.id][0]+'.')].join('');
  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
  const blob=zip([['[Content_Types].xml',hd+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
   ['_rels/.rels',hd+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
