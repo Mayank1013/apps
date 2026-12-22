@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="robots" content="noindex,nofollow"><script src="../shared/claude-shim.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Complaints Snapshot</title>
+<html lang="en" data-theme="light"><head><meta name="robots" content="noindex,nofollow"><script src="../shared/claude-shim.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Complaints Snapshot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -374,10 +374,49 @@ tr.grp:first-child td{padding-top:8px}
 td.sla b{font-weight:550;white-space:nowrap}td.sla b.er{color:var(--er)}td.sla b.wn{color:var(--wn)}
 td .faint{color:var(--faint)}
 
+/* Case workspace v2: header, vertical sections, compact links */
+.ws3{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.hdr2{flex:none;padding:16px 20px 14px;position:relative;z-index:6}
+.hdr2 .r1{gap:14px}
+.idb{min-width:0}.idb .ttl{gap:8px}.idb h1{font-size:22px;letter-spacing:-.022em}
+.idb .sub{color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.idb .sub b{color:var(--ink);font-weight:600}
+.slab{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;padding:0 4px;white-space:nowrap}
+.slab span{font-size:11.5px;color:var(--faint);font-weight:500}
+.slab b{font-size:17px;font-weight:650;letter-spacing:-.01em}.slab small{font-size:12px;color:var(--mute)}
+.slab.er b{color:var(--er)}.slab.wn b{color:var(--wn)}
+.vsep{width:1px;height:38px;background:var(--line);margin:0 4px;flex:none}
+.hmeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.hmeta>div:not(.alerts){display:flex;gap:6px;font-size:12.5px;white-space:nowrap}.hmeta>div span{color:var(--faint)}.hmeta>div b{font-weight:550}
+.alerts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.al2{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:99px;background:var(--fill);color:var(--ink);font-size:12px;font-weight:550;white-space:nowrap;transition:filter .15s,transform .12s}
+.al2:hover{filter:brightness(.96)}.al2:active{transform:scale(.97)}
+.al2.er{background:var(--er-s);color:var(--er)}.al2.wn{background:var(--wn-s);color:var(--wn)}
+.wbody{flex:1;min-height:0;display:grid;grid-template-columns:208px minmax(0,1fr);gap:12px}
+.vnav{padding:10px;overflow:auto;gap:6px}
+.vt{display:flex;flex-direction:column;gap:2px}
+.vt-i{display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:11px;color:var(--mute);font-weight:500;white-space:nowrap;transition:background .18s,color .18s}
+.vt-i svg{color:var(--faint);transition:color .18s}
+.vt-i:hover{background:var(--fill);color:var(--ink)}.vt-i:hover svg{color:var(--mute)}
+.vt-i.on{background:var(--pri-s);color:var(--pri);font-weight:600}.vt-i.on svg{color:var(--pri)}
+.vt-i .sd{margin-left:auto}
+.vt-i:focus-visible,.q2:focus-visible,.al2:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.qlk{margin-top:auto;border-top:1px solid var(--line);padding:12px 0 0}
+.qlk h5{font-size:11.5px;color:var(--faint);font-weight:550;margin:0 8px 6px}
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.q2{display:flex;align-items:center;gap:7px;height:30px;padding:0 8px;border-radius:9px;font-size:12px;color:var(--mute);min-width:0;transition:background .15s,color .15s}
+.q2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.q2 svg{color:var(--faint);flex:none}
+.q2:hover{background:var(--fill);color:var(--ink)}.q2:hover svg{color:var(--pri)}
+/* hierarchy: primary cards lift, reference panels sit flat */
+.card.hero{box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 28%,transparent),0 10px 28px -14px color-mix(in srgb,var(--pri) 45%,transparent)}
+.panel{box-shadow:0 0 0 1px var(--line);background:var(--card)}
+.panel .ph h2{font-size:13px;color:var(--mute);font-weight:600}
+.g57{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+
 @media(max-width:1100px){
  body{height:auto;min-height:100%;overflow:auto;padding:8px}.rail{display:none}.stage{min-width:0}
  .page,.ws,.wsl,.wsr,.pane,.g,.col,.stack{height:auto;overflow:visible;min-height:0}
  .ws{grid-template-columns:1fr}.g2,.g21,.kv2{grid-template-columns:1fr}.g{grid-template-rows:none}
+ .wbody{grid-template-columns:1fr}.vnav{overflow:visible}.vt{flex-direction:row;overflow-x:auto}.vt-i{flex:none}.qlk{display:none}.alerts{margin-left:0}.hdr2 .r1{flex-wrap:wrap}.g57{grid-template-columns:1fr}
  .stats,.ovr{grid-template-columns:repeat(2,minmax(0,1fr))}.qc{grid-column:1/-1}.fp{width:min(430px,86vw)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .meta{grid-template-columns:repeat(2,1fr)}.r1{flex-wrap:wrap}.card>.cb{overflow:visible}.card>.cb.flush{overflow:auto}
  .hide-s{display:none}.bar{flex-wrap:wrap;height:auto;padding:8px}.search{min-width:180px}
@@ -545,7 +584,7 @@ const ico=(n,s=16,w=1.8,fill)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 
 
 /* ===== state ===== */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const S={view:'list',cid:null,tab:'ov',team:'',stream:'',f:{src:'',is:'',status:'',esc:'',pc:'',off:''},kpi:'',q:'',sort:['sla',1],mode:'video',vt:'player',tlf:'All',pl:{on:0,t:0,dur:252},theme:'system',cols:{},keep:'',unread:3,typing:false,ex:{}};
+const S={view:'list',cid:null,tab:'ov',team:'',stream:'',f:{src:'',is:'',status:'',esc:'',pc:'',off:''},kpi:'',q:'',sort:['sla',1],mode:'video',vt:'player',tlf:'All',pl:{on:0,t:0,dur:252},theme:'light',cols:{},keep:'',unread:3,typing:false,ex:{}};
 const SEG={},A={},F={};
 const TONE={Available:'ok','Retrieval pending':'wn',Unavailable:'er','Retrieval failed':'er',Fresh:'in','Under investigation':'in',Pending:'wn',Reopened:'er',High:'wn',Critical:'er'};
 const PEND=['Retrieval pending','Unavailable','Retrieval failed'];
@@ -627,7 +666,7 @@ function pgList(){const all=teamCases(),n=all.length||1,cnt=f=>all.filter(f).len
 function pgRep(){const all=teamCases(),n=all.length||1,pc=x=>Math.round(x/n*100),c=f=>all.filter(f).length;
  const st=[['Mis-selling',c(x=>x.st==='Mis-selling'),'in'],['Policy servicing',c(x=>x.st==='Policy servicing'),'in'],['SLA breached',c(x=>days(x.sla)<0),'er'],['Awaiting PCVC',c(x=>PEND.includes(x.pc)),'wn']];
  return `<div class="ph1 rise" style="--i:0"><div><h1>Reports</h1><p class="mute">Live counts from the sample queue.</p></div></div><div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">${st.map(([l,v,t],i)=>`<div class="stat k${[1,2,4,5][i]} rise" style="--i:${i+1}"><div><span class="lb">${l}</span><b class="big num cu" data-n="${v}">${v}</b><span class="sb">${pc(v)}% of queue</span></div>${ring(pc(v),t)}</div>`).join('')}</div><section class="card rise" style="--i:5;flex:1"><div class="cb">${emptyState('chart','Detailed reports arrive in a later phase','Exports and trend views are not part of Phase 1.')}</div></section>`}
-function pgSet(){return `<div class="ph1 rise" style="--i:0"><div><h1>Settings</h1><p class="mute">Preferences for this prototype.</p></div></div><section class="card rise" style="--i:1;max-width:520px"><div class="ch"><h2>Appearance</h2></div><div class="cb"><p class="mute" style="margin-bottom:12px">Choose how the workspace looks. System follows your device.</p>${seg('theme',[['system','System'],['light','Light'],['dark','Dark']],S.theme,'theme')}</div></section>`}
+function pgSet(){return `<div class="ph1 rise" style="--i:0"><div><h1>Settings</h1><p class="mute">Preferences for this prototype.</p></div></div><section class="card rise" style="--i:1;max-width:520px"><div class="ch"><h2>Appearance</h2></div><div class="cb"><p class="mute">The workspace always uses the light theme, so it looks the same on every device.</p></div></section>`}
 
 /* --- case workspace --- */
 const TABS=[['ov','Overview','home'],['pc','PCVC evidence','video'],['cp','Customer & policy','user'],['pf','Payments','card'],['dc','Documents','file'],['hi','History','hist'],['vb','AI call','mic'],['dr','Draft reply','mail']];
@@ -643,20 +682,23 @@ function signals(c){const d=days(c.sla),s=[];
  return s}
 const QL=[['Case records',[['c360','user','Customer 360'],['tl','hist','Policy timeline'],['svc','list','Service history'],['prev','file','Past cases']]],['Systems',[['sys:CSPS','ext','CSPS'],['sys:Orion','ext','Orion'],['sys:Talisma','ext','Talisma'],['sys:LMS','ext','LMS'],['sys:Copilot','spark','Copilot']]],['Response',[['draft','chat','Draft reply'],['guide','book','Guidelines']]]];
 function tabX(k,c){if(k==='pc'&&c.st==='Mis-selling')return `<i class="sd ${TONE[c.pc]||''}"></i>`;const v=VS[c.id];if(k==='vb'&&v&&v.st!=='idle')return `<i class="sd ${v.st==='done'?'ok':'in'}"></i>`;return ''}
-function pgCase(){const c=get(S.cid),sg=signals(c);
- return `<div class="ws"><div class="wsl">
-<header class="card hdr ${c.emp?'emp':''} rise" style="--i:0"><div class="r1"><button class="ib out" data-a="back" aria-label="Back to my cases">${ico('back',18)}</button><div class="ttl"><h1>${c.id}</h1>${chip(c.status,null,1)}${chip(c.pr+' priority')}${chip('Escalation '+c.esc)}${c.fl.map(f=>chip(f,'in')).join('')}${c.emp?`<span class="chip solid">${ico('shieldok',13,2)}Empowerment eligible</span>`:''}</div><span class="grow"></span><button class="btn out" data-a="rca">${ico('down',15)}Export RCA</button><div class="dd" id="dd-act"><button class="btn pri" data-a="dd" aria-haspopup="menu">Take action ${ico('chev',15)}</button><div class="menu r" role="menu">${[['vbstart','mic','Start AI investigation call'],['note','plus','Add internal note'],['query','chat','Raise query to another team'],['linked','link','View linked cases'],['assign','users','View assignment details']].map(([a,i,l])=>`<button class="mi" data-a="${a}" role="menuitem">${ico(i,16)}<span>${l}</span></button>`).join('')}</div></div></div>
-<div class="meta">${[['Customer',c.cu],['Stream',`${c.st} · ${c.src}`],['Issue',c.is],['Sub-issue',c.sub],['Received',fd(c.rc)],['SLA due',`<span class="${slaTone(c)}">${fd(c.sla)} · ${slaTxt(c)}</span>`],['Assigned to',`Team ${c.tm} · ${c.off}`]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></header>
-<div class="rise" style="--i:1">${seg('tabs',TABS.map(([k,l])=>[k,l,tabX(k,c)]),S.tab,'tab')}</div>
-<section class="pane rise" style="--i:2" id="pane"></section></div>
-<aside class="wsr">${card('Quick links',QL.map(([h,items])=>`<div class="ql-h">${h}</div><div class="ql ${{'Case records':'rec',Systems:'sys',Response:'res'}[h]}">${items.map(([v,i,l])=>`<button class="q" data-a="ql" data-v="${v}">${ico(i,15)}<span>${l}</span></button>`).join('')}</div>`).join(''),{cls:'rise',icon:'link'}).replace('class="card ','style="--i:3;flex:none" class="card ')}
-${card('Case alerts',`<div class="sigs">${sg.map(([t,i,h,s,go],k)=>`<button class="sig ${t}" style="--i:${k}" data-a="sig" data-v="${go||''}"><span class="si">${ico(i,17)}</span><div><b>${h}</b><span>${s}</span></div>${go?`<span class="go">${ico('right',15)}</span>`:''}</button>`).join('')}</div>`,{icon:'bell',act:`<span class="chip">${sg.length}</span>`,cls:'rise'}).replace('class="card ','style="--i:4;flex:1" class="card ')}</aside></div>`}
+const QL2=[['c360','user','Customer 360'],['svc','list','Service history'],['prev','file','Past cases'],['guide','book','Guidelines'],['sys:CSPS','ext','CSPS'],['sys:Orion','ext','Orion'],['sys:Talisma','ext','Talisma'],['sys:LMS','ext','LMS'],['sys:Copilot','spark','Copilot']];
+function pgCase(){const c=get(S.cid),d=days(c.sla),sg=signals(c).filter(x=>!/^SLA|^Eligible for empowerment|^Priority handling/.test(x[2]));
+ return `<div class="ws3">
+<header class="card hdr2 rise" style="--i:0"><div class="r1"><button class="ib out" data-a="back" aria-label="Back to my cases">${ico('back',18)}</button>
+<div class="idb"><div class="ttl"><h1>${c.id}</h1>${chip(c.status,null,1)}${c.emp?`<span class="chip ok">${ico('shieldok',12,2)}Empowerment eligible</span>`:''}</div><p class="sub"><b>${c.cu}</b>${c.fl.length?' · '+c.fl.join(', '):''} · ${c.is} › ${c.sub}</p></div>
+<span class="grow"></span><div class="slab ${d<0?'er':d===0?'wn':''}"><span>SLA</span><b>${slaTxt(c)}</b><small>Due ${fd(c.sla)}</small></div><span class="vsep"></span>
+<button class="btn out" data-a="rca">${ico('down',15)}Export RCA</button><div class="dd" id="dd-act"><button class="btn pri" data-a="dd" aria-haspopup="menu">Take action ${ico('chev',15)}</button><div class="menu r" role="menu">${[['vbstart','mic','Start AI investigation call'],['note','plus','Add internal note'],['query','chat','Raise query to another team'],['linked','link','View linked cases'],['assign','users','View assignment details']].map(([a,i,l])=>`<button class="mi" data-a="${a}" role="menuitem">${ico(i,16)}<span>${l}</span></button>`).join('')}</div></div></div>
+<div class="hmeta">${[['Stream',`${c.st} · ${SRC[c.src]||c.src}`],['Priority',c.pr],['Escalation',c.esc],['Received',fd(c.rc)],['Assigned',`Team ${c.tm} · ${c.off}`]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}${sg.length?`<div class="alerts">${sg.map(([t,i,h,s2,go])=>`<button class="al2 ${t}" data-a="sig" data-v="${go||''}" title="${esc(s2)}">${t==='er'||t==='wn'?ico(i,14,2):`<i class="sd ${t}"></i>`}${h}</button>`).join('')}</div>`:''}</div></header>
+<div class="wbody"><nav class="card vnav rise" style="--i:1" aria-label="Case sections"><div class="vt" role="tablist" aria-orientation="vertical">${TABS.map(([k,l,ic])=>`<button role="tab" class="vt-i ${S.tab===k?'on':''}" aria-selected="${S.tab===k}" data-a="tab" data-v="${k}">${ico(ic,17)}<span>${l}</span>${tabX(k,c)}</button>`).join('')}</div>
+<div class="qlk"><h5>Quick links</h5><div class="qg">${QL2.map(([v,i,l])=>`<button class="q2" data-a="ql" data-v="${v}" title="${l}">${ico(i,14)}<span>${l}</span></button>`).join('')}</div></div></nav>
+<section class="pane rise" style="--i:2" id="pane"></section></div></div>`}
 function renderPane(swap){const c=get(S.cid),pn=$('#pane');if(!pn||!c)return;
  if(swap)Object.keys(SEG).forEach(k=>{if(k!=='tabs')delete SEG[k]});
  pn.innerHTML=PANES[S.tab](c);
  if(swap){pn.classList.remove('swap');void pn.offsetWidth;pn.classList.add('swap')}
  placeThumbs();const cb=$('.chatcard>.cb',pn);if(cb){const u=$$('.row.u',cb).pop();if(u)cb.scrollTo({top:cb.scrollTop+u.getBoundingClientRect().top-cb.getBoundingClientRect().top-8,behavior:RM?'auto':'smooth'})}}
-function setTab(t){S.tab=t;$$('#tabs button').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});placeThumbs();renderPane(true)}
+function setTab(t){S.tab=t;$$('.vt-i').forEach(b=>{const on=b.dataset.v===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});renderPane(true)}
 
 /* --- panes --- */
 const confL=n=>n<50?'Low':n<75?'Medium':'High';
@@ -665,8 +707,8 @@ const vbFull=c=>{const v=VS[c.id];return !!v&&v.st==='done'&&v.ans===VB[c.id].q.
 const decision=c=>{const t=TD[c.id],a=AID[c.id],v=VS[c.id],full=vbFull(c),cf=full?VB[c.id].c2:a.c,[tn,ol]=OUT[a.o],ev=[...t[2],...(full?['AI call summary']:[])];
  return card('Tentative decision',`<div class="rec"><small>AI proposes</small><div class="o"><i class="${tn}"></i>${ol}</div><div class="r">${a.h}${a.amt?` <em>· ${a.amt}</em>`:''}</div><div class="conf">Confidence ${meter(cf)}<b>${confL(cf)} · ${cf}%</b>${full&&cf!==a.c?`<span class="${cf>a.c?'up':'dn'}">${cf>a.c?'up':'down'} from ${a.c}% after the AI call</span>`:v&&v.st==='live'?`<span>AI call in progress</span>`:''}</div></div>
 <h4>Why</h4><p>${a.why}</p><h4>Before you decide</h4><p>${t[0]}.</p><h4>Evidence used</h4><div class="chips">${ev.map(e=>`<span class="chip in">${e}</span>`).join('')}</div>
-<div class="dfoot"><p class="sm faint">AI recommendation only. You make the final decision.</p>${v&&v.st!=='idle'?'':`<button class="btn gh sm" data-a="vbopen">${ico('mic',14)}Verify with an AI call</button>`}</div>`,{icon:'spark',act:`<span class="chip in">${ico('spark',12,2)}AI recommendation</span>`})};
-function pOv(c){return `<div class="g g2">${card('Complaint summary',`<div class="quote">${esc(c.n)}</div>${kv([['Original letter',`<button class="lnk" data-a="doc" data-v="Complaint letter|Available">View letter</button>`],['Date received',fd(c.rc)],['Complaint channel',SRC[c.src]||c.src],['Customer asks for',esc(c.ask)]])}<h4>Allegations</h4><ol class="al">${c.al.map((a,i)=>`<li><b>${i+1}</b><span>${esc(a)}</span></li>`).join('')}</ol>`,{icon:'file',cls:'summ',foot:`<button class="btn out" data-a="note">${ico('plus',15)}Add note</button><button class="btn pri" data-a="query">${ico('chat',15)}Raise query</button>`})}
+<div class="dfoot"><p class="sm faint">AI recommendation only. You make the final decision.</p>${v&&v.st!=='idle'?'':`<button class="btn gh sm" data-a="vbopen">${ico('mic',14)}Verify with an AI call</button>`}</div>`,{icon:'spark',cls:'hero',act:`<span class="chip in">${ico('spark',12,2)}AI recommendation</span>`})};
+function pOv(c){return `<div class="g g57">${card('Complaint summary',`<div class="quote">${esc(c.n)}</div>${kv([['Original letter',`<button class="lnk" data-a="doc" data-v="Complaint letter|Available">View letter</button>`],['Date received',fd(c.rc)],['Complaint channel',SRC[c.src]||c.src],['Customer asks for',esc(c.ask)]])}<h4>Allegations</h4><ol class="al">${c.al.map((a,i)=>`<li><b>${i+1}</b><span>${esc(a)}</span></li>`).join('')}</ol>`,{icon:'file',cls:'summ',foot:`<button class="btn out" data-a="note">${ico('plus',15)}Add note</button><button class="btn pri" data-a="query">${ico('chat',15)}Raise query</button>`})}
 <div class="stack">${decision(c)}${card('Key case details',`<div class="kv2">${kv([['Customer',c.cu],['Customer ID',c.cid],['Policy number',c.pol],['Application no.',c.app],['Policy issue date',fd(c.iss)],['RCD',fd(c.rcd)],['Channel',c.ch],['Number of policies',1],['Case owner',c.off],['Case status',c.status]])}</div><div class="kv" style="margin-top:0"><span>Channel hierarchy</span><b>${c.hier}</b></div>`,{strip:1})}</div></div>`}
 
 const MSL=['Mode','Channel','Application no.','Policy no.','Activity source','Dialled number','Call / session ID','Date','Start time','End time','Call outcome','Repository','Last retrieved'];
@@ -860,7 +902,7 @@ async function exportRca(c){const ms=c.st==='Mis-selling',X=t=>String(t).replace
  try{await dl.save({filename:'RCA-'+c.id+'.docx',data:blob});toast('RCA exported. Yellow fields are for you to fill in.')}catch(e){if(!e||e.code!=='declined')toast('Export did not complete. Try again.')}}
 
 /* ===== theme + init ===== */
-function applyTheme(){const r=document.documentElement;if(S.theme==='system')r.removeAttribute('data-theme');else r.dataset.theme=S.theme}
+function applyTheme(){document.documentElement.dataset.theme='light'}
 document.addEventListener('change',e=>{const x=e.target.closest('select[data-fk]');if(x){S.f[x.dataset.fk]=x.value;S.keep='filt';renderPage(false)}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]'),open=$$('.dd.open');if(e.target.closest('.menu.keep')&&(!t||t.closest('.menu.keep'))){if(t){const f=A[t.dataset.a];if(f)f(t,e)}return}
  if(!t||t.dataset.a!=='dd')open.forEach(d=>d.classList.remove('open'));else open.forEach(d=>{if(d!==t.closest('.dd'))d.classList.remove('open')});
@@ -869,7 +911,8 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenus();closeModal()}
  if((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#q').focus();$('#q').select()}
- if(e.key==='Enter'&&e.target.matches('tr[data-a]'))e.target.click()});
+ if(e.key==='Enter'&&e.target.matches('tr[data-a]'))e.target.click();
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&e.target.matches('.vt-i')){e.preventDefault();const b=$$('.vt-i'),i=b.indexOf(e.target),n=b[(i+(e.key==='ArrowDown'?1:-1)+b.length)%b.length];n.focus();n.click()}});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;if(S.view!=='list'){S.view='list';renderPage(true)}else renderPage(false)});
 window.addEventListener('resize',()=>placeThumbs());
 $('#si').innerHTML=ico('search',17);$('#kb').textContent=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘K':'Ctrl K';
