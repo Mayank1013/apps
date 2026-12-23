@@ -7,6 +7,13 @@ Live site: https://mayank1013.github.io/apps/
 
 Everything in this repository is public. Do not add secrets or confidential material.
 
+## Download and versions
+
+`download/` lists the files in `download/files/` (titles, notes and dates come from `download/files.json`). When a file is replaced, the old copy is kept in `download/versions/` and shown on the card under "Earlier versions".
+
+- Replace a file and keep the old one: `node tools/download-version.mjs <new-file> [<new-file> ...] --note "what changed"`. The current file becomes `<name>-vN` in `download/versions/`, and the new one is vN+1. A new name is added as v1.
+- Dropping a file straight into `download/files/` on GitHub still works, but it overwrites the old copy; it stays in git history only.
+
 ## Private apps
 
 An app can be kept out of the public list. It is sealed into `vault/` (AES-256-GCM, key from a 4-digit code), its folder is not published, and its card only appears on the Apps page after the code is entered (lock button, left rail or bottom bar). Pages are opened through `private/`.

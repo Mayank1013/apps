@@ -107,6 +107,7 @@
   }
   .note { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
   .meta { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .meta.vnote { margin-top: 4px; }
   .actions {
     margin-top: auto; padding: 20px 22px 22px; display: grid;
     grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 8px;
@@ -140,6 +141,36 @@
   .doc.featured .get.primary .s { color: #12483B; opacity: .8; }
   .doc.featured .get:focus-visible { outline-color: #fff; }
 
+  /* Earlier versions: a quiet disclosure under the download buttons */
+  .vers { padding: 0 22px 18px; }
+  .vers summary {
+    display: flex; align-items: center; gap: 8px; padding: 12px 0 4px; cursor: pointer; list-style: none;
+    border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 550;
+  }
+  .vers summary::-webkit-details-marker { display: none; }
+  .vers summary::before {
+    content: ""; width: 6px; height: 6px; flex: none; margin: 0 2px 2px 1px;
+    border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform .15s;
+  }
+  .vers[open] summary::before { transform: rotate(45deg); margin-bottom: 4px; }
+  .vers summary:focus-visible { outline: 2px solid var(--h-ink); outline-offset: 2px; border-radius: 6px; }
+  .vlist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+  .vrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .vname { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .vname small { display: block; margin-top: 1px; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .vlinks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .vlinks a {
+    padding: 5px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 600; text-decoration: none;
+    color: var(--h-ink); background: color-mix(in srgb, var(--h) 11%, transparent); transition: background .15s;
+  }
+  .vlinks a:hover { background: color-mix(in srgb, var(--h) 20%, transparent); }
+  .vlinks a:focus-visible { outline: 2px solid var(--h-ink); outline-offset: 2px; }
+  .doc.featured .vers summary { color: rgba(255, 255, 255, .9); border-top-color: rgba(255, 255, 255, .28); }
+  .doc.featured .vers summary:focus-visible, .doc.featured .vlinks a:focus-visible { outline-color: #fff; }
+  .doc.featured .vname small { color: rgba(255, 255, 255, .8); }
+  .doc.featured .vlinks a { background: rgba(0, 0, 0, .2); color: #fff; }
+  .doc.featured .vlinks a:hover { background: rgba(0, 0, 0, .3); }
+
   .doc.skeleton { min-height: 300px; background: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
   .doc.skeleton:hover { transform: none; box-shadow: none; }
   .empty {
@@ -168,7 +199,7 @@
     .grid { grid-template-columns: 1fr; gap: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .doc, .rail-link, .get { transition: none; }
+    .doc, .rail-link, .get, .vers summary::before, .vlinks a { transition: none; }
     .doc:hover { transform: none; }
   }
 </style>
@@ -295,6 +326,44 @@
     return n;
   }
 
+  // Earlier versions of one document, newest first, with one link per format.
+  function earlier(files) {
+    var map = {};
+    files.forEach(function (f) {
+      (f.history || []).forEach(function (h) {
+        var v = map[h.version] || (map[h.version] = { version: h.version, date: h.date || '', note: h.note || '', links: [] });
+        v.links.push({ file: h.file, fmt: fmtOf(h.file), rank: fmtOf(h.file).rank });
+      });
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return (parseInt(b.version.slice(1), 10) || 0) - (parseInt(a.version.slice(1), 10) || 0); })
+      .map(function (v) { v.links.sort(function (a, b) { return a.rank - b.rank; }); return v; });
+  }
+
+  function versions(g) {
+    var d = el('details', 'vers');
+    d.appendChild(el('summary', '', 'Earlier versions (' + g.history.length + ')'));
+    var ul = el('ul', 'vlist');
+    g.history.forEach(function (v) {
+      var li = el('li', 'vrow');
+      var name = el('span', 'vname', v.version + (v.date ? ' \u00b7 ' + fmtDate(v.date) : ''));
+      if (v.note) { name.appendChild(el('small', '', v.note)); }
+      li.appendChild(name);
+      var links = el('span', 'vlinks');
+      v.links.forEach(function (l) {
+        var a = el('a', '', l.fmt.label);
+        a.href = l.file.split('/').map(encodeURIComponent).join('/');
+        a.setAttribute('download', l.file.split('/').pop());
+        a.setAttribute('aria-label', 'Download ' + g.title + ' ' + v.version + ' as ' + l.fmt.label);
+        links.appendChild(a);
+      });
+      li.appendChild(links);
+      ul.appendChild(li);
+    });
+    d.appendChild(ul);
+    return d;
+  }
+
   function groupFiles(items) {
     var map = {}, order = [];
     items.forEach(function (f) {
@@ -313,6 +382,9 @@
       g.title = g.title.charAt(0).toUpperCase() + g.title.slice(1);
       g.note = lead.note || (noted && noted.note) || '';
       g.date = g.files.reduce(function (m, f) { return (f.date || '') > m ? f.date : m; }, '');
+      g.version = (g.files.filter(function (f) { return f.version; })[0] || {}).version || '';
+      g.versionNote = (g.files.filter(function (f) { return f.versionNote; })[0] || {}).versionNote || '';
+      g.history = earlier(g.files);
       g.rank = Math.min.apply(null, g.files.map(function (f) { return typeof f.order === 'number' ? f.order : 9999; }));
       return g;
     }).sort(function (a, b) {
@@ -337,8 +409,9 @@
     body.appendChild(el('span', 'pill', lead.type));
     if (g.note) { body.appendChild(el('p', 'note', g.note)); }
     var when = fmtDate(g.date);
-    var meta = (featured ? 'Latest' + (when ? ' \u00b7 ' : '') : '') + when;
+    var meta = [g.version, featured ? 'Latest' : '', when].filter(Boolean).join(' \u00b7 ');
     if (meta) { body.appendChild(el('p', 'meta', meta)); }
+    if (g.version && g.versionNote) { body.appendChild(el('p', 'meta vnote', g.versionNote)); }
 
     var actions = el('div', 'actions');
     g.files.forEach(function (f, i) {
@@ -361,6 +434,7 @@
     li.appendChild(badge);
     li.appendChild(body);
     li.appendChild(actions);
+    if (g.history.length) { li.appendChild(versions(g)); }
     return li;
   }
 
@@ -390,7 +464,8 @@
       live.filter(function (e) { return e.type === 'file' && e.name.charAt(0) !== '.'; })
         .forEach(function (e) {
           var m = meta[e.name] || {};
-          items.push({ file: e.name, size: e.size, title: m.title, note: m.note, date: m.date, order: m.order });
+          items.push({ file: e.name, size: e.size, title: m.title, note: m.note, date: m.date, order: m.order,
+            version: m.version, versionNote: m.versionNote, history: m.history });
         });
     } else {
       items = listed.slice();

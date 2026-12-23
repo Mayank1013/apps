@@ -21,12 +21,32 @@
     "file": "Complaint-Prevention-Service-Recovery.pptx",
     "title": "Complaint Prevention & Service Recovery (editable)",
     "note": "One slide in HDFC Life style. Opens and edits in PowerPoint.",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "version": "v2",
+    "versionNote": "Project-first cards, greyed lifecycle, project icons, updated statuses",
+    "history": [
+      {
+        "version": "v1",
+        "date": "2026-12-21",
+        "file": "versions/Complaint-Prevention-Service-Recovery-v1.pptx",
+        "note": "First version"
+      }
+    ]
   },
   {
     "file": "Complaint-Prevention-Service-Recovery.pdf",
     "title": "Complaint Prevention & Service Recovery (PDF)",
     "note": "The same slide as a PDF, for presenting.",
-    "date": "2026-12-23"
+    "date": "2026-12-23",
+    "version": "v2",
+    "versionNote": "Project-first cards, greyed lifecycle, project icons, updated statuses",
+    "history": [
+      {
+        "version": "v1",
+        "date": "2026-12-21",
+        "file": "versions/Complaint-Prevention-Service-Recovery-v1.pdf",
+        "note": "First version"
+      }
+    ]
   }
 ]
