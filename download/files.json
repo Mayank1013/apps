@@ -53,6 +53,15 @@
     "file": "BRS-SRO-complaint-portal.docx",
     "title": "BRS: SRO complaint portal (Word)",
     "note": "Business requirement specification for the SRO complaint portal (Complaints Snapshot): scope, flow, data needed, integrations, phases and open questions. Opens and edits in Word.",
-    "date": "2026-12-23"
+    "date": "2026-12-24",
+    "history": [
+      {
+        "version": "v1",
+        "date": "2026-12-23",
+        "file": "versions/BRS-SRO-complaint-portal-v1.docx"
+      }
+    ],
+    "version": "v2",
+    "versionNote": "Developer edition: plain-language rewrite, no cross-reference codes"
   }
 ]
