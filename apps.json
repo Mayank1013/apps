@@ -54,5 +54,13 @@
     "date": "2026-12-04",
     "tag": "Concept",
     "art": "gauge"
+  },
+  {
+    "name": "Variable PCVC",
+    "slug": "variable-pcvc",
+    "description": "Conversational verification call, shown as a click-through deck. Best on desktop.",
+    "date": "2026-12-24",
+    "tag": "Concept",
+    "art": "signals"
   }
 ]
