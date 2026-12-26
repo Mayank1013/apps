@@ -202,6 +202,17 @@
     .doc, .rail-link, .get, .vers summary::before, .vlinks a { transition: none; }
     .doc:hover { transform: none; }
   }
+  /* Touch feel: cards lift only where a real hover exists; a tap gives a short press instead. */
+  @media (hover: none) {
+    .doc:hover, .doc.featured:hover { transform: none; box-shadow: none; }
+  }
+  .doc:active { transform: scale(.99); transition-duration: .08s; }
+  .get, .vlinks a { transition: background .15s, transform .1s ease; }
+  .get:active, .vlinks a:active, .rail-link:active { transform: scale(.96); }
+  @media (prefers-reduced-motion: reduce) {
+    .get, .vlinks a { transition: none; }
+    .doc:active, .get:active, .vlinks a:active, .rail-link:active { transform: none; }
+  }
 </style>
 </head>
 <body>
