@@ -2,387 +2,96 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Apps · Mayank</title>
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Small apps, built by voice and published automatically.">
-<meta name="theme-color" content="#F6F5F1">
-<style>
-  :root {
-    --bg: #F6F5F1; --surface: #FFFFFF; --ink: #14171A; --muted: #62656D; --line: #E7E5DE;
-    --grid: rgba(20, 23, 26, 0.05);
-    --accent: #1F6F5B; --feat: #1F6F5B;
-    --c1: #1F6F5B; --c2: #4C5FD5; --c3: #C9772B; --c4: #C2476D;
-    --deepen: #000; --deepen-pct: 68%;
-    color-scheme: light;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; min-height: 100vh; display: grid; grid-template-columns: 72px 1fr;
-    background: var(--bg); color: var(--ink);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  /* A faint grid that fades out away from the top, so the page has texture but no noise. */
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background-image:
-      linear-gradient(to right, var(--grid) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-    background-size: 32px 32px;
-    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 60% 0%, #000 0%, transparent 78%);
-    mask-image: radial-gradient(ellipse 90% 70% at 60% 0%, #000 0%, transparent 78%);
-  }
-
-  /* Left rail */
-  .rail {
-    position: sticky; top: 0; height: 100vh; height: 100dvh; z-index: 5;
-    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 0;
-    background: var(--surface); border-right: 1px solid var(--line);
-  }
-  .mark {
-    width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent); margin: 10px 0 22px;
-  }
-  .rail-link {
-    position: relative; width: 44px; height: 44px; display: grid; place-items: center;
-    border-radius: 12px; color: var(--muted); text-decoration: none; transition: background .15s, color .15s;
-  }
-  .rail-link svg, .badge svg, .go svg {
-    fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
-  }
-  .rail-link svg { width: 20px; height: 20px; }
-  .rail-link:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
-  .rail-link[aria-current="page"] { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
-  .rail-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .rail-link .lbl { display: none; }
-  .rail-link[hidden] { display: none !important; }
-  button.rail-link { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .rail-link[data-on] { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
-  .rail-link .i-open, .rail-link[data-on] .i-shut { display: none; }
-  .rail-link[data-on] .i-open { display: block; }
-  .rail-link::after {
-    content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%);
-    padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg);
-    font-size: 12.5px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s;
-  }
-  .rail-link:hover::after, .rail-link:focus-visible::after { opacity: 1; }
-  .rail .push { margin-top: auto; }
-
-  /* Page */
-  main { width: 100%; max-width: 1000px; margin: 0 auto; padding: 56px 48px 48px; }
-  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 36px; }
-  h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.025em; font-weight: 650; margin: 0 0 8px; }
-  .head p { margin: 0; color: var(--muted); max-width: 44ch; }
-  .count { color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; padding-bottom: 4px; }
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-  .grid > li { display: flex; }
-
-  /* App card: compact, the whole card is the link */
-  .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
-  .doc {
-    --h: var(--c1); --card: var(--surface);
-    --h-ink: color-mix(in srgb, var(--h) var(--deepen-pct), var(--deepen));
-    position: relative; display: flex; flex-direction: column; width: 100%; padding: 18px 18px 16px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    color: inherit; text-decoration: none;
-    transition: transform .2s ease, box-shadow .2s ease;
-  }
-  .doc[data-hue="2"] { --h: var(--c2); }
-  .doc[data-hue="3"] { --h: var(--c3); }
-  .doc[data-hue="4"] { --h: var(--c4); }
-  .doc:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--h) 60%, transparent); }
-  .doc:focus-visible { outline: 2px solid var(--h-ink); outline-offset: 3px; }
-  .eyebrow { margin: 0 0 6px; font-size: 10px; line-height: 1.2; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--h-ink); }
-  .name { font-size: 16px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; margin: 0; overflow-wrap: anywhere; }
-  .note {
-    margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .foot-row { margin-top: auto; padding-top: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-  .go {
-    flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
-    background: color-mix(in srgb, var(--h) 13%, transparent); color: var(--h-ink); transition: background .15s, transform .2s ease;
-  }
-  .go svg { width: 16px; height: 16px; stroke-width: 1.8; }
-  .doc:hover .go { background: color-mix(in srgb, var(--h) 22%, transparent); transform: translate(2px, -2px); }
-  .illo { width: 92px; height: 69px; flex: none; color: var(--h); margin: 0 -2px -2px 0; }
-  .illo svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .illo .p { fill: currentColor; }
-  .illo .s { fill: currentColor; fill-opacity: .26; }
-  .illo .w { fill: var(--card); }
-  .illo .l { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .illo .ls { stroke-opacity: .4; }
-  .illo .lw { fill: none; stroke: var(--card); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* The newest app is the one filled card */
-  .doc.featured { --h: #fff; --h-ink: #fff; --card: var(--feat); border-color: transparent; color: #fff; }
-  .doc.featured:hover { box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--feat) 70%, transparent); }
-  .doc.featured:focus-visible { outline-color: var(--feat); }
-  .doc.featured .eyebrow { opacity: .8; }
-  .doc.featured .note { color: rgba(255, 255, 255, .88); }
-  .doc.featured .go { background: #fff; color: #12483B; }
-  .doc.featured:hover .go { background: rgba(255, 255, 255, .9); }
-  .doc.featured .illo .s { fill-opacity: .3; }
-
-  .doc.skeleton { min-height: 170px; background: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
-  .doc.skeleton:hover { transform: none; box-shadow: none; }
-  .empty {
-    grid-column: 1 / -1; width: 100%; padding: 44px 24px; text-align: center; color: var(--muted);
-    border: 1px dashed var(--line); border-radius: 18px;
-  }
-
-  @media (max-width: 720px) {
-    body { grid-template-columns: 1fr; }
-    .rail {
-      position: fixed; inset: auto 0 0 0; height: auto; flex-direction: row; justify-content: space-around;
-      gap: 0; padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
-      border-right: 0; border-top: 1px solid var(--line);
-    }
-    .mark { display: none; }
-    .rail .push { margin-top: 0; }
-    .rail-link { width: auto; min-width: 76px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-    .rail-link .lbl { display: block; font-size: 11px; font-weight: 500; line-height: 1; }
-    .rail-link::after { display: none; }
-    .head { align-items: flex-start; flex-direction: column; }
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .doc { padding: 12px 12px 10px; border-radius: 16px; }
-    .foot-row { padding-top: 6px; }
-    .eyebrow { font-size: 9.5px; margin-bottom: 4px; }
-    .name { font-size: 15px; }
-    .note { font-size: 12.5px; }
-    .illo { width: 66px; height: 49px; }
-    .go { width: 28px; height: 28px; }
-    h1 { font-size: 28px; }
-    .head { gap: 6px; margin-bottom: 20px; }
-    main { padding: 28px 16px 104px; }
-  }
-  @media (max-width: 340px) { .grid { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) {
-    .doc, .rail-link, .go { transition: none; }
-    .doc:hover, .doc:hover .go { transform: none; }
-  }
-  /* Touch feel: cards lift only where a real hover exists; a tap gives a short press instead. */
-  @media (hover: none) {
-    .doc:hover, .doc.featured:hover { transform: none; box-shadow: none; }
-    .doc:hover .go { transform: none; }
-  }
-  .doc:active { transform: scale(.985); transition-duration: .08s; }
-  .rail-link:active { transform: scale(.94); }
-  /* Small caps labels were 9.5 to 10px; bring them to a readable size. */
-  .eyebrow { font-size: 11px; }
-  @media (max-width: 720px) { .eyebrow { font-size: 10.5px; } }
-  @media (prefers-reduced-motion: reduce) { .doc:active, .rail-link:active { transform: none; } }
-</style>
+<meta name="description" content="Small apps, built by voice. Each one is a town in a handmade valley.">
+<meta name="theme-color" content="#f2f5ef">
+<link rel="preload" as="image" href="land/img/overview-noon-1600.webp">
+<link rel="stylesheet" href="land/land.css?v=1">
 </head>
-<body>
-<nav class="rail" aria-label="Site">
-  <span class="mark" aria-hidden="true"></span>
-  <a class="rail-link" href="./" aria-current="page" data-tip="Apps" aria-label="Apps">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
-    <span class="lbl">Apps</span>
-  </a>
-  <a class="rail-link" href="download/" data-tip="Download" aria-label="Download">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10.5l4 4 4-4M5 15.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-2.5"/></svg>
-    <span class="lbl">Download</span>
-  </a>
-  <button class="rail-link" id="lock" type="button" data-tip="Private apps" aria-label="Private apps" hidden>
-    <svg class="i-shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-    <svg class="i-open" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>
-    <span class="lbl" id="lock-lbl">Private</span>
-  </button>
-  <a class="rail-link push" href="https://github.com/Mayank1013/apps" target="_blank" rel="noopener" data-tip="Source on GitHub" aria-label="Source on GitHub (opens in a new tab)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg>
-    <span class="lbl">Source</span>
-  </a>
-</nav>
+<body class="pre drop">
+<div class="frame" id="frame">
+ <div class="layer" id="valley">
+  <div class="stage" id="vStage" aria-label="The valley. Drag to move, scroll to zoom, pick a town to visit it.">
+   <div class="world" id="vWorld">
+    <img data-st="rise" alt=""><img data-st="noon" alt="A handmade valley of felt and clay with snowy peaks, a river and eight small towns"><img data-st="set" alt=""><img data-st="dusk" alt="">
+   </div>
+   <canvas class="life" id="vLife"></canvas>
+  </div>
+ </div>
+ <div class="layer town" id="townA"><div class="tw"></div><canvas class="life"></canvas></div>
+ <div class="layer town" id="townB"><div class="tw"></div><canvas class="life"></canvas></div>
+ <div class="layer" id="reef">
+  <div class="stage" id="rStage" aria-label="The reef under the sea">
+   <div class="world" id="rWorld"><img id="reefImg" alt="A clay coral reef with glass domes on the sea floor"></div>
+   <canvas class="life" id="rLife"></canvas>
+  </div>
+  <div class="rays"></div>
+ </div>
+ <div class="vignette"></div><div class="grain"></div>
+ <div id="pins"></div>
 
-<main id="main">
-  <header class="head">
-    <div>
-      <h1 id="greet">Apps</h1>
-      <p>Small things, built by voice.</p>
-    </div>
-    <div class="count" id="count" aria-live="polite"></div>
-  </header>
-  <ul class="grid" id="list" aria-busy="true">
-    <li class="doc skeleton" aria-hidden="true"></li>
-    <li class="doc skeleton" aria-hidden="true"></li>
-    <li class="doc skeleton" aria-hidden="true"></li>
-    <li class="doc skeleton" aria-hidden="true"></li>
-  </ul>
-</main>
+ <nav class="rail glass pane" aria-label="Site">
+  <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 18 9 8l4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/></svg></div>
+  <button class="ib on" id="nValley" data-tip="Valley" aria-label="Valley"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 19 9 9l4 6 3-4 5 8z"/></svg></button>
+  <button class="ib" id="nList" data-tip="All apps (L)" aria-label="All apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
+  <button class="ib" id="nReef" data-tip="Reef" aria-label="Reef"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></button>
+  <a class="ib" href="download/" data-tip="Download" aria-label="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10.5l4 4 4-4M5 15.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-2.5"/></svg></a>
+  <button class="ib" id="lock" type="button" data-tip="Private apps" aria-label="Private apps" aria-pressed="false" hidden>
+   <svg class="i-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+   <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>
+  </button>
+  <div class="sp"></div>
+  <a class="ib" href="classic/" data-tip="Classic list" aria-label="Classic list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></a>
+  <a class="ib" href="https://github.com/Mayank1013/apps" target="_blank" rel="noopener" data-tip="Source on GitHub" aria-label="Source on GitHub (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></a>
+ </nav>
+
+ <aside class="side glass pane" id="side" aria-label="Apps">
+  <div class="sv" id="svValley">
+   <div class="eyebrow"><span class="dot"></span><span id="greet">Apps</span></div>
+   <h1>Mayank's apps</h1>
+   <p class="lead">Small things, built by voice. Each one is a town in this valley.</p>
+   <div class="items" id="items" role="list"></div>
+  </div>
+  <div class="sv hide" id="svTown" aria-live="polite">
+   <button class="back" id="back" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Whole valley</button>
+   <div class="tbadge" id="tBadge"><i></i><span></span></div>
+   <h1 id="tName"></h1>
+   <p class="tdesc" id="tDesc"></p>
+   <div class="inTown"><h3>In this town</h3><ul id="tArts"></ul></div>
+   <a class="go" id="tGo">Open app <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+   <div class="pn"><button id="tPrev" type="button"></button><span id="tCount"></span><button id="tNext" type="button"></button></div>
+  </div>
+ </aside>
+ <button id="menu" class="glass" type="button">Apps</button>
+
+ <div class="tabs glass pane" role="tablist" aria-label="View">
+  <span class="knob" id="knob"></span>
+  <button class="tab on" id="tValley" role="tab" aria-selected="true" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 19 9 9l4 6 3-4 5 8z"/></svg>Valley</button>
+  <button class="tab" id="tReef" role="tab" aria-selected="false" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>Reef</button>
+ </div>
+
+ <div class="sunbar glass pane" role="group" aria-label="Time of day">
+  <span class="lbl" id="sunLbl">Noon</span><span class="ends">Sunrise</span>
+  <input id="sunR" type="range" min="0" max="1000" value="380" aria-label="Time of day, from sunrise to dusk">
+  <span class="ends">Dusk</span><button id="play" type="button" aria-pressed="false">Play day</button>
+ </div>
+ <div class="reefNote glass">Below the sea. Fish swim past the glass domes.</div>
+
+ <section id="list" aria-label="All apps" aria-hidden="true"><button id="listX" type="button">Close</button><h2>All apps</h2><p class="sub" id="listSub"></p><div id="listG"></div><a class="classicLink" href="classic/">Prefer a plain list? Open the classic page</a></section>
+ <div class="load" id="load">Opening the valley…</div>
+</div>
+
+<div id="intro" class="t0" aria-hidden="true">
+ <div class="mist"></div>
+ <div class="ttl"><b>Mayank's apps</b><span>A valley of small things, built by voice</span></div>
+ <span class="skip">Click to skip</span>
+</div>
 
 <script src="shared/vault.js"></script>
-<script>
-(function () {
-  var ARROWS = {
-    inside: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    outside: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>'
-  };
-  // Small duotone illustrations, one per kind of app. p = solid, s = soft, w = cut-out, l/ls = lines.
-  var ART = {
-    download:
-      '<rect class="s" x="26" y="6" width="38" height="44" rx="6"/><rect class="p" x="12" y="54" width="72" height="10" rx="5"/>' +
-      '<circle class="p" cx="52" cy="30" r="15"/><path class="lw" d="M52 23v14M46 31.5l6 6 6-6"/>',
-    vrm:
-      '<circle class="l ls" cx="46" cy="40" r="30" style="stroke-width:2.5;stroke-dasharray:2 5"/>' +
-      '<circle class="p" cx="46" cy="30" r="11"/><path class="p" d="M22 66a24 24 0 0 1 48 0z"/>' +
-      '<rect class="s" x="62" y="4" width="30" height="20" rx="9"/><path class="s" d="M68 23l-3 8 10-7z"/>' +
-      '<circle class="p" cx="71" cy="14" r="2.2"/><circle class="p" cx="78" cy="14" r="2.2"/><circle class="p" cx="85" cy="14" r="2.2"/>',
-    bottle:
-      '<rect class="s" x="30" y="24" width="30" height="42" rx="10"/><rect class="p" x="27" y="20" width="36" height="8" rx="4"/>' +
-      '<path class="p" d="M37 20c0-9 4-13 8-13s8 4 8 13z"/>' +
-      '<rect class="w" x="37" y="36" width="16" height="3" rx="1.5"/><rect class="w" x="37" y="44" width="11" height="3" rx="1.5"/><rect class="w" x="37" y="52" width="16" height="3" rx="1.5"/>' +
-      '<path class="p" transform="translate(64 6) scale(1.3)" d="M12 19.5s-7-4.3-7-9.5a3.9 3.9 0 0 1 7-2.3A3.9 3.9 0 0 1 19 10c0 5.2-7 9.5-7 9.5z"/>',
-    hello:
-      '<rect class="s" x="46" y="34" width="42" height="26" rx="12"/><path class="s" d="M78 58l6 9-14-6z"/>' +
-      '<rect class="p" x="8" y="8" width="56" height="34" rx="15"/><path class="p" d="M22 40l-3 12 15-11z"/>' +
-      '<circle class="w" cx="26" cy="25" r="3.4"/><circle class="w" cx="36" cy="25" r="3.4"/><circle class="w" cx="46" cy="25" r="3.4"/>',
-    tracker:
-      '<rect class="s" x="8" y="8" width="24" height="56" rx="6"/><rect class="s" x="36" y="8" width="24" height="56" rx="6"/><rect class="s" x="64" y="8" width="24" height="56" rx="6"/>' +
-      '<rect class="p" x="12" y="14" width="16" height="9" rx="3"/><rect class="p" x="12" y="27" width="16" height="9" rx="3"/>' +
-      '<rect class="p" x="40" y="14" width="16" height="9" rx="3"/><rect class="p" x="40" y="27" width="16" height="9" rx="3"/><rect class="p" x="40" y="40" width="16" height="9" rx="3"/>' +
-      '<rect class="p" x="68" y="14" width="16" height="9" rx="3"/>',
-    signals:
-      '<path class="l ls" d="M18 16L48 38M16 58L48 38M82 14L48 38M84 56L48 38" style="stroke-width:2.5"/>' +
-      '<circle class="s" cx="18" cy="16" r="8"/><circle class="s" cx="16" cy="58" r="8"/><circle class="s" cx="82" cy="14" r="8"/><circle class="s" cx="84" cy="56" r="8"/>' +
-      '<circle class="p" cx="48" cy="38" r="13"/><circle class="w" cx="48" cy="38" r="4.5"/>',
-    snapshot:
-      '<rect class="s" x="14" y="6" width="46" height="58" rx="7"/>' +
-      '<rect class="p" x="22" y="16" width="30" height="5" rx="2.5"/><rect class="p" x="22" y="27" width="22" height="5" rx="2.5"/><rect class="p" x="22" y="38" width="26" height="5" rx="2.5"/>' +
-      '<circle class="w" cx="64" cy="44" r="15" style="stroke:currentColor;stroke-width:5"/><path class="l" d="M75 55l11 11" style="stroke-width:6"/>',
-    forecast:
-      '<rect class="s" x="8" y="42" width="12" height="22" rx="3"/><rect class="s" x="26" y="34" width="12" height="30" rx="3"/><rect class="s" x="44" y="26" width="12" height="38" rx="3"/>' +
-      '<rect class="l ls" x="62" y="20" width="12" height="44" rx="3" style="stroke-width:2;stroke-dasharray:3 3"/><rect class="l ls" x="80" y="12" width="12" height="52" rx="3" style="stroke-width:2;stroke-dasharray:3 3"/>' +
-      '<path class="l" d="M14 38L32 30L50 20L68 14"/><path class="l" d="M68 14L86 6" style="stroke-dasharray:1 6"/><circle class="p" cx="14" cy="38" r="3.5"/><circle class="p" cx="32" cy="30" r="3.5"/><circle class="p" cx="50" cy="20" r="3.5"/><circle class="p" cx="68" cy="14" r="3.5"/>',
-    gauge:
-      '<path class="l ls" d="M12 58A36 36 0 0 1 84 58" style="stroke-width:9"/><path class="l" d="M12 58A36 36 0 0 1 68.7 28.5" style="stroke-width:9"/>' +
-      '<path class="l" d="M48 58L63 39" style="stroke-width:3.5"/><circle class="p" cx="48" cy="58" r="6"/>',
-    app:
-      '<rect class="s" x="12" y="10" width="72" height="52" rx="9"/><rect class="p" x="12" y="10" width="72" height="14" rx="7"/>' +
-      '<rect class="p" x="22" y="32" width="22" height="20" rx="5"/><rect class="p" x="50" y="32" width="24" height="6" rx="3"/><rect class="p" x="50" y="44" width="16" height="6" rx="3"/>'
-  };
-
-  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; } return h; }
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) { n.className = cls; }
-    if (text) { n.textContent = text; }
-    return n;
-  }
-
-  // Time-of-day greeting, in the visitor's own time.
-  var hr = new Date().getHours();
-  document.getElementById('greet').textContent =
-    'Good ' + (hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening') + ', Mayank';
-
-  function card(app, featured) {
-    var li = el('li');
-    var a = el('a', 'doc' + (featured ? ' featured' : ''));
-    var priv = !!app.k;   // a private app: its page lives encrypted in /vault and opens through /private
-    var external = !priv && /^https:\/\//.test(app.url || '');
-    a.href = priv ? 'private/?k=' + encodeURIComponent(app.k) : external ? app.url : encodeURIComponent(app.slug) + '/';
-    if (external) { a.target = '_blank'; a.rel = 'noopener'; }
-    a.setAttribute('data-hue', String(hash(app.k || app.slug) % 4 + 1));
-    a.setAttribute('aria-label', 'Open ' + app.name + (priv ? ' (private)' : external ? ' (opens in a new tab)' : ''));
-
-    a.appendChild(el('p', 'eyebrow', (app.tag || 'App') + (priv ? ' · Private' : '')));
-    a.appendChild(el('h2', 'name', app.name));
-    if (app.description) { a.appendChild(el('p', 'note', app.description)); }
-
-    var foot = el('div', 'foot-row');
-    var go = el('span', 'go');
-    go.setAttribute('aria-hidden', 'true');
-    go.innerHTML = external ? ARROWS.outside : ARROWS.inside;
-    var illo = el('span', 'illo');
-    illo.setAttribute('aria-hidden', 'true');
-    illo.innerHTML = '<svg viewBox="0 0 96 72">' + (ART[app.art] || ART.app) + '</svg>';
-    foot.appendChild(go);
-    foot.appendChild(illo);
-    a.appendChild(foot);
-    li.appendChild(a);
-    return li;
-  }
-
-  function message(text) {
-    var list = document.getElementById('list');
-    list.textContent = '';
-    list.removeAttribute('aria-busy');
-    list.appendChild(el('li', 'empty', text));
-    document.getElementById('count').textContent = '';
-  }
-
-  var shown = [];          // public apps from apps.json
-  var hidden = [];         // private apps, only after the code has been entered
-  var unlocked = false;
-  var lockBtn = document.getElementById('lock');
-
-  function render() {
-    var all = shown.concat(unlocked ? hidden : []);
-    // Newest first; for the same day, the one added last comes first.
-    var sorted = all.map(function (a, i) { return { app: a, i: i }; }).sort(function (x, y) {
-      return (y.app.date || '').localeCompare(x.app.date || '') || y.i - x.i;
-    }).map(function (x) { return x.app; });
-    if (!sorted.length) { message('Nothing here yet. Ask Claude for an app and it will appear here.'); return; }
-    var firstPublic = sorted.filter(function (a) { return !a.k; })[0];
-    var list = document.getElementById('list');
-    list.textContent = '';
-    list.removeAttribute('aria-busy');
-    sorted.forEach(function (app) { list.appendChild(card(app, app === firstPublic)); });
-    document.getElementById('count').textContent = sorted.length + (sorted.length === 1 ? ' app' : ' apps');
-  }
-
-  function paintLock() {
-    if (!lockBtn) { return; }
-    var label = unlocked ? 'Lock private apps' : 'Private apps';
-    lockBtn.toggleAttribute('data-on', unlocked);
-    lockBtn.setAttribute('aria-label', label);
-    lockBtn.setAttribute('aria-pressed', unlocked ? 'true' : 'false');
-    lockBtn.setAttribute('data-tip', label);
-    document.getElementById('lock-lbl').textContent = unlocked ? 'Lock' : 'Private';
-  }
-
-  if (lockBtn && window.Vault) {
-    lockBtn.hidden = false;
-    lockBtn.addEventListener('click', function () {
-      if (unlocked) {
-        Vault.lock();
-        unlocked = false;
-        hidden = [];
-        paintLock();
-        render();
-        return;
-      }
-      Vault.ask().then(function (m) {
-        if (!m) { return; }
-        hidden = m.apps || [];
-        unlocked = true;
-        paintLock();
-        render();
-      });
-    });
-  }
-
-  fetch('apps.json', { cache: 'no-cache' })
-    .then(function (r) {
-      if (!r.ok) { throw new Error(String(r.status)); }
-      return r.json();
-    })
-    .then(function (apps) {
-      shown = Array.isArray(apps) ? apps : [];
-      // If this tab was already unlocked, open straight back into the private view.
-      return (window.Vault ? Vault.resume() : Promise.resolve(null)).then(function (m) {
-        if (m) { hidden = m.apps || []; unlocked = true; }
-        paintLock();
-        render();
-      });
-    })
-    .catch(function () { message('Could not load the app list. Pull to refresh to try again.'); });
-})();
-</script>
+<script src="land/land.js?v=1" defer></script>
 </body>
 </html>
