@@ -174,7 +174,7 @@ APPS.forEach((a,i)=>{
  const b=document.createElement('button');b.type='button';b.className='it';
  const tx=document.createElement('span'),nm=document.createElement('span'),tg=document.createElement('span');nm.className='nm';tg.className='tg';nm.textContent=a.n;tg.textContent=a.t;tx.append(nm,tg);b.append(dot(),tx);
  b.onpointerenter=()=>setHover(i);b.onpointerleave=()=>setHover(-1);b.onfocus=()=>setHover(i);b.onclick=()=>open(i);items.append(b);a.el=b;
- const p=document.createElement('div');p.className='pin';p.style.setProperty('--c',a.c);p.style.setProperty('--L',(56+(i%3)*14)+'px');
+ const p=document.createElement('div');p.className='pin';p.style.setProperty('--c',a.c);p.style.setProperty('--L',({'complaints-snapshot':112,'complaint-predictor':42,'vrm-concept':74,'hdfc-life-vrm':86,'variable-pcvc':84,'agent-quality-score':44,'download':58,'hello':100}[a.k]||60)+'px');
  const gd=document.createElement('span');gd.className='gd';const ln=document.createElement('span');ln.className='ln';
  const tag=document.createElement('button');tag.type='button';tag.className='tag';tag.setAttribute('aria-label','Open '+a.n);
  const ic=document.createElement('span');ic.className='ic';ic.textContent=a.n[0];const tw=document.createElement('span');tw.className='tx';const tb=document.createElement('b');tb.textContent=a.n;const ts=document.createElement('small');ts.textContent=a.town;tw.append(tb,ts);tag.append(ic,tw);
