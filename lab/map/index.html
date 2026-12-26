@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App world</title>
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="A rendered, toy-like world map where each app is a small town with fitting architecture, linked by roads, a river and the sea. Drag and zoom the map, watch boats, carts and wind turbines move, and click a town to fly in and open its app. Warm greens, cream walls and terracotta roofs, with a left list and a plain list view.">
+<style>
+:root{color-scheme:light;--ink:#1f2420;--mute:#5d665f;--line:rgba(31,36,32,.1);--glass:rgba(255,253,248,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe0d8;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
+#vp{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:#7fbfb9}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world img.base{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#shimmer{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;
+ -webkit-mask-image:url(mask.png);mask-image:url(mask.png);-webkit-mask-size:100% 100%;mask-size:100% 100%;
+ background:
+  repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,0) 0 22px,rgba(255,255,255,.55) 24px,rgba(255,255,255,0) 27px),
+  repeating-radial-gradient(circle at 70% 60%,rgba(255,255,255,0) 0 31px,rgba(255,255,255,.45) 33px,rgba(255,255,255,0) 36px);
+ background-size:420px 160px,560px 210px;animation:sh 14s linear infinite}
+@keyframes sh{to{background-position:420px 80px,-560px -105px}}
+.spr{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.spr img{display:block}
+.glow{position:absolute;width:520px;height:330px;margin:-165px 0 0 -260px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,247,220,.75),rgba(255,247,220,0));opacity:0;transition:opacity .35s;mix-blend-mode:screen}
+.glow.on{opacity:1}
+.cloud{position:absolute;pointer-events:none;will-change:transform}
+.cloud i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.75) 55%,rgba(255,255,255,0));filter:blur(6px)}
+.cloud b{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(40,60,50,.22),rgba(40,60,50,0));filter:blur(10px)}
+#pins{position:fixed;inset:0;pointer-events:none;z-index:2}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;min-height:32px;border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(30,50,40,.16);font-size:13px;font-weight:600;white-space:nowrap;transition:opacity .25s,background .2s,box-shadow .2s;will-change:transform}
+.pin::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);border-radius:2px;z-index:-1}
+.pin .d{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+.pin.on{background:#fff;box-shadow:0 10px 28px rgba(30,50,40,.25)}
+.pin.dim{opacity:.55}
+#rail{position:fixed;left:18px;top:18px;bottom:18px;width:228px;display:flex;flex-direction:column;gap:2px;padding:18px 12px;border-radius:22px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7);box-shadow:0 12px 40px rgba(30,50,40,.12);z-index:3}
+#rail h1{font-size:22px;line-height:1.1;margin:2px 10px;font-weight:650;letter-spacing:-.01em}
+#rail p{margin:2px 10px 14px;color:var(--mute);font-size:13px}
+#rail .it{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:44px;border-radius:12px;text-align:left;transition:background .2s}
+#rail .it:hover,#rail .it.on{background:rgba(31,36,32,.06)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+#rail .nm{font-size:14px;line-height:1.2}#rail .tg{display:block;font-size:12px;color:var(--mute)}
+#rail .ft{margin-top:auto;padding:10px;color:var(--mute);font-size:12px}
+#tools{position:fixed;right:18px;bottom:18px;z-index:3;display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12px}
+#tools button{min-height:40px;padding:0 14px;border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(30,50,40,.12);color:var(--ink)}
+#tools span{padding:6px 10px;border-radius:999px;background:rgba(255,253,248,.55)}
+#card{position:fixed;right:18px;top:18px;width:min(360px,calc(100vw - 36px));z-index:4;padding:22px;border-radius:22px;background:rgba(255,253,248,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(30,50,40,.2);transform:translateY(-12px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;border-top:6px solid var(--c,#2f7a5f)}
+#card.on{opacity:1;transform:none;pointer-events:auto}
+#card small{color:var(--mute)}
+#card h2{margin:4px 0 6px;font-size:28px;line-height:1.1;font-weight:650;letter-spacing:-.01em}
+#card p{margin:0 0 6px;color:var(--mute)}
+#card .town{font-size:13px;margin-bottom:18px}
+#card .row{display:flex;gap:8px;flex-wrap:wrap}
+#card a,#card button{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none}
+#card a{background:var(--ink);color:#fff}#card button{border:1px solid rgba(31,36,32,.2)}
+#list{position:fixed;inset:0;z-index:6;background:#eef1ea;overflow:auto;padding:48px max(20px,6vw);display:none}
+#list.on{display:block}
+#list h2{font-size:32px;margin:0 0 20px;font-weight:650}
+#list .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+#list a{display:block;padding:18px;border-radius:16px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:#fff}
+#list a:hover{border-color:rgba(31,36,32,.3)}
+#list a b{display:flex;align-items:center;gap:10px;font-weight:600}
+#list a span:not(.dot){display:block;color:var(--mute);font-size:14px;margin-top:6px}
+#list .x{position:absolute;right:20px;top:20px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff}
+#veil{position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(60% 60% at 50% 50%,rgba(255,255,255,.0),rgba(255,255,255,.0)),#f4f6f1;transition:opacity 1.6s ease}
+#veil.gone{opacity:0}
+#veil span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px}
+@media(max-width:760px){
+ #rail{left:0;right:0;top:auto;bottom:0;width:auto;flex-direction:row;overflow-x:auto;border-radius:20px 20px 0 0;padding:10px;gap:6px;scroll-snap-type:x mandatory}
+ #rail h1,#rail p,#rail .ft{display:none}
+ #rail .it{flex:none;scroll-snap-align:start}#rail .tg{display:none}
+ #tools{top:14px;bottom:auto;right:14px}#tools span{display:none}
+ #card{top:auto;bottom:86px;right:12px;left:12px;width:auto}
+ .pin{font-size:12px;padding:4px 10px 4px 6px;min-height:28px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="vp" aria-label="Map of apps">
+ <div id="world">
+  <img class="base" id="base" src="map-1800.jpg" alt="A toy-like landscape with a small town for each app, joined by roads, a river and the sea">
+  <div id="shimmer"></div>
+  <div id="sprites"></div>
+  <div id="clouds"></div>
+ </div>
+</div>
+<div id="pins"></div>
+<nav id="rail" aria-label="Apps">
+ <h1>Apps</h1>
+ <p>Every app is a small town.</p>
+ <div id="items"></div>
+ <div class="ft">Lab prototype · towns are illustrative</div>
+</nav>
+<div id="tools"><span>Drag to explore · scroll to zoom · L for list</span><button id="homeBtn" type="button">Whole map</button><button id="listBtn" type="button">List view</button></div>
+<aside id="card" aria-hidden="true">
+ <small id="cT"></small>
+ <h2 id="cN"></h2>
+ <p id="cD"></p>
+ <p class="town" id="cW"></p>
+ <div class="row"><a id="cA" href="#" target="_blank" rel="noopener">Open app</a><button id="cB" type="button">Back to the map</button></div>
+</aside>
+<section id="list" aria-label="All apps">
+ <button class="x" id="listX" type="button">Close</button>
+ <h2>All apps</h2>
+ <div class="g" id="listG"></div>
+</section>
+<div id="veil"><span>Unrolling the map…</span></div>
+
+<script>
+{
+const APPS=[
+ {k:'complaints-snapshot',n:'Complaints Snapshot',d:'Case workspace prototype for the SRO team.',t:'Prototype',c:'#2f7de1',w:'The town hall, with its archives and clock tower.'},
+ {k:'complaint-predictor',n:'Complaint Predictor',d:'Complaint predictor and forecaster for servicing.',t:'Prototype',c:'#e6a514',w:'The hilltop observatory, with wind turbines and rising towers.'},
+ {k:'vrm-concept',n:'VRM concept',d:'Interactive vision of the Virtual Relationship Manager.',t:'Concept',c:'#e03a33',w:'The harbour town with the lighthouse.'},
+ {k:'hdfc-life-vrm',n:'HDFC Life VRM',d:'First version of the VRM vision experience.',t:'Concept',c:'#93b51c',w:'The market square, with its striped stalls.'},
+ {k:'variable-pcvc',n:'Variable PCVC',d:'Conversational verification call, as a click-through deck.',t:'Concept',c:'#c94a72',w:'The radio station on the hill, with its mast and dish.'},
+ {k:'agent-quality-score',n:'Agent quality score',d:'Agent quality score and new business controls.',t:'Concept',c:'#4a7fe0',w:'The arena, with its scoreboard and floodlights.'},
+ {k:'download',n:'Download',d:'Files made by Claude, ready to download.',t:'Files',c:'#3f9d7a',w:'The port, with warehouses, cranes and crates.'},
+ {k:'hello',n:'Hello',d:'Test app that proves the publish pipeline works.',t:'Test',c:'#2f7a5f',w:'The farmstead, with its windmill and fields.'}
+];
+const D={"w":3600,"h":2250,"ppu":58.064516129032256,"cities":{"complaints-snapshot":[0.46774,0.5348],"complaint-predictor":[0.17742,0.39876],"vrm-concept":[0.87903,0.71955],"hdfc-life-vrm":[0.73387,0.51097],"variable-pcvc":[0.91935,0.36902],"agent-quality-score":[0.22581,0.65437],"download":[0.44355,0.75173],"hello":[0.66129,0.31115]},"turbines":[{"p":[0.13871,0.34332],"mill":false},{"p":[0.13065,0.38084],"mill":false},{"p":[0.2129,0.33428],"mill":false},{"p":[0.16774,0.32257],"mill":false},{"p":[0.63226,0.28481],"mill":true}],"roads":[[[0.43871,0.52744],[0.42419,0.51941],[0.40968,0.51157],[0.39516,0.50378],[0.38065,0.49658],[0.36613,0.49008],[0.35161,0.48403],[0.3371,0.47844],[0.32258,0.47312],[0.30806,0.46793],[0.29355,0.46274],[0.27903,0.45719],[0.26452,0.45009],[0.25,0.43923],[0.23548,0.42809],[0.22097,0.4196],[0.20645,0.41523]],[[0.49849,0.5374],[0.51209,0.53504],[0.52564,0.53357],[0.53916,0.53252],[0.55264,0.53133],[0.56608,0.52984],[0.57947,0.52861],[0.59283,0.52715],[0.60615,0.5259],[0.61942,0.52446],[0.63266,0.52322],[0.64586,0.52144],[0.65901,0.51982],[0.67213,0.51877],[0.6852,0.51847],[0.69823,0.51872]],[[0.44213,0.56173],[0.43062,0.56913],[0.41903,0.57655],[0.40736,0.584],[0.3956,0.59129],[0.38377,0.59822],[0.37185,0.60464],[0.35986,0.61072],[0.34778,0.61672],[0.33562,0.62262],[0.32338,0.62829],[0.31107,0.63361],[0.29867,0.63844],[0.28619,0.64296],[0.27363,0.64762],[0.26099,0.65225]],[[0.4604,0.57479],[0.45805,0.58579],[0.45586,0.59704],[0.45385,0.60881],[0.452,0.62075],[0.45033,0.63242],[0.44882,0.64354],[0.44749,0.65415],[0.44632,0.66479],[0.44532,0.67532],[0.44449,0.68576],[0.44383,0.6962],[0.44334,0.70662],[0.44302,0.71705],[0.44287,0.72751]],[[0.75342,0.54218],[0.76185,0.55193],[0.77012,0.56179],[0.77822,0.5719],[0.78616,0.58237],[0.79395,0.59276],[0.80157,0.60269],[0.80903,0.61248],[0.81633,0.62236],[0.82346,0.6325],[0.83044,0.64287],[0.83725,0.65367],[0.84391,0.66484],[0.8504,0.67635],[0.85673,0.6878],[0.8629,0.69882]],[[0.75554,0.50147],[0.76511,0.49339],[0.77464,0.48552],[0.78412,0.47775],[0.79357,0.47024],[0.80297,0.46322],[0.81234,0.45672],[0.82166,0.45055],[0.83095,0.44443],[0.84019,0.43776],[0.84939,0.42894],[0.85856,0.41916],[0.86768,0.40974],[0.87676,0.40153],[0.88581,0.39517],[0.89481,0.3904]],[[0.72568,0.4931],[0.72233,0.48233],[0.71895,0.47173],[0.71552,0.46139],[0.71205,0.45122],[0.70854,0.44104],[0.70499,0.43087],[0.70141,0.42078],[0.69778,0.4109],[0.69411,0.40108],[0.6904,0.39117],[0.68665,0.38117],[0.68286,0.37117],[0.67903,0.36138],[0.67516,0.35202]],[[0.25038,0.67932],[0.26042,0.68519],[0.27058,0.69073],[0.28086,0.69602],[0.29127,0.70125],[0.30179,0.70632],[0.31243,0.71131],[0.3232,0.71632],[0.33409,0.72134],[0.3451,0.72639],[0.35622,0.73157],[0.36747,0.73674],[0.37885,0.74143],[0.39034,0.7455],[0.40195,0.7492],[0.41368,0.75285]]],"sea":[[[0.06452,0.8951],[0.29032,0.85538],[0.48387,0.8665],[0.67742,0.87127],[0.87097,0.8395],[1.03226,0.81566]],[[1.08871,0.768],[1.08065,0.60912],[1.09677,0.45024],[1.08065,0.25958]],[[0.96774,0.92688],[0.74194,0.91894],[0.45161,0.91099],[0.16129,0.92688]],[[0.62258,0.77118],[0.58226,0.6965],[0.56613,0.61706],[0.59677,0.53762],[0.58871,0.46613]]]};
+const BASE='https://mayank1013.github.io/apps/';
+const IW=D.w,IH=D.h,TILT=52*Math.PI/180;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=i=>document.getElementById(i);
+const vp=$('vp'),world=$('world'),pins=$('pins');
+world.style.width=IW+'px';world.style.height=IH+'px';
+
+// ---------- view ----------
+let S=1,X=0,Y=0,tS=1,tX=0,tY=0,minS=1,maxS=1.6,anim=null;
+const railW=()=>innerWidth>760?264:0, botW=()=>innerWidth>760?0:80;
+function clampView(s,x,y){s=Math.max(minS,Math.min(maxS,s));const w=IW*s,h=IH*s;x=Math.min(0,Math.max(innerWidth-w,x));y=Math.min(0,Math.max(innerHeight-h,y));return[s,x,y]}
+function homeView(){ // fit the towns' area into the space beside the rail
+ const xs=Object.values(D.cities).map(p=>p[0]),ys=Object.values(D.cities).map(p=>p[1]);
+ const x0=Math.min(...xs)-.07,x1=Math.max(...xs)+.06,y0=Math.min(...ys)-.11,y1=Math.max(...ys)+.08;
+ const aw=innerWidth-railW()-30,ah=innerHeight-botW()-20;
+ const s=Math.max(minS,Math.min(aw/((x1-x0)*IW),ah/((y1-y0)*IH)));
+ const cx=(x0+x1)/2*IW,cy=(y0+y1)/2*IH;
+ return clampView(s,railW()+aw/2+15-cx*s,ah/2+10-cy*s);
+}
+function fit(){minS=Math.max(innerWidth/IW,innerHeight/IH);maxS=Math.max(minS*3.2,1.4)}
+fit();[tS,tX,tY]=homeView();[S,X,Y]=[tS*1.25,tX-(IW*tS*.125),tY-(IH*tS*.125)];[S,X,Y]=clampView(S,X,Y);
+addEventListener('resize',()=>{fit();[tS,tX,tY]=clampView(tS,tX,tY)});
+function flyTo(s,x,y,dur=1.1){anim={s0:S,x0:X,y0:Y,s1:s,x1:x,y1:y,t0:performance.now(),dur:RM?.01:dur};[tS,tX,tY]=[s,x,y]}
+function zoomAt(f,px,py){const [s,x,y]=clampView(tS*f,px-(px-tX)*(tS*f/tS),py-(py-tY)*(tS*f/tS));const k=s/tS;tX=px-(px-tX)*k;tY=py-(py-tY)*k;tS=s;[tS,tX,tY]=clampView(tS,tX,tY);anim=null}
+
+// pointer pan, wheel zoom, pinch
+const ptrs=new Map();let lastX=0,lastY=0,moved=0,pinchD=0;
+vp.addEventListener('pointerdown',e=>{vp.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;lastX=e.clientX;lastY=e.clientY;anim=null;vp.classList.add('drag');
+ if(ptrs.size===2){const p=[...ptrs.values()];pinchD=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}});
+vp.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size===2){const p=[...ptrs.values()];const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(pinchD)zoomAt(d/pinchD,(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2);pinchD=d;moved+=10;return}
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);[tS,tX,tY]=clampView(tS,tX+dx,tY+dy);X=tX;Y=tY});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinchD=0;if(!ptrs.size)vp.classList.remove('drag')};
+vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+vp.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+vp.addEventListener('dblclick',e=>zoomAt(1.6,e.clientX,e.clientY));
+
+// ---------- lists, pins ----------
+const items=$('items'),listG=$('listG');let hover=-1,active=-1;
+APPS.forEach((a,i)=>{
+ const dot=()=>{const s=document.createElement('span');s.className='dot';s.style.background=a.c;return s};
+ const b=document.createElement('button');b.type='button';b.className='it';
+ const tx=document.createElement('span'),nm=document.createElement('span'),tg=document.createElement('span');nm.className='nm';tg.className='tg';nm.textContent=a.n;tg.textContent=a.t;tx.append(nm,tg);b.append(dot(),tx);
+ b.onpointerenter=()=>setHover(i);b.onpointerleave=()=>setHover(-1);b.onfocus=()=>setHover(i);b.onclick=()=>open(i);items.append(b);a.el=b;
+ const p=document.createElement('button');p.type='button';p.className='pin';const pd=document.createElement('span');pd.className='d';pd.style.background=a.c;p.append(pd,document.createTextNode(a.n));
+ p.onpointerenter=()=>setHover(i);p.onpointerleave=()=>setHover(-1);p.onclick=()=>open(i);p.setAttribute('aria-label','Open '+a.n);pins.append(p);a.pin=p;
+ const g=document.createElement('div');g.className='glow';const c=D.cities[a.k];g.style.left=c[0]*IW+'px';g.style.top=(c[1]*IH+40)+'px';world.insertBefore(g,$('sprites'));a.glow=g;
+ const l=document.createElement('a');l.href=BASE+a.k+'/';l.target='_blank';l.rel='noopener';const lb=document.createElement('b');lb.append(dot(),document.createTextNode(a.n));const ls=document.createElement('span');ls.textContent=a.d;l.append(lb,ls);listG.append(l);
+});
+function setHover(i){hover=i;APPS.forEach((a,k)=>{const on=k===i||k===active;a.el.classList.toggle('on',on);a.pin.classList.toggle('on',on);a.pin.classList.toggle('dim',(i>=0||active>=0)&&!on);a.glow.classList.toggle('on',on)})}
+function open(i){
+ active=i;setHover(hover);const a=APPS[i],c=D.cities[a.k];
+ const s=Math.min(maxS,Math.max(minS,innerWidth>760?Math.max(1.0,minS*2.2):Math.max(minS*2.4,.7)));
+ const cardW=innerWidth>760?380:0;const cx=railW()+(innerWidth-railW()-cardW)/2,cy=innerWidth>760?innerHeight*.52:(innerHeight-260)/2;
+ const [S1,X1,Y1]=clampView(s,cx-c[0]*IW*s,cy-c[1]*IH*s);flyTo(S1,X1,Y1,1.3);
+ $('cT').textContent=a.t;$('cN').textContent=a.n;$('cD').textContent=a.d;$('cW').textContent=a.w;$('cA').href=BASE+a.k+'/';$('cA').textContent='Open '+a.n;
+ const card=$('card');card.style.setProperty('--c',a.c);card.classList.add('on');card.setAttribute('aria-hidden','false');setTimeout(()=>$('cA').focus({preventScroll:true}),RM?0:900);
+}
+function home(){active=-1;setHover(-1);$('card').classList.remove('on');$('card').setAttribute('aria-hidden','true');const [s,x,y]=homeView();flyTo(s,x,y,1.2)}
+$('cB').onclick=home;$('homeBtn').onclick=home;
+function toggleList(on){const l=$('list');on=on??!l.classList.contains('on');l.classList.toggle('on',on);if(on)$('listX').focus()}
+$('listBtn').onclick=()=>toggleList(true);$('listX').onclick=()=>toggleList(false);
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if($('list').classList.contains('on'))toggleList(false);else home();return}
+ if(e.key==='l'||e.key==='L'){toggleList();return}
+ if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();open((active+1)%APPS.length)}
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();open((active-1+APPS.length)%APPS.length)}
+ if(e.key==='+'||e.key==='=')zoomAt(1.25,innerWidth/2,innerHeight/2);
+ if(e.key==='-')zoomAt(.8,innerWidth/2,innerHeight/2);
+});
+
+// ---------- life: boats, carts, rotors, clouds ----------
+const spr=$('sprites'),ANG=[-90,-45,0,45,90],OFF=0.3*Math.sin(TILT)*D.ppu; // sprite anchor below centre
+function sprite(kind,size){const d=document.createElement('div');d.className='spr';const im=new Image();im.src='sprites/'+kind+'_0.png';im.width=size;im.height=size;d.append(im);spr.append(d);return{d,im,kind,size,cur:''}}
+function heading(o,dx,dy){let a=Math.atan2(-dy/Math.cos(TILT),dx)*180/Math.PI,flip=false;if(a>90){a=180-a;flip=true}else if(a<-90){a=-180-a;flip=true}
+ const n=ANG.reduce((b,x)=>Math.abs(x-a)<Math.abs(b-a)?x:b,0);const key=o.kind+'_'+n;if(key!==o.cur){o.im.src='sprites/'+key+'.png';o.cur=key}return flip}
+function pathLen(P){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot((P[i][0]-P[i-1][0])*IW,(P[i][1]-P[i-1][1])*IH));return L}
+function at(P,L,s){let i=1;while(i<L.length-1&&L[i]<s)i++;const t=(s-L[i-1])/((L[i]-L[i-1])||1);return[(P[i-1][0]+(P[i][0]-P[i-1][0])*t)*IW,(P[i-1][1]+(P[i][1]-P[i-1][1])*t)*IH,(P[i][0]-P[i-1][0]),(P[i][1]-P[i-1][1])]}
+const movers=[];
+D.sea.forEach((P,k)=>{const L=pathLen(P);const n=k===2?1:k===3?1:2;for(let j=0;j<n;j++)movers.push({o:sprite('boat',Math.round(1.8*D.ppu)*(k===3?.75:1)),P,L,s:L.at(-1)*(j*.5+.1*k),v:(k===3?11:16)*(j?1.15:1),dir:j?-1:1})});
+D.roads.forEach((P,k)=>{if(P.length<4||k%2)return;const L=pathLen(P);movers.push({o:sprite('cart',Math.round(1.1*D.ppu)),P,L,s:L.at(-1)*.3,v:9,dir:1})});
+const rotors=D.turbines.map(t=>{const d=document.createElement('div');d.className='spr';const im=new Image();im.src='sprites/'+(t.mill?'sails':'blades')+'.png';const sz=Math.round(1.8*D.ppu);im.width=im.height=sz;d.append(im);spr.append(d);return{d,x:t.p[0]*IW-sz/2,y:t.p[1]*IH-sz/2,sp:t.mill?.5:1.2+Math.random()*.4,a:Math.random()*360}});
+const cl=$('clouds'),clouds=[];
+for(let k=0;k<6;k++){const c=document.createElement('div');c.className='cloud';const w=380+Math.random()*320,h=w*.42;
+ [[.0,.2,.55,.8],[.28,0,.5,.95],[.5,.18,.5,.8]].forEach(([x,y,ww,hh])=>{const b=document.createElement('b');b.style.cssText=`left:${(x+.15)*w}px;top:${(y+1.1)*h}px;width:${ww*w}px;height:${hh*h*.7}px`;c.append(b)});
+ [[.0,.2,.55,.8],[.28,0,.5,.95],[.5,.18,.5,.8]].forEach(([x,y,ww,hh])=>{const b=document.createElement('i');b.style.cssText=`left:${x*w}px;top:${y*h}px;width:${ww*w}px;height:${hh*h}px`;c.append(b)});
+ c.style.opacity=.55+Math.random()*.3;cl.append(c);clouds.push({c,x:Math.random()*IW*1.2-IW*.1,y:Math.random()*IH*.8,v:8+Math.random()*7,w})}
+
+// ---------- loop ----------
+let last=performance.now();
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(anim){const k=Math.min(1,(now-anim.t0)/1000/anim.dur),e=ease(k);S=anim.s0+(anim.s1-anim.s0)*e;X=anim.x0+(anim.x1-anim.x0)*e;Y=anim.y0+(anim.y1-anim.y0)*e;if(k>=1)anim=null}
+ else if(!ptrs.size){const f=Math.min(1,dt*7);S+=(tS-S)*f;X+=(tX-X)*f;Y+=(tY-Y)*f}
+ world.style.transform=`translate3d(${X}px,${Y}px,0) scale(${S})`;
+ APPS.forEach(a=>{const c=D.cities[a.k];const px=X+c[0]*IW*S,py=Y+c[1]*IH*S-34-36*S;a.pin.style.transform=`translate(-50%,-100%) translate(${px}px,${py}px)`});
+ if(!RM){
+  movers.forEach(m=>{const len=m.L.at(-1);m.s+=m.v*dt*m.dir;if(m.s>len){m.s=len;m.dir=-1}if(m.s<0){m.s=0;m.dir=1}
+   const [x,y,dx,dy]=at(m.P,m.L,m.s);const flip=heading(m.o,dx*m.dir,dy*m.dir);const z=m.o.size;
+   m.o.d.style.transform=`translate(${x-z/2}px,${y-z/2-OFF}px)${flip?' scaleX(-1)':''}`});
+  rotors.forEach(r=>{r.a=(r.a+r.sp*dt*120)%360;r.d.style.transform=`translate(${r.x}px,${r.y}px) rotate(${r.a}deg)`});
+  clouds.forEach(c=>{c.x+=c.v*dt;if(c.x>IW+50)c.x=-c.w-50;c.c.style.transform=`translate(${c.x}px,${c.y}px)`});
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- loading ----------
+const base=$('base'),big=new Image();
+function reveal(){$('veil').classList.add('gone');setTimeout(()=>$('veil').remove(),1700);const [s,x,y]=homeView();flyTo(s,x,y,RM?.01:2.4)}
+if(base.complete)reveal();else base.addEventListener('load',reveal,{once:true});
+big.onload=()=>{base.src=big.src};big.src='map.jpg';
+}
+</script>
+</body>
+</html>
