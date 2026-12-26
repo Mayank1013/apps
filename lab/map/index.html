@@ -137,7 +137,7 @@ world.style.width=IW+'px';world.style.height=IH+'px';
 // ---------- view ----------
 let S=1,X=0,Y=0,tS=1,tX=0,tY=0,minS=1,maxS=1.6,anim=null;
 const railW=()=>innerWidth>760?264:0, botW=()=>innerWidth>760?0:80;
-function clampView(s,x,y){s=Math.max(minS,Math.min(maxS,s));const w=IW*s,h=IH*s;x=Math.min(railW(),Math.max(innerWidth-w,x));y=Math.min(0,Math.max(innerHeight-h,y));return[s,x,y]}
+function clampView(s,x,y){s=Math.max(minS,Math.min(maxS,s));const w=IW*s,h=IH*s;const lx=innerWidth-w,hx=railW(),ly=innerHeight-botW()-h;x=lx>hx?(lx+hx)/2:Math.min(hx,Math.max(lx,x));y=ly>0?ly/2:Math.min(0,Math.max(ly,y));return[s,x,y]}
 function homeView(){ // fit the towns' area into the space beside the rail
  const xs=Object.values(D.cities).map(p=>p[0]),ys=Object.values(D.cities).map(p=>p[1]);
  const x0=Math.min(...xs)-.07,x1=Math.max(...xs)+.06,y0=Math.min(...ys)-.11,y1=Math.max(...ys)+.08;
@@ -146,7 +146,7 @@ function homeView(){ // fit the towns' area into the space beside the rail
  const cx=(x0+x1)/2*IW,cy=(y0+y1)/2*IH;
  return clampView(s,railW()+aw/2+15-cx*s,ah/2+10-cy*s);
 }
-function fit(){minS=Math.max(innerWidth/IW,innerHeight/IH);maxS=Math.max(minS*3.2,1.4)}
+function fit(){minS=Math.min((innerWidth-railW())/IW,(innerHeight-botW())/IH);maxS=Math.max(minS*4,1.4)}
 fit();[tS,tX,tY]=homeView();[S,X,Y]=[tS*1.25,tX-(IW*tS*.125),tY-(IH*tS*.125)];[S,X,Y]=clampView(S,X,Y);
 addEventListener('resize',()=>{fit();[tS,tX,tY]=clampView(tS,tX,tY)});
 function flyTo(s,x,y,dur=1.1){anim={s0:S,x0:X,y0:Y,s1:s,x1:x,y1:y,t0:performance.now(),dur:RM?.01:dur};[tS,tX,tY]=[s,x,y]}
