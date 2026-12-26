@@ -12,15 +12,15 @@
 <style>
 :root{color-scheme:light;--ink:#1f2420;--mute:#5d665f;--line:rgba(31,36,32,.1);--glass:rgba(255,253,248,.72)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#cfe0d8;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;overflow:hidden;background:#eef2ee;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
-#vp{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:linear-gradient(#cfc4b0,#8fb460 40%,#7dbdb7 75%)}
+#vp{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(70% 60% at 55% 45%,#fbfcfa 0%,#eef3ec 55%,#e3ece1 100%)}
 #vp.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #world img.base{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 #shimmer{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
- -webkit-mask-image:url(mask.png?v=2);mask-image:url(mask.png?v=2);-webkit-mask-size:100% 100%;mask-size:100% 100%;
+ -webkit-mask-image:url(world-mask.png);mask-image:url(world-mask.png);-webkit-mask-size:100% 100%;mask-size:100% 100%;
  background:
   radial-gradient(ellipse 34px 5px at 30% 40%,rgba(255,255,255,.55),rgba(255,255,255,0)),
   radial-gradient(ellipse 22px 4px at 70% 70%,rgba(255,255,255,.45),rgba(255,255,255,0)),
@@ -35,11 +35,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .cloud i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.75) 55%,rgba(255,255,255,0));filter:blur(6px)}
 .cloud b{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(40,60,50,.22),rgba(40,60,50,0));filter:blur(10px)}
 #pins{position:fixed;inset:0;pointer-events:none;z-index:2}
-.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;min-height:32px;border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(30,50,40,.16);font-size:13px;font-weight:600;white-space:nowrap;transition:opacity .25s,background .2s,box-shadow .2s;will-change:transform}
-.pin::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);border-radius:2px;z-index:-1}
-.pin .d{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.8)}
-.pin.on{background:#fff;box-shadow:0 10px 28px rgba(30,50,40,.25)}
-.pin.dim{opacity:.55}
+.pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;transition:opacity .25s;will-change:transform}
+.pin .gd{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--c),0 2px 6px rgba(0,0,0,.2)}
+.pin .ln{position:absolute;left:-.5px;bottom:4px;width:1px;height:var(--L,64px);background:linear-gradient(rgba(31,36,32,.55),rgba(31,36,32,.25))}
+.pin .tag{position:absolute;left:0;bottom:calc(var(--L,64px) + 4px);transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:14px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(30,50,40,.14);white-space:nowrap;text-align:left;transition:box-shadow .2s,transform .2s}
+.pin .ic{width:26px;height:26px;border-radius:8px;background:var(--c);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.pin .tx b{display:block;font-size:13px;line-height:1.15;font-weight:650}.pin .tx small{display:block;font-size:11px;color:var(--mute);line-height:1.2}
+.pin.on .tag{box-shadow:0 12px 30px rgba(30,50,40,.24);transform:translateX(-50%) translateY(-3px)}
+.pin.dim{opacity:.5}
 #rail{position:fixed;left:18px;top:18px;bottom:18px;width:228px;display:flex;flex-direction:column;gap:2px;padding:18px 12px;border-radius:22px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7);box-shadow:0 12px 40px rgba(30,50,40,.12);z-index:3}
 #rail h1{font-size:22px;line-height:1.1;margin:2px 10px;font-weight:650;letter-spacing:-.01em}
 #rail p{margin:2px 10px 14px;color:var(--mute);font-size:13px}
@@ -73,12 +76,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 #veil.gone{opacity:0}
 #veil span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px}
 @media(max-width:760px){
+ .pin .tx small{display:none}.pin .ic{width:20px;height:20px}
  #rail{left:0;right:0;top:auto;bottom:0;width:auto;flex-direction:row;overflow-x:auto;border-radius:20px 20px 0 0;padding:10px;gap:6px;scroll-snap-type:x mandatory}
  #rail h1,#rail p,#rail .ft{display:none}
  #rail .it{flex:none;scroll-snap-align:start}#rail .tg{display:none}
  #tools{top:14px;bottom:auto;right:14px}#tools span{display:none}
  #card{top:auto;bottom:86px;right:12px;left:12px;width:auto}
- .pin{font-size:12px;padding:4px 10px 4px 6px;min-height:28px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -86,7 +89,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 <body>
 <div id="vp" aria-label="Map of apps">
  <div id="world">
-  <img class="base" id="base" src="map-1800.jpg?v=2" alt="A toy-like landscape with a small town for each app, joined by roads, a river and the sea">
+  <img class="base" id="base" src="world-1800.webp" alt="A toy-like landscape with a small town for each app, joined by roads, a river and the sea">
   <div id="shimmer"></div>
   <div id="sprites"></div>
   <div id="clouds"></div>
@@ -95,7 +98,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 <div id="pins"></div>
 <nav id="rail" aria-label="Apps">
  <h1>Apps</h1>
- <p>Every app is a small town.</p>
+ <p>Every app is a small town on one diorama.</p>
  <div id="items"></div>
  <div class="ft">Lab prototype · towns are illustrative</div>
 </nav>
@@ -117,16 +120,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 <script>
 {
 const APPS=[
- {k:'complaints-snapshot',n:'Complaints Snapshot',d:'Case workspace prototype for the SRO team.',t:'Prototype',c:'#2f7de1',w:'The town hall, with its archives and clock tower.'},
- {k:'complaint-predictor',n:'Complaint Predictor',d:'Complaint predictor and forecaster for servicing.',t:'Prototype',c:'#e6a514',w:'The hilltop observatory, with wind turbines and rising towers.'},
- {k:'vrm-concept',n:'VRM concept',d:'Interactive vision of the Virtual Relationship Manager.',t:'Concept',c:'#e03a33',w:'The harbour town with the lighthouse.'},
- {k:'hdfc-life-vrm',n:'HDFC Life VRM',d:'First version of the VRM vision experience.',t:'Concept',c:'#93b51c',w:'The market square, with its striped stalls.'},
- {k:'variable-pcvc',n:'Variable PCVC',d:'Conversational verification call, as a click-through deck.',t:'Concept',c:'#c94a72',w:'The radio station on the hill, with its mast and dish.'},
- {k:'agent-quality-score',n:'Agent quality score',d:'Agent quality score and new business controls.',t:'Concept',c:'#4a7fe0',w:'The arena, with its scoreboard and floodlights.'},
- {k:'download',n:'Download',d:'Files made by Claude, ready to download.',t:'Files',c:'#3f9d7a',w:'The port, with warehouses, cranes and crates.'},
- {k:'hello',n:'Hello',d:'Test app that proves the publish pipeline works.',t:'Test',c:'#2f7a5f',w:'The farmstead, with its windmill and fields.'}
+ {k:'complaints-snapshot',town:'Town hall',n:'Complaints Snapshot',d:'Case workspace prototype for the SRO team.',t:'Prototype',c:'#2f7de1',w:'The town hall, with its archives and clock tower.'},
+ {k:'complaint-predictor',town:'Observatory',n:'Complaint Predictor',d:'Complaint predictor and forecaster for servicing.',t:'Prototype',c:'#e6a514',w:'The hilltop observatory, with wind turbines and rising towers.'},
+ {k:'vrm-concept',town:'Lighthouse harbour',n:'VRM concept',d:'Interactive vision of the Virtual Relationship Manager.',t:'Concept',c:'#e03a33',w:'The harbour town with the lighthouse.'},
+ {k:'hdfc-life-vrm',town:'Market square',n:'HDFC Life VRM',d:'First version of the VRM vision experience.',t:'Concept',c:'#93b51c',w:'The market square, with its striped stalls.'},
+ {k:'variable-pcvc',town:'Radio station',n:'Variable PCVC',d:'Conversational verification call, as a click-through deck.',t:'Concept',c:'#c94a72',w:'The radio station on the hill, with its mast and dish.'},
+ {k:'agent-quality-score',town:'Arena',n:'Agent quality score',d:'Agent quality score and new business controls.',t:'Concept',c:'#4a7fe0',w:'The arena, with its scoreboard and floodlights.'},
+ {k:'download',town:'Port',n:'Download',d:'Files made by Claude, ready to download.',t:'Files',c:'#3f9d7a',w:'The port, with warehouses, cranes and crates.'},
+ {k:'hello',town:'Farmstead',n:'Hello',d:'Test app that proves the publish pipeline works.',t:'Test',c:'#2f7a5f',w:'The farmstead, with its windmill and fields.'}
 ];
-const D={"w":3600,"h":2250,"ppu":58.064516129032256,"cities":{"complaints-snapshot":[0.46774,0.5348],"complaint-predictor":[0.17742,0.39876],"vrm-concept":[0.87903,0.71955],"hdfc-life-vrm":[0.73387,0.51097],"variable-pcvc":[0.91935,0.36902],"agent-quality-score":[0.22581,0.65437],"download":[0.44355,0.75173],"hello":[0.66129,0.31115]},"turbines":[{"p":[0.13871,0.34332],"mill":false},{"p":[0.13065,0.38084],"mill":false},{"p":[0.2129,0.33428],"mill":false},{"p":[0.16774,0.32257],"mill":false},{"p":[0.63226,0.28481],"mill":true}],"roads":[[[0.43871,0.52744],[0.42419,0.51941],[0.40968,0.51157],[0.39516,0.50378],[0.38065,0.49658],[0.36613,0.49008],[0.35161,0.48403],[0.3371,0.47844],[0.32258,0.47312],[0.30806,0.46793],[0.29355,0.46274],[0.27903,0.45719],[0.26452,0.45009],[0.25,0.43923],[0.23548,0.42809],[0.22097,0.4196],[0.20645,0.41523]],[[0.49849,0.5374],[0.51209,0.53504],[0.52564,0.53357],[0.53916,0.53252],[0.55264,0.53133],[0.56608,0.52984],[0.57947,0.52861],[0.59283,0.52715],[0.60615,0.5259],[0.61942,0.52446],[0.63266,0.52322],[0.64586,0.52144],[0.65901,0.51982],[0.67213,0.51877],[0.6852,0.51847],[0.69823,0.51872]],[[0.44213,0.56173],[0.43062,0.56913],[0.41903,0.57655],[0.40736,0.584],[0.3956,0.59129],[0.38377,0.59822],[0.37185,0.60464],[0.35986,0.61072],[0.34778,0.61672],[0.33562,0.62262],[0.32338,0.62829],[0.31107,0.63361],[0.29867,0.63844],[0.28619,0.64296],[0.27363,0.64762],[0.26099,0.65225]],[[0.4604,0.57479],[0.45805,0.58579],[0.45586,0.59704],[0.45385,0.60881],[0.452,0.62075],[0.45033,0.63242],[0.44882,0.64354],[0.44749,0.65415],[0.44632,0.66479],[0.44532,0.67532],[0.44449,0.68576],[0.44383,0.6962],[0.44334,0.70662],[0.44302,0.71705],[0.44287,0.72751]],[[0.75342,0.54218],[0.76185,0.55193],[0.77012,0.56179],[0.77822,0.5719],[0.78616,0.58237],[0.79395,0.59276],[0.80157,0.60269],[0.80903,0.61248],[0.81633,0.62236],[0.82346,0.6325],[0.83044,0.64287],[0.83725,0.65367],[0.84391,0.66484],[0.8504,0.67635],[0.85673,0.6878],[0.8629,0.69882]],[[0.75554,0.50147],[0.76511,0.49339],[0.77464,0.48552],[0.78412,0.47775],[0.79357,0.47024],[0.80297,0.46322],[0.81234,0.45672],[0.82166,0.45055],[0.83095,0.44443],[0.84019,0.43776],[0.84939,0.42894],[0.85856,0.41916],[0.86768,0.40974],[0.87676,0.40153],[0.88581,0.39517],[0.89481,0.3904]],[[0.72568,0.4931],[0.72233,0.48233],[0.71895,0.47173],[0.71552,0.46139],[0.71205,0.45122],[0.70854,0.44104],[0.70499,0.43087],[0.70141,0.42078],[0.69778,0.4109],[0.69411,0.40108],[0.6904,0.39117],[0.68665,0.38117],[0.68286,0.37117],[0.67903,0.36138],[0.67516,0.35202]],[[0.25038,0.67932],[0.26042,0.68519],[0.27058,0.69073],[0.28086,0.69602],[0.29127,0.70125],[0.30179,0.70632],[0.31243,0.71131],[0.3232,0.71632],[0.33409,0.72134],[0.3451,0.72639],[0.35622,0.73157],[0.36747,0.73674],[0.37885,0.74143],[0.39034,0.7455],[0.40195,0.7492],[0.41368,0.75285]]],"sea":[[[0.06452,0.8951],[0.29032,0.85538],[0.48387,0.8665],[0.67742,0.87127],[0.87097,0.8395],[1.03226,0.81566]],[[1.08871,0.768],[1.08065,0.60912],[1.09677,0.45024],[1.08065,0.25958]],[[0.96774,0.92688],[0.74194,0.91894],[0.45161,0.91099],[0.16129,0.92688]],[[0.62258,0.77118],[0.58226,0.6965],[0.56613,0.61706],[0.59677,0.53762],[0.58871,0.46613]]]};
+const D={"w":3600,"h":2250,"ppu":56.25,"cities":{"complaints-snapshot":[0.46133,0.53358],"complaint-predictor":[0.26246,0.5759],"vrm-concept":[0.75964,0.43597],"hdfc-life-vrm":[0.59391,0.3853],"variable-pcvc":[0.51657,0.2736],"agent-quality-score":[0.46133,0.70204],"download":[0.66573,0.56901],"hello":[0.31217,0.45861]},"tops":{"complaints-snapshot":[0.46133,0.47347],"complaint-predictor":[0.26246,0.51579],"vrm-concept":[0.75964,0.37587],"hdfc-life-vrm":[0.59391,0.3252],"variable-pcvc":[0.51657,0.21349],"agent-quality-score":[0.46133,0.64194],"download":[0.66573,0.5089],"hello":[0.31217,0.39851]},"turbines":[{"p":[0.21605,0.54514],"mill":false},{"p":[0.23594,0.57609],"mill":false},{"p":[0.24478,0.49875],"mill":false},{"p":[0.21716,0.51562],"mill":false},{"p":[0.26909,0.49118],"mill":false},{"p":[0.28455,0.4474],"mill":true}],"roads":[[[0.42714,0.54286,144],[0.41951,0.54394,145],[0.41199,0.54511,146],[0.40455,0.54641,147],[0.39722,0.54783,148],[0.38999,0.54936,148],[0.38285,0.55093,149],[0.37581,0.55255,150],[0.36887,0.55428,151],[0.36203,0.55612,152],[0.35529,0.55809,153],[0.34864,0.5602,154],[0.34209,0.56239,155],[0.33564,0.56418,156],[0.32929,0.56439,157],[0.32304,0.56355,159],[0.31689,0.56225,160],[0.31083,0.56111,161],[0.30487,0.56073,162],[0.29901,0.56169,163],[0.29325,0.56423,164],[0.28759,0.56707,164]],[[0.48195,0.51492,8],[0.48637,0.51015,7],[0.49079,0.50559,7],[0.49521,0.50118,7],[0.49963,0.49681,7],[0.50405,0.49214,7],[0.50847,0.48709,7],[0.51289,0.48206,7],[0.51731,0.47706,7],[0.52173,0.47208,6],[0.52615,0.46712,6],[0.53057,0.46218,6],[0.53499,0.45726,6],[0.53941,0.45236,6],[0.54383,0.44749,6],[0.54825,0.44264,6],[0.55266,0.43781,6],[0.55708,0.43298,5],[0.5615,0.42755,5],[0.56592,0.42207,5],[0.57034,0.41669,5],[0.57476,0.41146,5]],[[0.4581,0.5705,-139],[0.45765,0.5763,-139],[0.45725,0.58208,-138],[0.4569,0.58791,-138],[0.45659,0.59381,-137],[0.45634,0.59974,-137],[0.45614,0.60563,-136],[0.45598,0.61147,-136],[0.45587,0.61723,-136],[0.45582,0.62292,-135],[0.45581,0.62853,-135],[0.45585,0.63407,-134],[0.45594,0.63955,-134],[0.45608,0.64498,-133],[0.45627,0.65036,-133],[0.4565,0.65574,-132],[0.45679,0.66114,-132],[0.45713,0.66657,-131],[0.45751,0.672,-131],[0.45794,0.67741,-131]],[[0.49616,0.547,-58],[0.50309,0.54847,-58],[0.51001,0.54991,-58],[0.51692,0.55147,-58],[0.52381,0.5532,-57],[0.53069,0.55501,-57],[0.53756,0.5568,-57],[0.54442,0.55848,-56],[0.55126,0.55998,-56],[0.55809,0.56127,-56],[0.56491,0.56244,-56],[0.57172,0.56349,-55],[0.57851,0.56443,-55],[0.58529,0.56527,-55],[0.59207,0.56603,-54],[0.59882,0.5668,-54],[0.60557,0.56763,-54],[0.6123,0.56852,-54],[0.61902,0.56941,-53],[0.62573,0.57021,-53],[0.63243,0.57097,-53]],[[0.6226,0.39599,-58],[0.6286,0.3972,-58],[0.63456,0.39847,-59],[0.64047,0.39979,-59],[0.64633,0.40116,-60],[0.65214,0.40255,-61],[0.6579,0.40396,-61],[0.66361,0.40541,-62],[0.66928,0.40689,-62],[0.67489,0.4084,-63],[0.68046,0.40994,-64],[0.68597,0.41162,-64],[0.69144,0.4135,-65],[0.69686,0.41564,-65],[0.70223,0.41796,-66],[0.70755,0.42035,-67],[0.71282,0.42274,-67],[0.71804,0.42509,-68],[0.72321,0.4274,-69],[0.72833,0.4295,-69],[0.73341,0.43155,-70]],[[0.57844,0.36955,79],[0.57587,0.36606,79],[0.57329,0.3626,79],[0.57071,0.35917,79],[0.56813,0.35579,79],[0.56555,0.35244,79],[0.56298,0.34902,80],[0.5604,0.34503,80],[0.55782,0.34056,80],[0.55524,0.33575,80],[0.55266,0.33074,80],[0.55009,0.32564,80],[0.54751,0.32057,81],[0.54493,0.31568,81],[0.54235,0.31113,81],[0.53977,0.30707,81],[0.5372,0.30362,81],[0.53462,0.30049,82],[0.53204,0.29738,82]],[[0.42892,0.52744,111],[0.42341,0.52526,111],[0.41796,0.52305,110],[0.41257,0.52086,109],[0.40724,0.51871,109],[0.40197,0.51656,108],[0.39676,0.5144,108],[0.39162,0.5122,107],[0.38653,0.50994,106],[0.38151,0.50759,106],[0.37655,0.50512,105],[0.37165,0.50253,105],[0.36681,0.49986,104],[0.36203,0.49711,103],[0.35731,0.4943,103],[0.35266,0.49143,102],[0.34807,0.48852,101],[0.34353,0.48559,101],[0.33906,0.48267,100],[0.33465,0.47973,99]],[[0.49165,0.6961,-20],[0.49966,0.69272,-19],[0.50756,0.68924,-18],[0.51535,0.68577,-17],[0.52302,0.68238,-16],[0.53059,0.67901,-15],[0.53805,0.67547,-14],[0.5454,0.6715,-13],[0.55263,0.66729,-12],[0.55976,0.66296,-11],[0.56678,0.65856,-10],[0.57368,0.65411,-9],[0.58048,0.64962,-8],[0.58716,0.64503,-7],[0.59373,0.6403,-6],[0.6002,0.63542,-4],[0.60655,0.63041,-3],[0.61279,0.62535,-2],[0.61893,0.6203,-1],[0.62495,0.61523,0],[0.63086,0.61009,1],[0.63666,0.60482,2],[0.64235,0.59938,3]],[[0.68646,0.55464,5],[0.69015,0.55079,6],[0.69379,0.54691,7],[0.69736,0.54298,8],[0.70087,0.53898,8],[0.70431,0.53489,9],[0.7077,0.53073,10],[0.71102,0.52652,11],[0.71429,0.5223,12],[0.71749,0.5181,13],[0.72063,0.51393,13],[0.72371,0.50977,14],[0.72673,0.50557,15],[0.72968,0.501,16],[0.73258,0.49634,17],[0.73541,0.49162,18],[0.73818,0.48685,18],[0.7409,0.48203,19],[0.74355,0.47715,20],[0.74613,0.47222,21],[0.74866,0.46723,21]]],"water":[[[0.81267,0.49627,-176],[0.78174,0.5279,-173],[0.74749,0.56646,-171]],[[0.81488,0.41917,-68],[0.85355,0.43399,-127],[0.85908,0.46859,-161]],[[0.71655,0.47947,162],[0.67236,0.49924,154],[0.63148,0.51209,135],[0.58286,0.51209,88]]],"slab":[[0.42266,0.8825],[0.9088,0.44755],[0.57734,0.15099],[0.0912,0.58594]]};
 const BASE='https://mayank1013.github.io/apps/';
 const IW=D.w,IH=D.h,TILT=52*Math.PI/180;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,8 +142,8 @@ let S=1,X=0,Y=0,tS=1,tX=0,tY=0,minS=1,maxS=1.6,anim=null;
 const railW=()=>innerWidth>760?264:0, botW=()=>innerWidth>760?0:80;
 function clampView(s,x,y){s=Math.max(minS,Math.min(maxS,s));const w=IW*s,h=IH*s;const lx=innerWidth-w,hx=railW(),ly=innerHeight-botW()-h;x=lx>hx?(lx+hx)/2:Math.min(hx,Math.max(lx,x));y=ly>0?ly/2:Math.min(0,Math.max(ly,y));return[s,x,y]}
 function homeView(){ // fit the towns' area into the space beside the rail
- const xs=Object.values(D.cities).map(p=>p[0]),ys=Object.values(D.cities).map(p=>p[1]);
- const x0=Math.min(...xs)-.07,x1=Math.max(...xs)+.06,y0=Math.min(...ys)-.11,y1=Math.max(...ys)+.08;
+ const xs=D.slab.map(p=>p[0]),ys=D.slab.map(p=>p[1]);
+ const x0=Math.min(...xs)-.01,x1=Math.max(...xs)+.01,y0=Math.min(...ys)-.07,y1=Math.max(...ys)+.09;
  const aw=innerWidth-railW()-30,ah=innerHeight-botW()-20;
  const s=Math.max(minS,Math.min(aw/((x1-x0)*IW),ah/((y1-y0)*IH)));
  const cx=(x0+x1)/2*IW,cy=(y0+y1)/2*IH;
@@ -171,8 +174,11 @@ APPS.forEach((a,i)=>{
  const b=document.createElement('button');b.type='button';b.className='it';
  const tx=document.createElement('span'),nm=document.createElement('span'),tg=document.createElement('span');nm.className='nm';tg.className='tg';nm.textContent=a.n;tg.textContent=a.t;tx.append(nm,tg);b.append(dot(),tx);
  b.onpointerenter=()=>setHover(i);b.onpointerleave=()=>setHover(-1);b.onfocus=()=>setHover(i);b.onclick=()=>open(i);items.append(b);a.el=b;
- const p=document.createElement('button');p.type='button';p.className='pin';const pd=document.createElement('span');pd.className='d';pd.style.background=a.c;p.append(pd,document.createTextNode(a.n));
- p.onpointerenter=()=>setHover(i);p.onpointerleave=()=>setHover(-1);p.onclick=()=>open(i);p.setAttribute('aria-label','Open '+a.n);pins.append(p);a.pin=p;
+ const p=document.createElement('div');p.className='pin';p.style.setProperty('--c',a.c);p.style.setProperty('--L',(56+(i%3)*14)+'px');
+ const gd=document.createElement('span');gd.className='gd';const ln=document.createElement('span');ln.className='ln';
+ const tag=document.createElement('button');tag.type='button';tag.className='tag';tag.setAttribute('aria-label','Open '+a.n);
+ const ic=document.createElement('span');ic.className='ic';ic.textContent=a.n[0];const tw=document.createElement('span');tw.className='tx';const tb=document.createElement('b');tb.textContent=a.n;const ts=document.createElement('small');ts.textContent=a.town;tw.append(tb,ts);tag.append(ic,tw);
+ p.append(ln,gd,tag);tag.onpointerenter=()=>setHover(i);tag.onpointerleave=()=>setHover(-1);tag.onclick=()=>open(i);pins.append(p);a.pin=p;
  const g=document.createElement('div');g.className='glow';const c=D.cities[a.k];g.style.left=c[0]*IW+'px';g.style.top=(c[1]*IH+40)+'px';world.insertBefore(g,$('sprites'));a.glow=g;
  const l=document.createElement('a');l.href=BASE+a.k+'/';l.target='_blank';l.rel='noopener';const lb=document.createElement('b');lb.append(dot(),document.createTextNode(a.n));const ls=document.createElement('span');ls.textContent=a.d;l.append(lb,ls);listG.append(l);
 });
@@ -199,21 +205,19 @@ addEventListener('keydown',e=>{
 });
 
 // ---------- life: boats, carts, rotors, clouds ----------
-const spr=$('sprites'),ANG=[-90,-45,0,45,90],OFF=0.3*Math.sin(TILT)*D.ppu; // sprite anchor below centre
+const spr=$('sprites'),OFF=0.3*Math.sin(56*Math.PI/180)*D.ppu;
 function sprite(kind,size){const d=document.createElement('div');d.className='spr';const im=new Image();im.src='sprites/'+kind+'_0.png';im.width=size;im.height=size;d.append(im);spr.append(d);return{d,im,kind,size,cur:''}}
-function heading(o,dx,dy){let a=Math.atan2(-dy/Math.cos(TILT),dx)*180/Math.PI,flip=false;if(a>90){a=180-a;flip=true}else if(a<-90){a=-180-a;flip=true}
- const n=ANG.reduce((b,x)=>Math.abs(x-a)<Math.abs(b-a)?x:b,0);const key=o.kind+'_'+n;if(key!==o.cur){o.im.src='sprites/'+key+'.png';o.cur=key}return flip}
+function setHead(o,deg){const n=((Math.round(deg/45)*45)%360+360)%360;const key=o.kind+'_'+n;if(key!==o.cur){o.im.src='sprites/'+key+'.png';o.cur=key}}
 function pathLen(P){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot((P[i][0]-P[i-1][0])*IW,(P[i][1]-P[i-1][1])*IH));return L}
-function at(P,L,s){let i=1;while(i<L.length-1&&L[i]<s)i++;const t=(s-L[i-1])/((L[i]-L[i-1])||1);return[(P[i-1][0]+(P[i][0]-P[i-1][0])*t)*IW,(P[i-1][1]+(P[i][1]-P[i-1][1])*t)*IH,(P[i][0]-P[i-1][0]),(P[i][1]-P[i-1][1])]}
+function at(P,L,s){let i=1;while(i<L.length-1&&L[i]<s)i++;const t=(s-L[i-1])/((L[i]-L[i-1])||1);return[(P[i-1][0]+(P[i][0]-P[i-1][0])*t)*IW,(P[i-1][1]+(P[i][1]-P[i-1][1])*t)*IH,P[i-1][2]]}
 const movers=[];
-D.sea.forEach((P,k)=>{const L=pathLen(P);const n=k===2?1:k===3?1:2;for(let j=0;j<n;j++)movers.push({o:sprite('boat',Math.round(1.8*D.ppu)*(k===3?.75:1)),P,L,s:L.at(-1)*(j*.5+.1*k),v:(k===3?11:16)*(j?1.15:1),dir:j?-1:1})});
-D.roads.forEach((P,k)=>{if(P.length<4||k%2)return;const L=pathLen(P);movers.push({o:sprite('cart',Math.round(1.1*D.ppu)),P,L,s:L.at(-1)*.3,v:9,dir:1})});
+D.water.forEach((P,k)=>{const L=pathLen(P);movers.push({o:sprite('boat',Math.round(1.6*D.ppu)),P,L,s:L.at(-1)*(.2+.3*k),v:k===2?10:14,dir:1})});
+D.roads.forEach((P,k)=>{if(P.length<4)return;const L=pathLen(P);movers.push({o:sprite('car',Math.round(0.8*D.ppu)),P,L,s:L.at(-1)*((k*.37)%1),v:16+(k%3)*4,dir:k%2?-1:1})});
 const rotors=D.turbines.map(t=>{const d=document.createElement('div');d.className='spr';const im=new Image();im.src='sprites/'+(t.mill?'sails':'blades')+'.png';const sz=Math.round(1.8*D.ppu);im.width=im.height=sz;d.append(im);spr.append(d);return{d,x:t.p[0]*IW-sz/2,y:t.p[1]*IH-sz/2,sp:t.mill?.5:1.2+Math.random()*.4,a:Math.random()*360}});
 const cl=$('clouds'),clouds=[];
-for(let k=0;k<6;k++){const c=document.createElement('div');c.className='cloud';const w=380+Math.random()*320,h=w*.42;
- [[.0,.2,.55,.8],[.28,0,.5,.95],[.5,.18,.5,.8]].forEach(([x,y,ww,hh])=>{const b=document.createElement('b');b.style.cssText=`left:${(x+.15)*w}px;top:${(y+1.1)*h}px;width:${ww*w}px;height:${hh*h*.7}px`;c.append(b)});
+for(let k=0;k<3;k++){const c=document.createElement('div');c.className='cloud';const w=380+Math.random()*320,h=w*.42;
  [[.0,.2,.55,.8],[.28,0,.5,.95],[.5,.18,.5,.8]].forEach(([x,y,ww,hh])=>{const b=document.createElement('i');b.style.cssText=`left:${x*w}px;top:${y*h}px;width:${ww*w}px;height:${hh*h}px`;c.append(b)});
- c.style.opacity=.55+Math.random()*.3;cl.append(c);clouds.push({c,x:Math.random()*IW*1.2-IW*.1,y:Math.random()*IH*.8,v:8+Math.random()*7,w})}
+ c.style.opacity=.7;cl.append(c);clouds.push({c,x:Math.random()*IW,y:IH*(.02+k*.07),v:6+Math.random()*5,w})}
 
 // ---------- loop ----------
 let last=performance.now();
@@ -224,11 +228,11 @@ function frame(){
  else if(!ptrs.size){const f=Math.min(1,dt*7);S+=(tS-S)*f;X+=(tX-X)*f;Y+=(tY-Y)*f}
  if(!(S>minS*.5)){S=tS;X=tX;Y=tY}
  world.style.transform=`translate3d(${X}px,${Y}px,0) scale(${S})`;
- APPS.forEach(a=>{const c=D.cities[a.k];const px=X+c[0]*IW*S,py=Y+c[1]*IH*S-34-36*S;a.pin.style.transform=`translate(-50%,-100%) translate(${px}px,${py}px)`});
+ APPS.forEach(a=>{const c=D.cities[a.k];const px=X+c[0]*IW*S,py=Y+c[1]*IH*S;a.pin.style.transform=`translate(${px}px,${py}px)`});
  if(!RM){
   movers.forEach(m=>{const len=m.L.at(-1);m.s+=m.v*dt*m.dir;if(m.s>len){m.s=len;m.dir=-1}if(m.s<0){m.s=0;m.dir=1}
-   const [x,y,dx,dy]=at(m.P,m.L,m.s);const flip=heading(m.o,dx*m.dir,dy*m.dir);const z=m.o.size;
-   m.o.d.style.transform=`translate(${x-z/2}px,${y-z/2-OFF}px)${flip?' scaleX(-1)':''}`});
+   const [x,y,hd]=at(m.P,m.L,m.s);setHead(m.o,hd+(m.dir<0?180:0));const z=m.o.size;
+   m.o.d.style.transform=`translate(${x-z/2}px,${y-z/2-OFF}px)`});
   rotors.forEach(r=>{r.a=(r.a+r.sp*dt*120)%360;r.d.style.transform=`translate(${r.x}px,${r.y}px) rotate(${r.a}deg)`});
   clouds.forEach(c=>{c.x+=c.v*dt;if(c.x>IW+50)c.x=-c.w-50;c.c.style.transform=`translate(${c.x}px,${c.y}px)`});
  }
@@ -240,7 +244,7 @@ requestAnimationFrame(frame);
 const base=$('base'),big=new Image();
 function reveal(){$('veil').classList.add('gone');setTimeout(()=>$('veil').remove(),1700);const [s,x,y]=homeView();flyTo(s,x,y,RM?.01:2.4)}
 if(base.complete)reveal();else base.addEventListener('load',reveal,{once:true});
-big.onload=()=>{base.src=big.src};big.src="map.jpg?v=2";
+big.onload=()=>{base.src=big.src};big.src="world.webp";
 }
 </script>
 </body>
