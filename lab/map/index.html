@@ -15,20 +15,21 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#cfe0d8;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
-#vp{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:#7fbfb9}
+#vp{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:linear-gradient(#cfc4b0,#8fb460 40%,#7dbdb7 75%)}
 #vp.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #world img.base{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-#shimmer{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;
- -webkit-mask-image:url(mask.png);mask-image:url(mask.png);-webkit-mask-size:100% 100%;mask-size:100% 100%;
+#shimmer{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+ -webkit-mask-image:url(mask.png?v=2);mask-image:url(mask.png?v=2);-webkit-mask-size:100% 100%;mask-size:100% 100%;
  background:
-  repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,0) 0 22px,rgba(255,255,255,.55) 24px,rgba(255,255,255,0) 27px),
-  repeating-radial-gradient(circle at 70% 60%,rgba(255,255,255,0) 0 31px,rgba(255,255,255,.45) 33px,rgba(255,255,255,0) 36px);
- background-size:420px 160px,560px 210px;animation:sh 14s linear infinite}
-@keyframes sh{to{background-position:420px 80px,-560px -105px}}
+  radial-gradient(ellipse 34px 5px at 30% 40%,rgba(255,255,255,.55),rgba(255,255,255,0)),
+  radial-gradient(ellipse 22px 4px at 70% 70%,rgba(255,255,255,.45),rgba(255,255,255,0)),
+  radial-gradient(ellipse 160px 40px at 50% 50%,rgba(255,255,255,.12),rgba(255,255,255,0));
+ background-size:190px 70px,130px 52px,620px 240px;animation:sh 18s linear infinite}
+@keyframes sh{to{background-position:190px 35px,-260px 26px,620px -120px}}
 .spr{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .spr img{display:block}
-.glow{position:absolute;width:520px;height:330px;margin:-165px 0 0 -260px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,247,220,.75),rgba(255,247,220,0));opacity:0;transition:opacity .35s;mix-blend-mode:screen}
+.glow{position:absolute;width:520px;height:330px;margin:-165px 0 0 -260px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,247,220,.4),rgba(255,247,220,0));opacity:0;transition:opacity .35s;mix-blend-mode:soft-light}
 .glow.on{opacity:1}
 .cloud{position:absolute;pointer-events:none;will-change:transform}
 .cloud i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.75) 55%,rgba(255,255,255,0));filter:blur(6px)}
@@ -85,7 +86,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 <body>
 <div id="vp" aria-label="Map of apps">
  <div id="world">
-  <img class="base" id="base" src="map-1800.jpg" alt="A toy-like landscape with a small town for each app, joined by roads, a river and the sea">
+  <img class="base" id="base" src="map-1800.jpg?v=2" alt="A toy-like landscape with a small town for each app, joined by roads, a river and the sea">
   <div id="shimmer"></div>
   <div id="sprites"></div>
   <div id="clouds"></div>
@@ -136,7 +137,7 @@ world.style.width=IW+'px';world.style.height=IH+'px';
 // ---------- view ----------
 let S=1,X=0,Y=0,tS=1,tX=0,tY=0,minS=1,maxS=1.6,anim=null;
 const railW=()=>innerWidth>760?264:0, botW=()=>innerWidth>760?0:80;
-function clampView(s,x,y){s=Math.max(minS,Math.min(maxS,s));const w=IW*s,h=IH*s;x=Math.min(0,Math.max(innerWidth-w,x));y=Math.min(0,Math.max(innerHeight-h,y));return[s,x,y]}
+function clampView(s,x,y){s=Math.max(minS,Math.min(maxS,s));const w=IW*s,h=IH*s;x=Math.min(railW(),Math.max(innerWidth-w,x));y=Math.min(0,Math.max(innerHeight-h,y));return[s,x,y]}
 function homeView(){ // fit the towns' area into the space beside the rail
  const xs=Object.values(D.cities).map(p=>p[0]),ys=Object.values(D.cities).map(p=>p[1]);
  const x0=Math.min(...xs)-.07,x1=Math.max(...xs)+.06,y0=Math.min(...ys)-.11,y1=Math.max(...ys)+.08;
@@ -221,6 +222,7 @@ function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(anim){const k=Math.min(1,(now-anim.t0)/1000/anim.dur),e=ease(k);S=anim.s0+(anim.s1-anim.s0)*e;X=anim.x0+(anim.x1-anim.x0)*e;Y=anim.y0+(anim.y1-anim.y0)*e;if(k>=1)anim=null}
  else if(!ptrs.size){const f=Math.min(1,dt*7);S+=(tS-S)*f;X+=(tX-X)*f;Y+=(tY-Y)*f}
+ if(!(S>minS*.5)){S=tS;X=tX;Y=tY}
  world.style.transform=`translate3d(${X}px,${Y}px,0) scale(${S})`;
  APPS.forEach(a=>{const c=D.cities[a.k];const px=X+c[0]*IW*S,py=Y+c[1]*IH*S-34-36*S;a.pin.style.transform=`translate(-50%,-100%) translate(${px}px,${py}px)`});
  if(!RM){
@@ -238,7 +240,7 @@ requestAnimationFrame(frame);
 const base=$('base'),big=new Image();
 function reveal(){$('veil').classList.add('gone');setTimeout(()=>$('veil').remove(),1700);const [s,x,y]=homeView();flyTo(s,x,y,RM?.01:2.4)}
 if(base.complete)reveal();else base.addEventListener('load',reveal,{once:true});
-big.onload=()=>{base.src=big.src};big.src='map.jpg';
+big.onload=()=>{base.src=big.src};big.src="map.jpg?v=2";
 }
 </script>
 </body>
