@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mayank's apps · World</title>
+<meta name="description" content="Every app is a small town in one living world. Lab prototype.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#1d2321;--ink2:#5b6461;--line:rgba(29,35,33,.1);--pane:rgba(251,250,247,.86);--r:16px;--rail:264px;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#e7ece9}
+#vp{position:fixed;inset:0}
+#vp canvas{display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+/* rail */
+.rail{position:fixed;left:14px;top:14px;bottom:14px;width:var(--rail);z-index:5;display:flex;flex-direction:column;gap:10px;padding:18px 12px 12px;background:var(--pane);
+ backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.7);border-radius:22px;box-shadow:0 10px 40px rgba(30,40,35,.12)}
+.brand{padding:0 8px 6px}.brand b{display:block;font-size:17px;letter-spacing:-.01em}.brand span{font-size:12.5px;color:var(--ink2)}
+.items{display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1;margin:0 -4px;padding:0 4px}
+.it{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:12px;text-align:left;transition:background .2s}
+.it:hover,.it.on,.it:focus-visible{background:rgba(29,35,33,.06);outline:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.it .nm{display:block;font-size:14px;font-weight:550;letter-spacing:-.005em}.it .tg{display:block;font-size:11.5px;color:var(--ink2)}
+.rb{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.rb button{flex:1;padding:8px 6px;border-radius:10px;font-size:12.5px;font-weight:550;background:rgba(29,35,33,.05)}
+.rb button:hover{background:rgba(29,35,33,.1)}
+kbd{font:600 10.5px ui-monospace,monospace;padding:1px 5px;border-radius:5px;background:rgba(29,35,33,.08);margin-left:4px}
+/* pins */
+#pins{position:fixed;inset:0;pointer-events:none;z-index:3}
+.pin{position:absolute;left:0;top:0;transition:opacity .3s;will-change:transform}
+.pin .gd{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--c),0 2px 6px rgba(0,0,0,.25)}
+.pin .ln{position:absolute;left:-.75px;bottom:0;width:1.5px;height:58px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.6))}
+.pin .tag{position:absolute;left:0;bottom:58px;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;white-space:nowrap;
+ background:rgba(252,251,248,.94);border-radius:999px;box-shadow:0 6px 18px rgba(25,35,30,.18),0 0 0 1px rgba(255,255,255,.8) inset;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.pin .ic{width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.pin .tx b{display:block;font-size:12.5px;font-weight:620;letter-spacing:-.005em;line-height:1.15}.pin .tx small{display:block;font-size:10.5px;color:var(--ink2);line-height:1.2}
+.pin.on .tag{transform:translateX(-50%) scale(1.08)}.pin.dim{opacity:.35!important}
+/* sun bar */
+.sunbar{position:fixed;left:calc(50% + (var(--rail) + 14px)/2);bottom:20px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;
+ background:var(--pane);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7);border-radius:999px;box-shadow:0 10px 30px rgba(30,40,35,.14)}
+.sunbar label{font-size:12.5px;font-weight:600;width:68px}
+.sunbar .ends{font-size:11px;color:var(--ink2)}
+#sunR{-webkit-appearance:none;appearance:none;width:min(300px,38vw);height:6px;border-radius:9px;background:linear-gradient(90deg,#f6b183,#f3e0b8 18%,#dff0ea 50%,#f3d9b5 82%,#ef9c78)}
+#sunR::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,190,90,.45),0 2px 6px rgba(0,0,0,.2)}
+#sunR::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,190,90,.45),0 2px 6px rgba(0,0,0,.2)}
+#play{white-space:nowrap;padding:7px 12px;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:600}
+/* dive */
+#diveBtn{position:fixed;right:20px;bottom:20px;z-index:5;padding:11px 16px;border-radius:999px;background:var(--pane);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7);
+ font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(30,40,35,.14)}
+body.under #diveBtn{background:#fff}
+.hint{position:fixed;right:20px;top:18px;z-index:4;font-size:12px;color:rgba(29,35,33,.7);background:rgba(251,250,247,.7);padding:6px 10px;border-radius:999px;backdrop-filter:blur(10px)}
+/* card */
+#card{position:fixed;right:20px;top:60px;width:330px;z-index:6;padding:20px;background:rgba(252,251,248,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:22px;
+ box-shadow:0 20px 50px rgba(25,35,30,.2);transform:translateY(12px);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.8,.2,1)}
+#card.on{transform:none;opacity:1;pointer-events:auto}
+#card .k{font-size:11.5px;font-weight:650;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+#card h2{font-size:22px;letter-spacing:-.02em;margin:4px 0 8px}
+#card p{font-size:14px;line-height:1.45;color:var(--ink2)}#card p.w{margin-top:8px;font-size:13px}
+#card .ac{display:flex;gap:8px;margin-top:16px}
+#cA{flex:1;text-align:center;padding:11px;border-radius:12px;background:var(--c);color:#fff;font-size:14px;font-weight:620;text-decoration:none}
+#cB{padding:11px 14px;border-radius:12px;background:rgba(29,35,33,.07);font-size:14px;font-weight:600}
+/* list */
+#list{position:fixed;inset:0;z-index:9;background:rgba(240,242,239,.96);backdrop-filter:blur(10px);padding:56px max(24px,calc(50vw - 520px));overflow:auto;opacity:0;pointer-events:none;transition:opacity .25s}
+#list.on{opacity:1;pointer-events:auto}
+#list h2{font-size:28px;letter-spacing:-.02em;margin-bottom:20px}
+#listX{position:absolute;right:24px;top:22px;padding:8px 14px;border-radius:999px;background:rgba(29,35,33,.08);font-weight:600;font-size:13px}
+#listG{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+#listG a{display:block;padding:18px;border-radius:18px;background:#fff;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+#listG a:hover{box-shadow:0 8px 26px rgba(0,0,0,.1)}
+#listG b{display:flex;align-items:center;gap:9px;font-size:16px}#listG span{display:block;font-size:13.5px;color:var(--ink2);margin-top:6px;line-height:1.4}
+#veil{position:fixed;inset:0;z-index:20;background:#eef1ee;display:grid;place-items:center;transition:opacity 1.2s}
+#veil.gone{opacity:0;pointer-events:none}#veil span{font-size:14px;color:var(--ink2)}
+#err{display:none;position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:8;padding:16px 20px;border-radius:16px;background:#fff;font-size:14px;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+@media (max-width:760px){:root{--rail:0px}.rail{top:auto;left:10px;right:10px;bottom:84px;width:auto;height:auto;max-height:42vh;padding:10px;border-radius:18px;transform:translateY(calc(100% + 100px));transition:transform .35s}
+ body.rail-open .rail{transform:none}.sunbar{left:50%;bottom:14px;padding:6px 8px 6px 12px}.sunbar .ends{display:none}#sunR{width:40vw}#diveBtn{bottom:74px;right:12px;font-size:12px;padding:9px 13px}
+ #card{left:10px;right:10px;width:auto;top:auto;bottom:84px}.hint{display:none}#menu{display:block!important}}
+#menu{display:none;position:fixed;left:12px;bottom:74px;z-index:6;padding:9px 13px;border-radius:999px;background:var(--pane);font-size:12px;font-weight:600;box-shadow:0 10px 30px rgba(30,40,35,.14)}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="vp"></div>
+<div id="pins"></div>
+<nav class="rail" aria-label="Apps">
+ <div class="brand"><b>Mayank's apps</b><span>Eight small towns in one world</span></div>
+ <div class="items" id="items"></div>
+ <div class="rb"><button id="homeBtn" type="button">Whole world</button><button id="listBtn" type="button">List<kbd>L</kbd></button></div>
+</nav>
+<button id="menu" type="button" onclick="document.body.classList.toggle('rail-open')">Apps</button>
+<div class="hint">Drag to move · scroll to zoom · right-drag to tilt</div>
+<div class="sunbar" role="group" aria-label="Time of day">
+ <label id="sunLbl" for="sunR">Morning</label><span class="ends">Sunrise</span>
+ <input id="sunR" type="range" min="0" max="1000" value="320" aria-labelledby="sunLbl">
+ <span class="ends">Sunset</span><button id="play" type="button" aria-pressed="true">Pause</button>
+</div>
+<button id="diveBtn" type="button">Dive to the reef</button>
+<aside id="card" aria-hidden="true"><div class="k" id="cT"></div><h2 id="cN"></h2><p id="cD"></p><p class="w" id="cW"></p>
+ <div class="ac"><a id="cA" target="_blank" rel="noopener">Open</a><button id="cB" type="button">Back</button></div></aside>
+<section id="list" aria-label="All apps"><button id="listX" type="button">Close</button><h2>All apps</h2><div id="listG"></div></section>
+<div id="veil"><span>Building the world…</span></div>
+<div id="err">This page needs 3D graphics, which this browser has turned off. <a href="../../">Open the apps list</a>.</div>
+<script>
+addEventListener('error',e=>{const v=document.getElementById('veil');if(v)v.remove();const r=document.getElementById('err');r.style.display='block';console.error(e.message)});
+(function(){try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))throw 0}catch(e){document.getElementById('veil').remove();document.getElementById('err').style.display='block'}})();
+</script>
+<script type="module" src="./world.js?v=1"></script>
+</body>
+</html>
