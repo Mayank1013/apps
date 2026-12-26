@@ -218,9 +218,9 @@ for(let k=0;k<6;k++){const c=document.createElement('div');c.className='cloud';c
 // ---------- loop ----------
 let last=performance.now();
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-function frame(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
- if(anim){const k=Math.min(1,(now-anim.t0)/1000/anim.dur),e=ease(k);S=anim.s0+(anim.s1-anim.s0)*e;X=anim.x0+(anim.x1-anim.x0)*e;Y=anim.y0+(anim.y1-anim.y0)*e;if(k>=1)anim=null}
+function frame(){
+ const now=performance.now(),dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+ if(anim){const k=Math.max(0,Math.min(1,(now-anim.t0)/1000/anim.dur)),e=ease(k);S=anim.s0+(anim.s1-anim.s0)*e;X=anim.x0+(anim.x1-anim.x0)*e;Y=anim.y0+(anim.y1-anim.y0)*e;if(k>=1)anim=null}
  else if(!ptrs.size){const f=Math.min(1,dt*7);S+=(tS-S)*f;X+=(tX-X)*f;Y+=(tY-Y)*f}
  if(!(S>minS*.5)){S=tS;X=tX;Y=tY}
  world.style.transform=`translate3d(${X}px,${Y}px,0) scale(${S})`;
