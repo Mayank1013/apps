@@ -265,16 +265,28 @@ const floor = world.floor;
 const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .16 })); shadowCatcher.position.y = .001; shadowCatcher.receiveShadow = true; scene.add(shadowCatcher);
 
 // ---------------------------------------------------------------- the giant word behind everything
-const word = { c: document.createElement('canvas'), mesh: null, text: '' };
-word.c.width = 2048; word.c.height = 512;
-const wordTex = new THREE.CanvasTexture(word.c); wordTex.colorSpace = THREE.SRGBColorSpace;
-word.mesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), new THREE.MeshBasicMaterial({ map: wordTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
-word.mesh.position.set(0, 1.72, -4.2); scene.add(word.mesh);
-function setWord(t) {
-  if (t === word.text) return; word.text = t; const x = word.c.getContext('2d'); x.clearRect(0, 0, 2048, 512);
-  let fs = 420; x.font = `300 ${fs}px Geist,-apple-system,"Helvetica Neue",Arial,sans-serif`;
-  const w = x.measureText(t).width; if (w > 1960) { fs *= 1960 / w; x.font = `300 ${fs}px Geist,-apple-system,"Helvetica Neue",Arial,sans-serif`; }
-  x.fillStyle = 'rgba(20,22,24,.055)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 1024, 270); wordTex.needsUpdate = true;
+// wall-scale lettering on the studio wall, like a painted gallery title: very light Geist, cropped by the frame,
+// with a hairline rule, fine ticks and a mono figure caption underneath, as on a drawing sheet
+const word = { c: document.createElement('canvas'), mesh: null, text: '', cap: '' };
+word.c.width = 2048; word.c.height = 640;
+const wordTex = new THREE.CanvasTexture(word.c); wordTex.colorSpace = THREE.SRGBColorSpace; wordTex.anisotropy = 8;
+word.mesh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.25), new THREE.MeshBasicMaterial({ map: wordTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }));
+word.mesh.position.set(-.35, 1.95, -3.42); scene.add(word.mesh);
+function setWord(t, cap = '') {
+  if (t === word.text && cap === word.cap) return; word.text = t; word.cap = cap; const x = word.c.getContext('2d'); x.clearRect(0, 0, 2048, 640);
+  const F = (w, s) => `${w} ${s}px Geist,-apple-system,"Helvetica Neue",Arial,sans-serif`;
+  let fs = 430; x.font = F(200, fs);
+  const w = x.measureText(t).width; if (w > 1960) { fs *= 1960 / w; x.font = F(200, fs); }
+  x.fillStyle = 'rgba(24,26,29,.1)'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  try { x.letterSpacing = (-fs * .04) + 'px'; } catch (e) {}
+  x.fillText(t, 40, 420);
+  // hairline baseline rule with ticks every 40 px and a longer one every 200 px, plus a figure caption
+  x.fillStyle = 'rgba(24,26,29,.16)'; x.fillRect(40, 470, 1968, 2);
+  for (let k = 0; k <= 49; k++) x.fillRect(40 + k * 40, 470, 2, k % 5 ? 10 : 22);
+  x.font = '500 30px "Geist Mono",ui-monospace,Menlo,monospace'; x.fillStyle = 'rgba(24,26,29,.22)';
+  try { x.letterSpacing = '3px'; } catch (e) {}
+  if (cap) x.fillText(cap, 40, 540);
+  wordTex.needsUpdate = true;
 }
 
 // ---------------------------------------------------------------- the project tiles: printed face, frosted glass slab, coloured back plate
@@ -437,27 +449,48 @@ const Snd = {
 };
 
 // ---------------------------------------------------------------- the story: one chapter for the intro, one per project, one to close
-let list = [], N = 0, P = 0, PT = 0;  // P = story position in chapters, PT = where the scroll wants it
+let list = [], N = 0, P = 0, PT = 0, vP = 0;  // P = story position in chapters (a critically damped spring on PT, so every move starts and stops with mass), PT = where the scroll wants it
 const homeQ = ik(new THREE.Vector3(0, 1.08, BASE.z + .5), -90, 0, 0);
-const presentAt = new THREE.Vector3(0, 1.36, BASE.z + .98);
+// three presentation set-ups, used in turn: the arm reaches out to one side, and the wrist rolls the tile back toward
+// the lens, so the tile reads face-on while the arm is seen in three-quarter. phi: where the arm reaches (rad, around
+// the base), psi: which way the tile ends up facing; the roll that gives psi is solved once the tiles exist (solvePresent)
+const PRES = [   // the camera sits to the right of the arm's own plane, so the arm sweeps in from the right, behind and beside the tile
+  { phi: .28, psi: .62, h: .08, d: 1.45, a: .06, kx: .13, ky: .01 },      // three-quarter: the upper arm leaves the top right of the frame
+  { phi: -.3, psi: .2, h: -.16, d: 1.46, a: .04, kx: .125, ky: -.03 },    // low: just under the tile, the arm looming over it
+  { phi: .05, psi: .36, h: .05, d: 1.12, a: .22, kx: .115, ky: -.02 },        // tight and oblique: fingers, tile edge and the glass thickness
+];
+PRES.forEach(c => { c.at = new THREE.Vector3(BASE.x + Math.sin(c.phi) * .95, 1.33, BASE.z + Math.cos(c.phi) * .95); c.roll = Math.PI; c.C = c.at.clone(); c.n = new THREE.Vector3(0, 0, 1); });
+const presCfg = (k) => PRES[((k % 3) + 3) % 3];
 const tmpQ = Q(), qa = Q(), qb = Q();
 function aboveQ(t, grip, roll = 0, lift = .2) { return ik(t.grip.clone().add(new THREE.Vector3(0, lift, 0)), -90, roll, grip); }
 function atQ(t, grip) { return ik(t.grip, -90, 0, grip); }
-function presentQ(grip) { return ik(presentAt, -76, Math.PI, grip); }
+function presentQ(grip, k = 0) { const c = presCfg(k); return ik(c.at, -76, c.roll, grip); }
+// for each set-up: find the wrist roll that turns the tile to face psi, and keep where the tile then sits and faces
+function solvePresent() {
+  if (!tiles.length || !tiles[0].rel) return;
+  const keep = Q(); Object.assign(keep, { a1: j1.rotation.y, a2: -j2.rotation.x, a3: -j3.rotation.x, a4: -j4.rotation.x, a5: j5.rotation.z, grip: 0 });
+  const rel = tiles[0].rel, n = new THREE.Vector3(), probe = (c, roll) => { applyQ(ik(c.at, -76, roll, 1)); robot.updateMatrixWorld(true); _m.copy(gripTip.matrixWorld).multiply(rel); n.set(0, 0, 1).transformDirection(_m); return Math.atan2(n.x, n.z); };
+  for (const c of PRES) {
+    let best = 1e9;
+    for (let s = -44; s <= 44; s++) { const r = Math.PI + s * .025, e = Math.abs(Math.atan2(Math.sin(probe(c, r) - c.psi), Math.cos(probe(c, r) - c.psi))); if (e < best) { best = e; c.roll = r; } }
+    probe(c, c.roll); c.C.setFromMatrixPosition(_m); c.n.copy(n);
+  }
+  applyQ(keep); robot.updateMatrixWorld(true);
+}
 let held = -1; const heldRel = new THREE.Matrix4(), _m = new THREE.Matrix4();
 function poseAt(p) {
   // returns { q, held: tile index or -1, heldExplode, placed explode per tile }
   if (!N || p < 1) return { q: homeQ, held: -1 };
   const i = Math.min(N - 1, Math.floor(p - 1)), u = Math.min(1, p - 1 - i);
   if (p >= N + 1) { const v = seg(p - (N + 1), 0, .5), last = N - 1; // close: put the last tile back and rest
-    if (v < .6) { const w = v / .6; return { q: mixQ(presentQ(1), aboveQ(tiles[last], 1), ease(w), tmpQ), held: last, ex: 0 }; }
+    if (v < .6) { const w = v / .6; return { q: mixQ(presentQ(1, last), aboveQ(tiles[last], 1), ease(w), tmpQ), held: last, ex: 0 }; }
     if (v < .8) { const w = (v - .6) / .2; return { q: mixQ(aboveQ(tiles[last], 1), atQ(tiles[last], w < .7 ? 1 : 0), ease(Math.min(1, w / .7)), tmpQ), held: w < .7 ? last : -1, ex: 0 }; }
     return { q: mixQ(atQ(tiles[last], 0), homeQ, ease((v - .8) / .2), tmpQ), held: -1 };
   }
   const prev = i - 1, t = tiles[i], tp = tiles[prev];
   let q, h = -1, ex = 0;
-  if (u < .08) { q = prev >= 0 ? presentQ(1) : homeQ; h = prev; }
-  else if (u < .30 && prev >= 0) { q = mixQ(presentQ(1), aboveQ(tp, 1), ease(seg(u, .08, .30)), tmpQ); h = prev; ex = Math.sin(seg(u, .08, .30) * Math.PI) * .35; }
+  if (u < .08) { q = prev >= 0 ? presentQ(1, prev) : homeQ; h = prev; }
+  else if (u < .30 && prev >= 0) { q = mixQ(presentQ(1, prev), aboveQ(tp, 1), ease(seg(u, .08, .30)), tmpQ); h = prev; ex = Math.sin(seg(u, .08, .30) * Math.PI) * .35; }
   else if (u < .36 && prev >= 0) { q = mixQ(aboveQ(tp, 1), atQ(tp, 1), ease(seg(u, .30, .36)), tmpQ); h = prev; }
   else if (u < .40 && prev >= 0) { q = atQ(tp, 1 - smooth(seg(u, .36, .40))); h = u < .38 ? prev : -1; }
   else if (u < .46 && prev >= 0) { q = mixQ(atQ(tp, 0), aboveQ(tp, 0), ease(seg(u, .40, .46)), tmpQ); }
@@ -465,37 +498,108 @@ function poseAt(p) {
   else if (u < .66) { q = mixQ(aboveQ(t, 0), atQ(t, 0), ease(seg(u, .60, .66)), tmpQ); }
   else if (u < .70) { q = atQ(t, smooth(seg(u, .66, .70))); h = u >= .68 ? i : -1; }
   else if (u < .76) { q = mixQ(atQ(t, 1), aboveQ(t, 1), ease(seg(u, .70, .76)), tmpQ); h = i; }
-  else if (u < .92) { const w = seg(u, .76, .92); q = mixQ(aboveQ(t, 1), presentQ(1), ease(w), tmpQ); h = i; ex = smooth(seg(u, .76, .84)) * (1 - smooth(seg(u, .84, .93))); }
-  else { q = presentQ(1); h = i; }
+  else if (u < .92) { const w = seg(u, .76, .92); q = mixQ(aboveQ(t, 1), presentQ(1, i), ease(w), tmpQ); h = i; ex = smooth(seg(u, .76, .84)) * (1 - smooth(seg(u, .84, .93))); }
+  else { q = presentQ(1, i); h = i; }
   return { q, held: h, ex };
 }
+// joint inertia: the commanded angles are already S-curves; on top, each heavy joint lags its own acceleration a touch
+// and settles back through a lightly damped spring, so a stop reads as mass coming to rest, not a keyframe ending
+const sag = { j: ['a2', 'a3', 'a4'], k: [.0007, .0009, .0012], o: [0, 0, 0], v: [0, 0, 0], last: [0, 0, 0], lv: [0, 0, 0], acc: [0, 0, 0], init: false };
+function sagQ(q, dt, out) {
+  Object.assign(out, q); if (RM || DBG || dt <= 0) return out;
+  sag.j.forEach((n, k) => {
+    const vel = sag.init ? (q[n] - sag.last[k]) / dt : 0, acc = sag.init ? (vel - sag.lv[k]) / dt : 0; sag.last[k] = q[n]; sag.lv[k] = vel;
+    sag.acc[k] += (acc - sag.acc[k]) * (1 - Math.exp(-dt * 18));
+    const tgt = clamp(-sag.acc[k] * sag.k[k], -.018, .018), w = 12, z = .55;
+    sag.v[k] += (w * w * (tgt - sag.o[k]) - 2 * z * w * sag.v[k]) * dt; sag.o[k] += sag.v[k] * dt;
+    out[n] = q[n] + sag.o[k];
+  });
+  sag.init = true; return out;
+}
 
-// ---------------------------------------------------------------- camera: a slow orbit in the intro, then it follows the work
+// ---------------------------------------------------------------- camera: editorial set-ups per chapter, joined by critically damped springs
+// each chapter has a working view (the arm crossing to the rack) and a resting view (the tile held up to the lens);
+// they turn through three set-ups so no two neighbouring chapters are shot the same way. Composition is done by aiming:
+// compose() moves the subject off centre (right of the copy on wide screens, into the upper half on phones).
+const UP = new THREE.Vector3(0, 1, 0), DEG = Math.PI / 180;
 const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(), camPosS = new THREE.Vector3(0, 1.6, 4), camTgtS = new THREE.Vector3(0, 1, -1);
-let px = 0, py = 0, spx = 0, spy = 0;
+const camVel = new THREE.Vector3(), tgtVel = new THREE.Vector3();
+let camFov = 1, camFovS = 1, fovBase = MOB ? 46 : 34;
+let px = 0, py = 0, spx = 0, spy = 0, spvx = 0, spvy = 0;
+const drift = { a: 0, idle: 0 };
+const shot = () => ({ p: new THREE.Vector3(), t: new THREE.Vector3(), f: 1 });
+const SA = shot(), SB = shot(), SC = shot();
+const _cf = new THREE.Vector3(), _cr = new THREE.Vector3(), _cu = new THREE.Vector3();
+function compose(s, kx, ky, kyPhone = ky) {
+  if (MOB) s.p.sub(s.t).multiplyScalar(1.32).add(s.t);
+  const wide = wideView(); if (!wide) { kx = 0; ky = kyPhone; }
+  _cf.subVectors(s.t, s.p); const d = _cf.length(); _cf.divideScalar(d);
+  _cr.crossVectors(_cf, UP).normalize(); _cu.crossVectors(_cr, _cf);
+  const h = 2 * d * Math.tan(fovBase * s.f * DEG / 2), w = h * camera.aspect;
+  s.t.addScaledVector(_cr, -kx * w).addScaledVector(_cu, -ky * h); return s;
+}
+function mixShot(a, b, k, out) { out.p.lerpVectors(a.p, b.p, k); out.t.lerpVectors(a.t, b.t, k); out.f = lerp(a.f, b.f, k); return out; }
+function introShot(s, p) { // the exploded assembly, shot like a technical product photograph: three-quarter, slightly above, filling the right of the frame
+  const e = ease(p);
+  s.p.set(BASE.x + lerp(2.05, 1.9, e), lerp(1.62, 1.55, e), BASE.z + lerp(3.3, 3.4, e)); s.t.set(BASE.x - .02, lerp(1.08, .98, e), BASE.z - .1); s.f = .92;
+  return compose(s, .2, .02, .12);
+}
+function presentShot(k, s) { // the tile face-on, the arm in three-quarter behind it
+  const c = presCfg(k), yaw = Math.atan2(c.n.x, c.n.z) + c.a;
+  s.p.set(c.C.x + Math.sin(yaw) * c.d, c.C.y + c.h, c.C.z + Math.cos(yaw) * c.d); s.t.copy(c.C); s.f = 1;
+  return compose(s, c.kx, c.ky, .2);
+}
+function wideShot(i, s, gw) {
+  const ty = ((i % 3) + 3) % 3, t = tiles[i];
+  if (ty === 0) { s.p.set(BASE.x - 1.7, 2.3, BASE.z + 3.0); s.t.set(BASE.x + .05, .62, BASE.z - .45); s.f = .94; }        // high three-quarter from the left, looking down into the rack
+  else if (ty === 1) { s.p.set(BASE.x + 1.75, .42, BASE.z + 2.9); s.t.set(BASE.x - .1, .9, BASE.z - .55); s.f = .96; }    // low from the right, the floor in front
+  else { const a = t.ang + Math.PI + (i % 2 ? .6 : -.6); s.p.set(BASE.x + Math.sin(a) * 2.8, 1.78, BASE.z + Math.cos(a) * 2.8);  // over the arm, toward the tile it is after
+    s.t.set(BASE.x + Math.sin(t.ang) * .5, .8, BASE.z + Math.cos(t.ang) * .5); s.f = .92; }
+  s.t.lerp(gw, .12); return compose(s, .11, 0, .1);
+}
+function macroShot(i, s) { // extreme close-up beside the gripper as it closes on the tile in the rack
+  const t = tiles[i], dx = -Math.sin(t.ang), dz = -Math.cos(t.ang), sx = -dz * (i % 2 ? 1 : -1), sz = dx * (i % 2 ? 1 : -1);
+  s.p.set(t.grip.x + dx * .36 + sx * .74, t.grip.y + .25, t.grip.z + dz * .36 + sz * .74); s.t.set(t.grip.x, t.grip.y - .04, t.grip.z); s.f = .74;
+  return compose(s, .09, .02, .12);
+}
+function endShot(s) { // low, from the left: the arm parked on the right, the rack running out of frame
+  s.p.set(BASE.x - 1.35, .5, BASE.z + 3.2); s.t.set(BASE.x + .15, .8, BASE.z - .55); s.f = .96;
+  return compose(s, .15, -.02, .12);
+}
 function cameraFor(p, gripWorld) {
-  const far = MOB ? 1.32 : 1;
-  if (p < 1) { const e = ease(p), a = lerp(.62, .1, e), R = lerp(5.4, 4.6, e) * far;
-    camPos.set(Math.sin(a) * R, lerp(1.9, 1.6, e), BASE.z + Math.cos(a) * R); camTgt.set(lerp(-.75, 0, e) * (MOB ? .3 : 1), lerp(.95, .95, e), BASE.z - .3); return; }
-  const u = (p - 1) % 1, pr = p >= N + 1 ? 1 - seg(p - (N + 1), 0, .5) : u >= .5 ? smooth(seg(u, .78, .96)) : (p >= 2 ? 1 - smooth(seg(u, .04, .22)) : 0);
-  const wide = !MOB && innerWidth / innerHeight > 1.2;
-  camPos.set(lerp(.6, .12, pr) * far, lerp(1.7, 1.46, pr), lerp(BASE.z + 4.4, BASE.z + 2.55, pr) + (far - 1) * 2.4);
-  camTgt.set(lerp(0, presentAt.x, pr) - (wide ? lerp(.12, .2, pr) : 0), lerp(.92, presentAt.y - .1, pr), lerp(BASE.z - .4, presentAt.z, pr));
-  camTgt.lerp(gripWorld, .06 * (1 - pr));
+  let out;
+  if (!N || p < 1) { introShot(SA, clamp(p)); if (N && p > 0) { wideShot(0, SB, gripWorld); mixShot(SA, SB, smooth(seg(p, .15, 1)), SC); out = SC; } else out = SA; }
+  else if (p >= N + 1) { const v = seg(p - (N + 1), 0, .5); presentShot(N - 1, SA); endShot(SB); out = mixShot(SA, SB, smooth(seg(v, .05, .85)), SC); }
+  else {
+    const i = Math.min(N - 1, Math.floor(p - 1)), u = p - 1 - i, ty = i % 3;
+    wideShot(i, SB, gripWorld);
+    if (ty === 1) { macroShot(i, SC); mixShot(SB, SC, smooth(seg(u, .5, .62)), SB); }
+    if (u < .5) { if (i > 0) { presentShot(i - 1, SA); out = mixShot(SA, SB, smooth(seg(u, .04, .24)), SC); } else out = SB; }
+    else { presentShot(i, SA); out = mixShot(SB, SA, smooth(seg(u, .74, .94)), SC); }
+  }
+  camPos.copy(out.p); camTgt.copy(out.t); camFov = out.f;
+}
+// exact critically damped spring step for a vector (no overshoot, frame-rate independent)
+function spring3(x, v, target, w, dt) {
+  const k = Math.exp(-w * dt);
+  for (const c of ['x', 'y', 'z']) { const d = x[c] - target[c], tmp = (v[c] + w * d) * dt; v[c] = (v[c] - w * tmp) * k; x[c] = target[c] + (d + tmp) * k; }
 }
 
 // ---------------------------------------------------------------- 4K stills: when you stop on a tile, a path-traced render of that exact view fades in
-const STILL_FOV = 34, STILL_ASPECT = 2;
+// The stills match the resting camera of each chapter (vertical FOV 34 deg at aspect 2, as exportGLB's StillCam). The
+// resting views changed with the editorial set-ups (rev 2), so stills rendered for the old views are ignored until
+// they are rendered again and the manifest says "rev": 2.
+const STILL_FOV = 34, STILL_ASPECT = 2, STILL_REV = 2;
 const stillImg = $('still'); let stills = null, stillOn = -1, still = { idle: 0, want: -1 };
 fetch('stills/manifest.json').then(r => r.ok ? r.json() : null).then(m => { stills = m; }).catch(() => {});
 const wideView = () => !MOB && innerWidth / innerHeight > 1.2;
-function stillFor(i) { return stills && stills.n === N && stills.files && stills.files[i] ? stills.files[i] : null; }
+function stillFor(i) { return stills && stills.rev === STILL_REV && stills.n === N && stills.files && stills.files[i] ? stills.files[i] : null; }
 function updateStill(dt, cur) {
   const u = (P - 1) % 1, i = Math.floor(P - 1);
   const resting = !RM && wideView() && P >= 1 && P < N + 1 && u > .93 && Math.abs(PT - P) < .002;
   const now = performance.now() / 1000; still.since = resting ? (still.since || now) : 0; still.idle = resting ? now - still.since : 0;
   const f = resting ? stillFor(i) : null;
-  const aligned = Math.abs(spx) < .003 && Math.abs(spy) < .003 && camPosS.distanceTo(camPos) < .002;
+  const aligned = Math.abs(spx) < .003 && Math.abs(spy) < .003 && drift.a < .01 && camPosS.distanceTo(camPos) < .002;
   if (f && still.idle > .45 && aligned) {
     if (stillImg.dataset.src !== f) { stillImg.classList.remove('on'); stillImg.dataset.src = f; stillImg.onload = () => { if (stillImg.dataset.src === f) stillImg.classList.add('on'); }; stillImg.src = f; }
     else if (stillImg.complete && stillImg.naturalWidth) stillImg.classList.add('on');
@@ -503,46 +607,98 @@ function updateStill(dt, cur) {
   return resting && f;   // while resting on a still, hold the camera dead still so the two line up
 }
 
-// ---------------------------------------------------------------- numbered callouts on the exploded view (thin technical leader lines)
-const calloutSvg = $('callouts');
+// ---------------------------------------------------------------- numbered callouts on the exploded view, drawn like an assembly drawing
+// a dot on the part, a leader to a balloon with the item number, the part name on a shoulder line and its part number under it
+const calloutSvg = $('callouts'), SVGNS = 'http://www.w3.org/2000/svg';
 const baseAnchor = new THREE.Object3D(); baseAnchor.position.set(0, .2, 0); robot.add(baseAnchor);
 const firstMesh = (grp, test = () => true) => { let f = null; grp.traverse(o => { if (!f && o.isMesh && o.userData.home && test(o)) f = o; }); return f; };
 const drumOf = (j) => firstMesh(j.children.find(c => c.isGroup && c.children.some(m => m.isMesh)) || j);
-const CALL = [['Gripper', firstMesh(j5, o => o.material === M.black) || gripTip], ['Wrist drive', drumOf(j4) || j4], ['Elbow servo', drumOf(j3) || j3], ['Shoulder gear', drumOf(j2) || j2], ['Base and slew ring', firstMesh(robot, o => o.geometry && o.geometry.type === 'LatheGeometry') || baseAnchor]];
+const CALL = [['Gripper', 'LA-150', firstMesh(j5, o => o.material === M.black) || gripTip], ['Wrist drive', 'LA-140', drumOf(j4) || j4], ['Elbow servo', 'LA-130', drumOf(j3) || j3], ['Shoulder gear', 'LA-120', drumOf(j2) || j2], ['Base and slew ring', 'LA-110', firstMesh(robot, o => o.geometry && o.geometry.type === 'LatheGeometry') || baseAnchor]];
 const _cv = new THREE.Vector3();
-CALL.forEach(([name], k) => {
-  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  g.innerHTML = '<circle r="2.6" class="dot"/><polyline class="ln"/><circle r="11" class="nb"/><text class="nt" text-anchor="middle" dy="3.6">' + String(k + 1).padStart(2, '0') + '</text><text class="lb" dy="4"></text>';
-  g.querySelector('.lb').textContent = name.toUpperCase(); calloutSvg.appendChild(g);
+CALL.forEach(([name, pn], k) => {
+  const g = document.createElementNS(SVGNS, 'g');
+  g.innerHTML = '<circle r="2.2" class="dot"/><circle r="6" class="halo"/><polyline class="ln"/><circle r="10.5" class="nb"/><text class="nt" text-anchor="middle" dy="3.4">' + String(k + 1).padStart(2, '0') + '</text><line class="sh"/><text class="lb"></text><text class="pn"></text>';
+  g.querySelector('.lb').textContent = name.toUpperCase(); g.querySelector('.pn').textContent = pn + ' \u00b7 QTY 1'; calloutSvg.appendChild(g);
 });
+const set = (el, o) => { for (const k in o) el.setAttribute(k, typeof o[k] === 'number' ? o[k].toFixed(1) : o[k]); };
 function updateCallouts(e) {
   const o = smooth(clamp((e - .15) / .5));
   calloutSvg.style.opacity = o.toFixed(3); if (o <= 0) return;
   const W = innerWidth, H = innerHeight, small = W < 700;
-  CALL.forEach(([, obj], k) => {
+  CALL.forEach(([, , obj], k) => {
     obj.getWorldPosition(_cv); _cv.project(camera);
     const x = (_cv.x * .5 + .5) * W, y = (-_cv.y * .5 + .5) * H, g = calloutSvg.children[k];
-    const right = x < W * (small ? .5 : .72), dir = right ? 1 : -1, ly = y - 34 - (k % 2) * 16, lx = x + dir * (small ? 54 : 96);
-    g.querySelector('.dot').setAttribute('cx', x); g.querySelector('.dot').setAttribute('cy', y);
-    g.querySelector('.ln').setAttribute('points', `${x},${y} ${x + dir * 22},${ly} ${lx},${ly}`);
-    const nx = lx + dir * 13; g.querySelector('.nb').setAttribute('cx', nx); g.querySelector('.nb').setAttribute('cy', ly);
-    const nt = g.querySelector('.nt'); nt.setAttribute('x', nx); nt.setAttribute('y', ly);
-    const lb = g.querySelector('.lb'); lb.setAttribute('x', nx + dir * 18); lb.setAttribute('y', ly); lb.setAttribute('text-anchor', right ? 'start' : 'end');
-    g.style.display = small && k % 2 ? 'none' : '';
+    const right = x < W * (small ? .5 : .74), dir = right ? 1 : -1, ly = y - 30 - (k % 2) * 18, bx = x + dir * (small ? 40 : 64);
+    const lw = small ? 92 : 150, sx = bx + dir * 10.5, ex = sx + dir * lw;
+    set(g.querySelector('.dot'), { cx: x, cy: y }); set(g.querySelector('.halo'), { cx: x, cy: y });
+    g.querySelector('.ln').setAttribute('points', `${x.toFixed(1)},${y.toFixed(1)} ${(bx - dir * 10.5 * .7).toFixed(1)},${(ly + 10.5 * .7).toFixed(1)}`);
+    set(g.querySelector('.nb'), { cx: bx, cy: ly }); set(g.querySelector('.nt'), { x: bx, y: ly });
+    set(g.querySelector('.sh'), { x1: sx, y1: ly, x2: ex, y2: ly });
+    const tx = right ? sx + 6 : ex + 6;
+    set(g.querySelector('.lb'), { x: tx, y: ly - 5 }); set(g.querySelector('.pn'), { x: tx, y: ly + 12 });
+    g.style.display = small && (k % 2 || k === 4) ? 'none' : '';
   });
+}
+// dimension lines on the tile while it is held up: overall width under it and height beside it, in millimetres,
+// with extension lines and arrowheads, like a sheet in a drawing set
+const dimSvg = $('dims');
+dimSvg.innerHTML = '<g class="dw"><line class="ex1"/><line class="ex2"/><line class="dl"/><path class="ah"/><text class="dt" text-anchor="middle"></text></g><g class="dh"><line class="ex1"/><line class="ex2"/><line class="dl"/><path class="ah"/><text class="dt" text-anchor="middle"></text></g><text class="dn"></text>';
+dimSvg.querySelector('.dw .dt').textContent = Math.round(TW * 1000) + ' MM'; dimSvg.querySelector('.dh .dt').textContent = String(Math.round(TH * 1000));
+const _d = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+function dimLine(g, a, b, side, off) { // a, b: screen points of an edge; the dimension sits `off` px away on `side` (+1/-1) of it
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy * side, ny = ux * side;
+  const A = [a[0] + nx * off, a[1] + ny * off], B = [b[0] + nx * off, b[1] + ny * off];
+  set(g.querySelector('.ex1'), { x1: a[0] + nx * 4, y1: a[1] + ny * 4, x2: A[0] + nx * 5, y2: A[1] + ny * 5 });
+  set(g.querySelector('.ex2'), { x1: b[0] + nx * 4, y1: b[1] + ny * 4, x2: B[0] + nx * 5, y2: B[1] + ny * 5 });
+  set(g.querySelector('.dl'), { x1: A[0], y1: A[1], x2: B[0], y2: B[1] });
+  const h = 6, w = 2.1, ar = (P, s) => `M${(P[0]).toFixed(1)},${(P[1]).toFixed(1)}L${(P[0] + ux * h * s + nx * w).toFixed(1)},${(P[1] + uy * h * s + ny * w).toFixed(1)}L${(P[0] + ux * h * s - nx * w).toFixed(1)},${(P[1] + uy * h * s - ny * w).toFixed(1)}Z`;
+  g.querySelector('.ah').setAttribute('d', ar(A, 1) + ar(B, -1));
+  const t = g.querySelector('.dt'), mx = (A[0] + B[0]) / 2 + nx * 9, my = (A[1] + B[1]) / 2 + ny * 9, ang = Math.atan2(uy, ux) * 180 / Math.PI;
+  const up = ang > 90 || ang < -90 ? ang + 180 : ang;
+  set(t, { x: 0, y: 0, transform: `translate(${mx.toFixed(1)} ${my.toFixed(1)}) rotate(${up.toFixed(2)})`, dy: side * ny > 0 ? 7 : 0 });
+}
+function updateDims(tt, k) {
+  dimSvg.style.opacity = k.toFixed(3); if (k <= .01 || !tt) return;
+  const W = innerWidth, H = innerHeight, small = W < 700;
+  tt.group.updateMatrixWorld(true);
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy], n) => { _d[n].set(sx * TW / 2, sy * TH / 2, TT / 2).applyMatrix4(tt.group.matrixWorld).project(camera); });
+  const S = _d.map(v => [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * H]);
+  dimLine(dimSvg.querySelector('.dw'), S[0], S[1], 1, small ? 16 : 22);   // under the bottom edge
+  const dh = dimSvg.querySelector('.dh'); dh.style.display = small ? 'none' : '';
+  if (!small && Math.max(S[1][0], S[2][0]) > W - 290) dh.style.display = 'none';   // keep clear of the tile index
+  else if (!small) dimLine(dh, S[1], S[2], 1, 24);                             // beside the right edge
+  const dn = dimSvg.querySelector('.dn'), lbl = 'T-' + String(tt.a.__i + 1).padStart(2, '0') + ' \u00b7 GLASS \u00b7 T ' + Math.round(TT * 1000); if (dn.textContent !== lbl) dn.textContent = lbl; set(dn, { x: S[1][0] + (small ? -2 : 34), y: S[1][1] + (small ? 40 : 46), 'text-anchor': small ? 'end' : 'start' });
 }
 
 // ---------------------------------------------------------------- frame loop
 const clock = new THREE.Clock(); let lastQ = Q(), first = true, prevH = -1, prevStage = '';
-const gw = new THREE.Vector3();
+const gw = new THREE.Vector3(), _fl = new THREE.Vector3(), _fl2 = new THREE.Vector3();
+// the exploded parts hang in the air on soft springs: they drift a few millimetres while apart, lag a little behind the
+// scroll (heavier sub-assemblies more), and settle home with almost no overshoot as the arm assembles
+function floatParts(ex, dt, t) {
+  const snap = RM || DBG;
+  parts.forEach((m, i) => {
+    const u = m.userData;
+    if (!u.off) { u.off = new THREE.Vector3(); u.vel = new THREE.Vector3(); u.ph = i * 2.399; u.w = 3.4 + ((i * .618) % 1) * 2.2 - (m.isGroup ? .8 : 0); }
+    _fl.copy(u.ex).multiplyScalar(ex * .42);
+    if (!RM && ex > 0) _fl.add(_fl2.set(Math.sin(t * .37 + u.ph), Math.sin(t * .29 + u.ph * 1.7), Math.sin(t * .33 + u.ph * .6)).multiplyScalar(.013 * ex));
+    if (snap) { u.off.copy(_fl); u.vel.set(0, 0, 0); }
+    else {
+      const w = u.w, z = .86; for (const c of ['x', 'y', 'z']) { u.vel[c] += (w * w * (_fl[c] - u.off[c]) - 2 * z * w * u.vel[c]) * dt; u.off[c] += u.vel[c] * dt; }
+      if (ex === 0 && u.off.lengthSq() < 1e-10 && u.vel.lengthSq() < 1e-8) { u.off.set(0, 0, 0); u.vel.set(0, 0, 0); }
+    }
+    m.position.copy(u.home).add(u.off);
+    m.rotation.z = u.spin * ex * .6 + (RM ? 0 : Math.sin(t * .21 + u.ph) * .025 * ex);
+  });
+}
 function frame() { frame.n = (frame.n || 0) + 1;
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
-  P += (PT - P) * (RM || DBG ? 1 : 1 - Math.exp(-dt * 7));
+  if (RM || DBG) { P = PT; vP = 0; } else { const w = 9, kk = Math.exp(-w * dt), d = P - PT, tmp = (vP + w * d) * dt; vP = (vP - w * tmp) * kk; P = PT + (d + tmp) * kk; }
   const pose = poseAt(P);
   // exploded view: everything flies apart in the intro and fits together as you scroll in
   const ex = 1 - ease(clamp(P / .85));
-  for (const m of parts) { m.position.copy(m.userData.home).addScaledVector(m.userData.ex, ex * .42); m.rotation.z = m.userData.spin * ex * .6; }
-  applyQ(pose.q); robot.updateMatrixWorld(true);
+  floatParts(ex, dt, t);
+  applyQ(sagQ(pose.q, dt, qa)); robot.updateMatrixWorld(true);
   // joint speed drives the servo sound and the tool light
   const v = (Math.abs(pose.q.a1 - lastQ.a1) + Math.abs(pose.q.a2 - lastQ.a2) + Math.abs(pose.q.a3 - lastQ.a3) + Math.abs(pose.q.a4 - lastQ.a4) * .6 + Math.abs(pose.q.a5 - lastQ.a5) * .4) / Math.max(dt, 1e-3);
   if (!first) Snd.motion(v); Object.assign(lastQ, pose.q);
@@ -566,10 +722,7 @@ function frame() { frame.n = (frame.n || 0) + 1;
   // camera
   cameraFor(P, gw);
   const hold = updateStill(dt);
-  const tx = hold || DBG ? 0 : px, ty = hold || DBG ? 0 : py;
-  spx += (tx - spx) * (hold ? .12 : .04); spy += (ty - spy) * (hold ? .12 : .04); if (DBG) { spx = spy = 0; }
-  camPosS.lerp(camPos, RM || DBG ? 1 : .08); camTgtS.lerp(camTgt, RM || DBG ? 1 : .1);
-  camera.position.copy(camPosS); camera.position.x += spx * .18; camera.position.y += -spy * .1; camera.lookAt(camTgtS);
+  moveCamera(dt, t, hold);
   // dynamic light: the gripper glows while it moves, and its glow lands on the floor
   const k = clamp(v / 2.5); toolLight.position.copy(gw); toolLight.intensity = lerp(toolLight.intensity, .05 + k * .45, .15);
   { const L = 4 + k * 4; ledRing.material.color.setRGB(L, .48 * L, .16 * L); }
@@ -578,9 +731,28 @@ function frame() { frame.n = (frame.n || 0) + 1;
   // depth of field holds focus on the gripper and what it carries
   if (bokeh.enabled) bokeh.uniforms.focus.value = camera.position.distanceTo(gw.clone().add(new THREE.Vector3(0, -.12, 0)));
   updateCallouts(ex);
+  updateDims(pose.held >= 0 ? tiles[pose.held] : null, P >= 1 && P < N + 1 ? smooth(seg((P - 1) % 1, .885, .94)) : 0);
   composer.render(dt);
   first = false;
   perf(dt);
+}
+// the camera rides critically damped springs toward the set-up of the moment; pointer parallax is a softer spring;
+// after a moment without scrolling it starts a slow turntable drift around its subject (none while a still is lined up)
+function moveCamera(dt, t, hold) {
+  const off = hold || DBG || RM, tx = off ? 0 : px, ty = off ? 0 : py, ws = hold ? 7 : 2.4, kk = Math.exp(-ws * dt);
+  let d = spx - tx, tmp = (spvx + ws * d) * dt; spvx = (spvx - ws * tmp) * kk; spx = tx + (d + tmp) * kk;
+  d = spy - ty; tmp = (spvy + ws * d) * dt; spvy = (spvy - ws * tmp) * kk; spy = ty + (d + tmp) * kk;
+  if (DBG || RM) spx = spy = spvx = spvy = 0;
+  drift.idle = Math.abs(PT - P) < .0015 && Math.abs(vP) < .01 ? drift.idle + dt : 0;
+  drift.a += ((drift.idle > 1.4 && !off ? 1 : 0) - drift.a) * (1 - Math.exp(-dt * (hold ? 4 : .7)));
+  if (RM || DBG || first) { camPosS.copy(camPos); camTgtS.copy(camTgt); camVel.set(0, 0, 0); tgtVel.set(0, 0, 0); camFovS = camFov; }
+  else { spring3(camPosS, camVel, camPos, 3.4, dt); spring3(camTgtS, tgtVel, camTgt, 4, dt); camFovS += (camFov - camFovS) * (1 - Math.exp(-dt * 3.4)); }
+  camera.position.copy(camPosS);
+  if (drift.a > 1e-4) { const A = (P < 1 ? .1 : .045) * drift.a; _cf.subVectors(camera.position, camTgtS).applyAxisAngle(UP, Math.sin(t * .11) * A); _cf.y += Math.sin(t * .083 + 1) * A * .3 * _cf.length(); camera.position.copy(camTgtS).add(_cf); }
+  _cf.subVectors(camTgtS, camera.position).normalize(); _cr.crossVectors(_cf, UP).normalize(); _cu.crossVectors(_cr, _cf);
+  camera.position.addScaledVector(_cr, spx * .12).addScaledVector(_cu, -spy * .07);
+  camera.lookAt(camTgtS);
+  const f = fovBase * camFovS; if (Math.abs(camera.fov - f) > 1e-4) { camera.fov = f; camera.updateProjectionMatrix(); }
 }
 function ripple(pos, s) { ripples[ripIdx].set(pos.x, pos.z, clock.elapsedTime, s); ripIdx = (ripIdx + 1) % 4; }
 // if frames run slow, drop depth of field first, then resolution
@@ -600,11 +772,14 @@ function byLine(bs) { // group word spans by the line they sit on, so a wrapped 
 }
 function fillCopy(i) {
   const a = list[i], m = a.slug && Designs.meta[a.slug];
-  setWord((a.name || '').toUpperCase());
+  const nn = String(i + 1).padStart(2, '0');
+  setWord((a.name || '').toUpperCase(), 'FIG. ' + nn + '   LAB-' + nn + ' / REV C   ' + Math.round(TW * 1000) + ' \u00d7 ' + Math.round(TH * 1000) + ' \u00d7 ' + Math.round(TT * 1000) + ' MM');
+  setCode(i + 1);
   $('cno').innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b> <em>/ ' + String(N).padStart(2, '0') + '</em>';
   const place = m ? m.town : (a.tag || ''); $('cplace').textContent = place;
   const h = $('cname'); h.textContent = '';
-  (a.name || '').split(/\s+/).filter(Boolean).forEach((w, k) => { if (k) h.appendChild(document.createTextNode(' ')); const sp = document.createElement('span'); sp.className = 'wm'; const b = document.createElement('b'); b.textContent = w; sp.appendChild(b); h.appendChild(sp); });
+  const ws = (a.name || '').split(/\s+/).filter(Boolean);   // editorial pairing: light words, the last one set heavy
+  ws.forEach((w, k) => { if (k) h.appendChild(document.createTextNode(' ')); const sp = document.createElement('span'); sp.className = k === ws.length - 1 ? 'wm hv' : 'wm'; const b = document.createElement('b'); b.textContent = w; sp.appendChild(b); h.appendChild(sp); });
   $('cdesc').textContent = a.description || '';
   const meta = $('cmeta'); meta.textContent = '';
   [a.tag && a.tag !== place ? a.tag : null, a.date ? new Date(a.date + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : null].filter(Boolean)
@@ -632,19 +807,30 @@ function copyOut(done) {
     .to(rest, { opacity: 0, y: -8, duration: .26, ease: 'power2.in', stagger: .02 }, 0);
   return tl;
 }
+// the drawing code in the top label: which sheet of the set you are on
+function setCode(k) {
+  const el = $('code'); if (!el) return; const tot = String(N + 2).padStart(2, '0');
+  el.textContent = 'DWG LAB-' + String(k).padStart(2, '0') + ' \u00b7 REV C \u00b7 SHEET ' + String(k + 1).padStart(2, '0') + ' / ' + tot + (k === 0 ? ' \u00b7 GENERAL ASSEMBLY' : k > N ? ' \u00b7 ARM PARKED' : '');
+}
+// a fine scale along the top edge: a major tick at each tile's resting point, the orange caret is where you are
+function buildRule() {
+  const r = $('ticks'); if (!r) return; r.textContent = '';
+  const total = Math.max(1, story.offsetHeight - vh);
+  for (let k = 0; k < N; k++) { const t = document.createElement('i'); t.style.left = (scrollFor(1 + k + .95) / total * 100).toFixed(3) + '%'; t.dataset.n = String(k + 1).padStart(2, '0'); r.appendChild(t); }
+}
 function showStage(s) {
   const prev = document.body.dataset.stage;
   document.body.dataset.stage = s;
   if (copyTl) { copyTl.kill(); copyTl = null; }        // a new chapter mid-transition: drop the old one, start from where things are
   if (stageAnim && s !== prev) { stageAnim.kill(); stageAnim = null; }   // (same stage again, e.g. the first frame: let the hero entrance run)
   if (s === 'intro') {
-    setWord('THE LAB');
+    setWord('THE LAB', 'FIG. 00   LAB-00 / REV C   GENERAL ASSEMBLY, EXPLODED   5 AXES   REACH ' + Math.round((L1 + L2 + L3) * 1000) + ' MM'); setCode(0);
     if (prev && prev !== 'intro') stageAnim = RM ? null : gsap.timeline()   // coming back to the start: the title rises again
       .fromTo('.hero .big b', { yPercent: 112 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: .1 }, .15)
       .fromTo('.hero .sub, .hero .cta', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out', stagger: .08 }, .4);
   }
   else if (s === 'end') {
-    setWord('ALL TILES');
+    setWord('ALL TILES', 'FIG. ' + String(N + 1).padStart(2, '0') + '   ' + String(N).padStart(2, '0') + ' TILES RETURNED   ARM PARKED'); setCode(N + 1);
     stageAnim = RM ? null : gsap.timeline()
       .fromTo('.end .no', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .7, ease: 'power3.out' }, .1)
       .fromTo('.end .li', { yPercent: 112 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: .1 }, .15)
@@ -659,7 +845,7 @@ function showStage(s) {
 }
 let lenis = null, vh = innerHeight;
 const CH = () => vh * (MOB ? 1.1 : 1.25);   // scroll length of one chapter
-function layout() { vh = innerHeight; story.style.height = (CH() * (N + 1.5) + vh) + 'px'; }
+function layout() { vh = innerHeight; story.style.height = (CH() * (N + 1.5) + vh) + 'px'; buildRule(); }
 function scrollFor(p) { return p * CH(); }
 function goChapter(i) { const y = scrollFor(1 + i + .95); lenis ? lenis.scrollTo(y, { duration: RM ? 0 : 2.4, easing: (x) => 1 - Math.pow(1 - x, 4) }) : scrollTo(0, y); }
 function current() { return Math.min(N - 1, Math.max(0, Math.floor(P - 1.55))); }
@@ -676,7 +862,7 @@ $('snd').onclick = () => { const on = Snd.toggle(); $('snd').toggleAttribute('da
 
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setPixelRatio(DPR); composer.setSize(w, h);
-  camera.aspect = w / h; camera.fov = (w / h < .8 ? 52 : MOB ? 46 : (w / h > STILL_ASPECT ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(STILL_FOV / 2)) * STILL_ASPECT / (w / h))) : STILL_FOV)); camera.updateProjectionMatrix(); bloom.resolution.set(w / 2, h / 2); dustU.uPx.value = DPR; layout();
+  camera.aspect = w / h; fovBase = (w / h < .8 ? 52 : MOB ? 46 : (w / h > STILL_ASPECT ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(STILL_FOV / 2)) * STILL_ASPECT / (w / h))) : STILL_FOV)); camera.fov = fovBase * camFovS; camera.updateProjectionMatrix(); bloom.resolution.set(w / 2, h / 2); dustU.uPx.value = DPR; layout();
 }
 addEventListener('resize', resize);
 
@@ -689,7 +875,7 @@ function buildIndex() {
 let state = { apps: [], priv: [], unlocked: false };
 function rebuild() {
   list = state.apps.slice().reverse().concat(state.unlocked ? state.priv.map(a => Object.assign({}, a, { slug: null, tag: 'Private' })) : []);
-  N = list.length; buildTiles(list); buildIndex(); layout(); prevStage = ''; prevH = -1;
+  N = list.length; buildTiles(list); solvePresent(); buildIndex(); layout(); prevStage = ''; prevH = -1;
   if (lenis) lenis.resize(); ScrollTrigger.refresh();
 }
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -698,7 +884,7 @@ Promise.all([Designs.data(), hdr]).then(([d]) => {
   state = d; Designs.lock($('lock'), state, rebuild); rebuild(); resize();
   gsap.registerPlugin(ScrollTrigger);
   if (!RM) { lenis = new Lenis({ lerp: .085, wheelMultiplier: .9, smoothWheel: true, syncTouch: false }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((tm) => lenis.raf(tm * 1000)); gsap.ticker.lagSmoothing(0); }
-  ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: (st) => { if (!DBG) PT = (st.scroll() / CH()); $('bar').style.transform = 'scaleX(' + st.progress.toFixed(4) + ')'; } });
+  ScrollTrigger.create({ trigger: story, start: 'top top', end: 'bottom bottom', onUpdate: (st) => { if (!DBG) PT = (st.scroll() / CH()); $('bar').style.transform = 'scaleX(' + st.progress.toFixed(4) + ')'; $('caret').style.transform = 'translateX(' + (st.progress * $('ticks').offsetWidth).toFixed(1) + 'px)'; } });
   // settle on the nearest "shown" moment when scrolling stops
   let idle = null; const settle = () => { if (!lenis || P < .2) return; const c = PT - 1; if (c < 0 || PT > N + 1) return; const i = Math.round(c - .95); const tgt = 1 + Math.max(0, Math.min(N - 1, i)) + .95; if (Math.abs(tgt - PT) > .02 && Math.abs(tgt - PT) < .45) lenis.scrollTo(scrollFor(tgt), { duration: 1.1 }); };
   addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(settle, 220); }, { passive: true });
@@ -707,10 +893,12 @@ Promise.all([Designs.data(), hdr]).then(([d]) => {
   gsap.ticker.add(frame);
   gsap.to('#veil', { opacity: 0, duration: 1.4, ease: 'power2.inOut', delay: .2, onComplete: () => $('veil').remove() });
   // hero entrance: the title rises out of its mask as the veil lifts, the lead clears from a soft blur, then the action and top label
-  if (RM) gsap.from('.hero .big, .hero .sub, .hero .cta, .top', { opacity: 0, duration: .6, ease: 'none', delay: .4 });
+  if (RM) gsap.from('.hero .spec, .hero .big, .hero .dim, .hero .sub, .hero .cta, .top', { opacity: 0, duration: .6, ease: 'none', delay: .4 });
   else {
     stageAnim = gsap.timeline({ delay: .55 })
       .fromTo('.hero .big b', { yPercent: 112 }, { yPercent: 0, duration: 1.5, ease: 'expo.out', stagger: .12 }, 0)
+      .fromTo('.hero .spec', { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 1, ease: 'power3.out' }, .2)
+      .fromTo('.hero .dim', { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, transformOrigin: '0 50%', duration: 1.4, ease: 'expo.out' }, .35)
       .fromTo('.hero .sub', { opacity: 0, y: 16, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.1, ease: 'power3.out', clearProps: 'filter' }, .45)
       .fromTo('.hero .cta', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, .6);
     gsap.fromTo('.top', { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out', delay: .95 });
