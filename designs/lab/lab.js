@@ -25,10 +25,35 @@ if (!(() => { try { return !!document.createElement('canvas').getContext('webgl2
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 let DPR = Math.min(MOB ? 1.5 : 2, devicePixelRatio || 1);
 renderer.setPixelRatio(DPR);
-renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = .95;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Neutral tone mapping keeps a high-key white white (AgX greys it) while still rolling highlights off softly
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .78;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // r18x PCF honours shadow.radius: one soft, wide-penumbra contact shadow
 const scene = new THREE.Scene();
-const BG = new THREE.Color('#e6e7e6'); scene.background = BG;
+const BG = new THREE.Color('#e9eaea'); scene.background = BG;   // a pale neutral studio grey-white, never blue
+// The studio the materials see: a photo studio built from light, then pre-filtered (PMREM) into the reflection map.
+// A soft mid-grey cove with one huge overhead softbox, two tall strip boxes behind the subject for crisp edge lines on the
+// clear shells, a big frontal scrim, one faintly cool fill and two black flags so glass edges read dark against light.
+// The studio HDRI, when it arrives, is mixed in faintly as the room's ambient texture so reflections are not too clean.
+function studioEnv(hdrTex) {
+  const s = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(14, 8, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(.36, .365, .37), side: THREE.BackSide }));
+  room.position.y = 2.5; s.add(room);
+  if (hdrTex) { hdrTex.mapping = THREE.EquirectangularReflectionMapping; s.background = hdrTex; s.backgroundIntensity = .32; room.material.transparent = true; room.material.opacity = .72; }
+  const floorC = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(.55, .55, .55) })); floorC.position.y = -1.2; s.add(floorC);
+  const panel = (w, h, rgb, pos, look) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(...rgb), side: THREE.DoubleSide })); m.position.set(...pos); m.lookAt(...look); s.add(m); return m; };
+  panel(5.2, 3.6, [9, 9, 9], [0, 6.2, .4], [0, 0, .4]);               // the broad overhead key softbox
+  panel(.55, 4.6, [9.5, 9.6, 9.9], [-3.4, 2.4, -3.2], [0, 1.2, 0]);   // strip box, back left (edge line)
+  panel(.55, 4.6, [8.8, 9.1, 9.7], [3.6, 2.4, -2.8], [0, 1.2, 0]);    // strip box, back right, faintly cool
+  panel(4.6, 2.6, [3.4, 3.4, 3.35], [-.6, 2.2, 5.6], [0, 1.2, 0]);     // big frontal scrim
+  panel(2.4, 2.8, [2.3, 2.55, 2.9], [5.6, 1.8, 1.6], [0, 1.2, 0]);     // the cool fill, camera right
+  panel(2.4, 3.6, [.02, .02, .022], [-5.8, 1.6, 1.4], [0, 1.2, 0]);    // black flag, left
+  panel(3.2, 1.2, [.03, .03, .03], [1.4, .1, -5.6], [0, 1.2, 0]);      // low black flag behind: a dark band in the shells' lower edges
+  const pm = new THREE.PMREMGenerator(renderer); const rt = pm.fromScene(s, .035); pm.dispose();
+  s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  return rt.texture;
+}
+scene.environment = studioEnv(null); scene.environmentIntensity = .62;
+const envReady = new HDRLoader().loadAsync('assets/studio.hdr').then((tx) => { const old = scene.environment; scene.environment = studioEnv(tx); scene.environmentIntensity = .62; old.dispose(); tx.dispose(); }).catch(() => {});
 const camera = new THREE.PerspectiveCamera(MOB ? 46 : 34, innerWidth / innerHeight, 0.05, 60);
 
 // ---------------------------------------------------------------- materials (PBR, with the studio HDRI for reflections)
@@ -277,42 +302,103 @@ function setWord(t) {
   x.fillStyle = 'rgba(20,22,24,.055)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 1024, 270); wordTex.needsUpdate = true;
 }
 
-// ---------------------------------------------------------------- the project tiles: printed face, frosted glass slab, coloured back plate
+// ---------------------------------------------------------------- the project tiles: machined titanium frame, frosted polycarbonate, printed face
+// Each tile is a small precision object: a chamfered brushed-titanium frame held by two hex-socket fasteners, a frosted
+// polycarbonate pane with real thickness and a glossy front (Fresnel reflections of the softboxes), the app's name and number
+// printed on it in Geist / Geist Mono with a fine millimetre scale, and the app's colour only as one small mark.
 const TW = .40, TH = .26, TT = .016, RR = 1.22, SH = .70;
-const glassMat = new THREE.MeshPhysicalMaterial({ color: '#f6f7f7', transmission: MOB ? 0 : .78, opacity: MOB ? .9 : 1, transparent: MOB, roughness: 1, roughnessMap: glassR, clearcoatRoughnessMap: glassR, thickness: .02, ior: 1.46, clearcoat: .7, clearcoatRoughness: .25, specularIntensity: .9 });
+const TB = .0095;                                    // frame border width
+const TIW = TW - 2 * TB, TIH = TH - 2 * TB;          // the pane's visible opening
+// brushed-metal roughness, drawn once: fine directional streaks (green channel is what roughnessMap reads)
+const brushTex = (() => {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = 'rgb(120,120,120)'; x.fillRect(0, 0, 1024, 128);
+  for (let k = 0; k < 2600; k++) { const v = 85 + Math.random() * 80 | 0; x.fillStyle = `rgba(${v},${v},${v},.55)`; x.fillRect(Math.random() * 1024 - 200, Math.random() * 128, 80 + Math.random() * 600, Math.random() < .2 ? 1.5 : .7); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+})();
+const TM = {
+  titanium: new THREE.MeshPhysicalMaterial({ name: 'tile_titanium', color: '#8f9296', metalness: 1, roughness: .48, roughnessMap: brushTex, anisotropy: .8, anisotropyRotation: 0 }),
+  alu: new THREE.MeshPhysicalMaterial({ name: 'rack_aluminium', color: '#cdd0d3', metalness: 1, roughness: .6, roughnessMap: brushTex, anisotropy: .7 }),
+  graphite: new THREE.MeshPhysicalMaterial({ name: 'graphite', color: '#1c1e21', metalness: .35, roughness: .48 }),
+  chrome: new THREE.MeshPhysicalMaterial({ name: 'fastener_chrome', color: '#eceef0', metalness: 1, roughness: .1 }),
+  back: new THREE.MeshPhysicalMaterial({ name: 'tile_back', color: '#e3e5e7', roughness: .62, metalness: 0, sheen: .12, sheenColor: new THREE.Color('#ffffff') }),
+  // optical polycarbonate (ior 1.585): a frosted pane with a glossy hard-coat on the front and a faint cool body tint
+  pane: new THREE.MeshPhysicalMaterial(MOB
+    ? { name: 'tile_polycarbonate', color: '#e7eaec', transparent: true, opacity: .86, roughness: .34, clearcoat: 1, clearcoatRoughness: .05, specularIntensity: 1 }
+    : { name: 'tile_polycarbonate', color: '#ffffff', transmission: 1, roughness: .42, thickness: .009, ior: 1.585, attenuationColor: new THREE.Color('#aeb7bf'), attenuationDistance: .03, clearcoat: .6, clearcoatRoughness: .04, specularIntensity: .9 }),
+};
+const glassMat = TM.pane;   // (old name, kept for anything that still refers to it)
+// shared tile geometry (built once for every tile)
+const TG = (() => {
+  const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+  const outer = rr(TW, TH, .009); const hole = rr(TIW, TIH, .0035); outer.holes.push(new THREE.Path(hole.getPoints(6)));
+  const ch = .0009, frame = new THREE.ExtrudeGeometry(outer, { depth: TT - 2 * ch, bevelEnabled: true, bevelThickness: ch, bevelSize: ch, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, -(TT - 2 * ch) / 2);
+  // planar uv along x so the brushing runs the long way
+  { const p = frame.attributes.position, uv = frame.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) * 2.2 + p.getZ(i) * 3, p.getY(i) * 2.2); }
+  const head = new THREE.LatheGeometry([[0, 0], [.0029, 0], [.0031, .0003], [.0031, .0009], [.0026, .0014], [0, .0015]].map(([a, b]) => new THREE.Vector2(a, b)), 24).rotateX(Math.PI / 2);
+  const socket = new THREE.CylinderGeometry(.00125, .00125, .0004, 6).rotateX(Math.PI / 2);
+  return {
+    frame, head, socket,
+    pane: new RoundedBoxGeometry(TIW + .003, TIH + .003, .009, 2, .0015),
+    back: new RoundedBoxGeometry(TIW + .003, TIH + .003, .0018, 1, .0008),
+    face: new THREE.PlaneGeometry(TIW, TIH),
+  };
+})();
+const FZ = { face: .0065, pane: .0015, back: -.0058 };   // resting depth of each layer (frame front face sits at +TT/2)
 const rack = new THREE.Group; scene.add(rack);
 let tiles = [];
-function tileFace(a, m) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 666; const x = c.getContext('2d');
-  const col = m ? m.c : '#6a6e72', glyph = m ? m.g : (a.name || '?').slice(0, 1);
-  x.fillStyle = col; const r = 26, X = 830, Y = 64, S = 130; x.beginPath(); x.roundRect(X, Y, S, S, r); x.fill();
-  x.fillStyle = '#fff'; x.font = '700 82px Geist,-apple-system,Helvetica,Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(glyph, X + S / 2, Y + S / 2 + 4);
-  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = '#16171a';
-  let fs = 78; const name = (a.name || '').toUpperCase(); x.font = `620 ${fs}px Geist,-apple-system,Helvetica,Arial,sans-serif`;
-  while (x.measureText(name).width > 880 && fs > 40) { fs -= 4; x.font = `620 ${fs}px Geist,-apple-system,Helvetica,Arial,sans-serif`; }
-  x.fillText(name, 64, 540);
-  x.fillStyle = col; x.fillRect(64, 578, 46, 6);
-  x.fillStyle = '#6d7175'; x.font = '650 30px Geist,-apple-system,Helvetica,Arial,sans-serif'; x.fillText((a.tag || (m ? m.town : 'Private')).toUpperCase().split('').join(String.fromCharCode(8202)), 126, 590);
-  x.fillStyle = '#9a9ea2'; x.font = '600 26px "Geist Mono",ui-monospace,Menlo,monospace'; x.fillText(String(a.__i + 1).padStart(2, '0'), 64, 110);
+function tileFace(a, m, n = 0) {
+  const W = 1024, H = Math.round(1024 * TIH / TIW), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const col = m ? m.c : '#6a6e72', glyph = m ? m.g : (a.name || '?').slice(0, 1), INK = '#16181b', MID = '#5d6268', FAINT = 'rgba(36,40,44,.42)';
+  const SANS = 'Geist,-apple-system,"Helvetica Neue",Arial,sans-serif', MONO = '"Geist Mono",ui-monospace,Menlo,monospace';
+  const mm = W / (TIW * 1000), L = 54;                     // pixels per millimetre, left margin
+  const ls = (v) => { try { x.letterSpacing = v; } catch (e) {} };
+  // a fine millimetre scale along the top edge: 1 mm ticks, longer every 10 mm, numbered every 50 mm
+  x.fillStyle = FAINT; x.font = `500 15px ${MONO}`; x.textBaseline = 'top'; x.textAlign = 'center';
+  for (let k = 0; k * mm < W - 20; k++) { const px = 20 + k * mm, h = k % 10 === 0 ? 16 : k % 5 === 0 ? 10 : 6; x.fillRect(Math.round(px), 0, 1, h); if (k % 50 === 0 && k) x.fillText(String(k), px, 20); }
+  // number, module code
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; ls('1px');
+  x.fillStyle = INK; x.font = `500 34px ${MONO}`; const no = String(a.__i + 1).padStart(2, '0'); x.fillText(no, L, 104);
+  x.fillStyle = MID; x.font = `500 21px ${MONO}`; ls('2px');
+  x.fillText((n ? '/ ' + String(n).padStart(2, '0') : '') + '   MOD-' + no + '·TIF', L + x.measureText(no).width + 64, 102);
+  // the app's colour: one small rounded mark with its glyph, top right
+  const S = 62, X = W - L - S, Y = 56; ls('0px');
+  x.fillStyle = col; x.beginPath(); x.roundRect(X, Y, S, S, 12); x.fill();
+  x.fillStyle = '#fff'; x.font = `650 34px ${SANS}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(glyph, X + S / 2, Y + S / 2 + 2);
+  // name: large, tight, graphite ink
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = INK;
+  const name = (a.name || '').toUpperCase(); let fs = 80; ls('-1.5px'); x.font = `600 ${fs}px ${SANS}`;
+  while (x.measureText(name).width > W - 2 * L && fs > 38) { fs -= 3; x.font = `600 ${fs}px ${SANS}`; }
+  x.fillText(name, L - 3, H - 128);
+  // tag line with a short colour bar, and the part's dimensions at the right
+  x.fillStyle = col; x.fillRect(L, H - 92, 30, 4);
+  x.fillStyle = MID; x.font = `500 22px ${MONO}`; ls('3px'); x.fillText((a.tag || (m ? m.town : 'Private')).toUpperCase(), L + 46, H - 84);
+  x.textAlign = 'right'; x.fillStyle = MID; x.font = `500 17px ${MONO}`; ls('2px'); x.fillText(`${Math.round(TW * 1000)} × ${Math.round(TH * 1000)} × ${Math.round(TT * 1000)} MM`, W - L, H - 84);
+  // the glazing gasket: a thin dark seal where the pane meets the frame's inner lip
+  x.strokeStyle = 'rgba(18,20,22,.55)'; x.lineWidth = 5; x.beginPath(); x.roundRect(2.5, 2.5, W - 5, H - 5, 9); x.stroke();
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1.5; x.beginPath(); x.roundRect(6, 6, W - 12, H - 12, 7); x.stroke();
+  // a hairline datum with end ticks, bottom
+  x.fillStyle = FAINT; x.fillRect(L, H - 52, W - 2 * L, 1); x.fillRect(L, H - 60, 1, 17); x.fillRect(W - L - 1, H - 60, 1, 17);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function buildTiles(list) {
-  tiles.forEach(t => { t.group.removeFromParent(); }); tiles = [];
+  tiles.forEach(t => { t.group.removeFromParent(); t.L.face.material.map.dispose(); t.L.face.material.dispose(); }); tiles = [];
   rack.clear();
   const n = Math.max(1, list.length);
   const span = THREE.MathUtils.degToRad(150), step = n > 1 ? span / (n - 1) : 0;
-  // the curved steel shelf behind the arm
+  // the curved brushed-aluminium shelf behind the arm, with a graphite slot
   const a0 = Math.PI - span / 2 - .16, a1 = Math.PI + span / 2 + .16;
   const shelfShape = new THREE.Shape(); const ri = RR - .07, ro = RR + .07;
   for (let k = 0; k <= 48; k++) { const a = a0 + (a1 - a0) * k / 48; shelfShape[k ? 'lineTo' : 'moveTo'](Math.sin(a) * ro, Math.cos(a) * ro); }
   for (let k = 48; k >= 0; k--) { const a = a0 + (a1 - a0) * k / 48; shelfShape.lineTo(Math.sin(a) * ri, Math.cos(a) * ri); }
-  const shelfGeo = new THREE.ExtrudeGeometry(shelfShape, { depth: .05, bevelEnabled: true, bevelThickness: .008, bevelSize: .008, bevelSegments: 3, curveSegments: 4 }).rotateX(Math.PI / 2);
-  const shelf = new THREE.Mesh(shelfGeo, M.steel); shelf.userData.static = true; shelf.position.set(BASE.x, SH, BASE.z); shelf.castShadow = shelf.receiveShadow = true; rack.add(shelf);
+  const shelfGeo = new THREE.ExtrudeGeometry(shelfShape, { depth: .05, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 1, curveSegments: 4 }).rotateX(Math.PI / 2);
+  { const p = shelfGeo.attributes.position, uv = shelfGeo.attributes.uv; for (let i = 0; i < p.count; i++) { const ang = Math.atan2(p.getX(i), p.getZ(i)); uv.setXY(i, ang * 1.4, p.getY(i) * 3 + Math.hypot(p.getX(i), p.getZ(i)) * 3); } }
+  const shelf = new THREE.Mesh(shelfGeo, TM.alu); shelf.userData.static = true; shelf.position.set(BASE.x, SH, BASE.z); shelf.castShadow = shelf.receiveShadow = true; rack.add(shelf);
   const slotGeo = new THREE.ExtrudeGeometry(shelfShape, { depth: .006, bevelEnabled: false }).rotateX(Math.PI / 2).scale(1, 1, 1);
-  const slot = new THREE.Mesh(slotGeo, M.black); slot.position.set(BASE.x, SH + .014, BASE.z); slot.scale.set(1, 1, 1); rack.add(slot);
+  const slot = new THREE.Mesh(slotGeo, TM.graphite); slot.position.set(BASE.x, SH + .014, BASE.z); slot.scale.set(1, 1, 1); rack.add(slot);
   for (const a of [a0 + .05, a1 - .05, Math.PI]) { // legs
-    const leg = new THREE.Mesh(cylZ(.018, SH).rotateX(Math.PI / 2), M.steel); leg.userData.static = true; leg.position.set(BASE.x + Math.sin(a) * RR, SH / 2 - .03, BASE.z + Math.cos(a) * RR); leg.castShadow = true; rack.add(leg);
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, .012, 32), M.black); foot.position.set(leg.position.x, .006, leg.position.z); rack.add(foot);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, SH, 32), TM.alu); leg.userData.static = true; leg.position.set(BASE.x + Math.sin(a) * RR, SH / 2 - .03, BASE.z + Math.cos(a) * RR); leg.castShadow = true; rack.add(leg);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(.042, .046, .01, 32), TM.graphite); foot.position.set(leg.position.x, .005, leg.position.z); rack.add(foot);
   }
   list.forEach((a, i) => {
     a.__i = i; const m = a.slug && Designs.meta[a.slug];
@@ -320,16 +406,19 @@ function buildTiles(list) {
     const pos = new THREE.Vector3(BASE.x + Math.sin(ang) * RR, SH + TH / 2 - .006, BASE.z + Math.cos(ang) * RR);
     const group = new THREE.Group; group.position.copy(pos); group.rotation.y = ang + Math.PI; // face the arm
     const L = {};
-    L.glass = new THREE.Mesh(new RoundedBoxGeometry(TW, TH, TT * .7, 4, .006), glassMat); group.add(L.glass);
-    const back = new THREE.MeshPhysicalMaterial({ color: m ? m.c : '#7a7e82', roughness: .5, metalness: 0, transparent: true, opacity: .9 });
-    L.back = new THREE.Mesh(new RoundedBoxGeometry(TW * .97, TH * .95, .003, 2, .002), back); L.back.position.z = -TT * .45; group.add(L.back);
+    L.glass = new THREE.Mesh(TG.pane, TM.pane); L.glass.position.z = FZ.pane; group.add(L.glass);
+    L.back = new THREE.Mesh(TG.back, TM.back); L.back.position.z = FZ.back; group.add(L.back);
     L.frame = new THREE.Group; group.add(L.frame);
-    for (const [w, h, x, y] of [[TW + .006, .007, 0, TH / 2], [TW + .006, .007, 0, -TH / 2], [.007, TH, -TW / 2, 0], [.007, TH, TW / 2, 0]]) {
-      const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, TT + .002, 2, .002), M.steel); b.position.set(x, y, 0); b.castShadow = true; L.frame.add(b);
+    L.frame.add(new THREE.Mesh(TG.frame, TM.titanium));
+    for (const [sx, sy] of [[-1, 1], [1, -1]]) { // two hex-socket fasteners on the frame's front face, diagonal corners
+      const fx = sx * (TW / 2 - TB / 2), fy = sy * (TH / 2 - TB / 2);
+      const h = new THREE.Mesh(TG.head, TM.chrome); h.position.set(fx, fy, TT / 2 - .0002); L.frame.add(h);
+      const k = new THREE.Mesh(TG.socket, TM.graphite); k.position.set(fx, fy, TT / 2 + .0013); k.rotation.z = i * .7 + sx; L.frame.add(k);
     }
-    L.face = new THREE.Mesh(new THREE.PlaneGeometry(TW * .96, TH * .94), new THREE.MeshPhysicalMaterial({ map: tileFace(a, m), transparent: true, roughness: .4, clearcoat: .5 }));
-    L.face.position.z = TT * .5 + .0015; group.add(L.face);
+    L.face = new THREE.Mesh(TG.face, new THREE.MeshPhysicalMaterial({ map: tileFace(a, m, list.length), transparent: true, roughness: .5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }));
+    L.face.position.z = FZ.face; group.add(L.face);
     group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    L.glass.castShadow = false; L.face.castShadow = false;   // light passes the pane: the frame and back plate cast the tile's shadow
     rack.add(group);
     tiles.push({ a, group, L, home: { pos: pos.clone(), rotY: group.rotation.y }, ang, grip: pos.clone().add(new THREE.Vector3(0, TH / 2 - .014, 0)) });
   });
@@ -340,57 +429,61 @@ function buildTiles(list) {
   rack.traverse(o => { if (o.userData.static) o.castShadow = false; });
   robot.children.forEach(o => { if (o.isMesh) o.castShadow = false; });
 }
-function explodeTile(t, e, normalScale = 1) { // layers apart along the tile's normal
-  t.L.face.position.z = TT * .5 + .0015 + e * .16 * normalScale;
-  t.L.glass.position.z = e * .07 * normalScale;
-  t.L.back.position.z = -TT * .45 - e * .07 * normalScale;
+function explodeTile(t, e, normalScale = 1) { // layers apart along the tile's normal, like an assembly drawing
+  t.L.face.position.z = FZ.face + e * .16 * normalScale;
+  t.L.glass.position.z = FZ.pane + e * .07 * normalScale;
+  t.L.back.position.z = FZ.back - e * .07 * normalScale;
   t.L.frame.position.z = -e * .13 * normalScale; t.L.frame.scale.setScalar(1 + e * .06);
 }
 
 // ---------------------------------------------------------------- lights
-const key = new THREE.DirectionalLight('#fff4e8', 2.3); key.position.set(-2.6, 4.2, 2.2); key.castShadow = true;
-key.shadow.mapSize.set(MOB ? 1024 : 2048, MOB ? 1024 : 2048); key.shadow.camera.left = -2.6; key.shadow.camera.right = 2.6; key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -2.6; key.shadow.radius = 6; key.shadow.bias = -.0004; key.shadow.normalBias = .02;
-key.target.position.set(0, .6, -1); scene.add(key, key.target);
-const rim = new THREE.DirectionalLight('#eef3ff', .55); rim.position.set(3, 2.5, -3.5); scene.add(rim);
-const toolLight = new THREE.PointLight('#ff7a2a', 0, 1.2, 2); scene.add(toolLight);   // the gripper's glow, brighter when it moves
+// Product-photography lighting. The shape of every highlight comes from the studio environment's softboxes (above);
+// these lights add the direct component: one broad overhead key (the only shadow caster, soft and wide), a faintly cool
+// fill from camera right, and a crisp back rim that draws bright edge lines along the clear shells and the tile frames.
+const key = new THREE.DirectionalLight('#fffcf7', 1.9); key.position.set(-.7, 5.6, 1.2); key.castShadow = true;
+key.shadow.mapSize.set(MOB ? 1024 : 2048, MOB ? 1024 : 2048); key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4; key.shadow.camera.top = 2.4; key.shadow.camera.bottom = -2.4;
+key.shadow.camera.near = 2; key.shadow.camera.far = 9; key.shadow.radius = MOB ? 4 : 7; key.shadow.blurSamples = 12; key.shadow.bias = -.0003; key.shadow.normalBias = .018;
+key.target.position.set(0, .5, -.8); scene.add(key, key.target);
+const fill = new THREE.DirectionalLight('#e6eef6', .42); fill.position.set(3.4, 1.6, 3.2); fill.target.position.set(0, .8, -.8); scene.add(fill, fill.target);   // icy, very low
+const rim = new THREE.DirectionalLight('#f4f8ff', 1.35); rim.position.set(2.6, 3.0, -4.2); rim.target.position.set(0, .9, -.6); scene.add(rim, rim.target);
+const rimL = new THREE.DirectionalLight('#ffffff', .7); rimL.position.set(-3.2, 2.2, -3.6); rimL.target.position.set(0, .9, -.6); scene.add(rimL, rimL.target);
+// the gripper's faint warm spill while it moves: the frame loop drives its intensity, the colour is scaled way down so the
+// inverse-square near field never paints an orange hotspot on the tile it is holding
+const toolLight = new THREE.PointLight(new THREE.Color('#ff7a2a').multiplyScalar(.05), 0, .6, 2); scene.add(toolLight);
 
-// ---------------------------------------------------------------- dust in the light (procedural, drifts and shies away from the pointer)
-const DN = MOB ? 260 : 700, dpos = new Float32Array(DN * 3), dseed = new Float32Array(DN);
-for (let i = 0; i < DN; i++) { dpos[i * 3] = (Math.random() - .5) * 5; dpos[i * 3 + 1] = Math.random() * 3; dpos[i * 3 + 2] = -2.6 + Math.random() * 4; dseed[i] = Math.random(); }
-const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3)); dgeo.setAttribute('seed', new THREE.BufferAttribute(dseed, 1));
-const dustU = { uTime: { value: 0 }, uPtr: { value: new THREE.Vector3(0, 1, 0) }, uPx: { value: DPR } };
-const dust = new THREE.Points(dgeo, new THREE.ShaderMaterial({
-  uniforms: dustU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  vertexShader: `uniform float uTime; uniform vec3 uPtr; uniform float uPx; attribute float seed; varying float vA;
-    void main(){ vec3 p = position; float t = uTime*(.04+seed*.05);
-      p.x += sin(t*2.+seed*40.)*.25; p.y = mod(p.y + t*.6, 3.); p.z += cos(t*1.7+seed*20.)*.2;
-      vec3 d = p - uPtr; float k = exp(-dot(d,d)*6.); p += normalize(d+1e-4)*k*.25;
-      vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
-      gl_PointSize = (1.2+seed*2.2)*uPx*(3./-mv.z); vA = (.25+.5*seed)*smoothstep(0.,.4,p.y)*smoothstep(3.,2.4,p.y); }`,
-  fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(vec3(1.,.97,.92), vA*smoothstep(.5,.0,d)*.5); }`,
-}));
-scene.add(dust);
+// ---------------------------------------------------------------- dust in the light (removed: the studio is clean air; stubs keep the old hooks harmless)
+const dustU = { uTime: { value: 0 }, uPtr: { value: new THREE.Vector3() }, uPx: { value: DPR } };
+const dust = new THREE.Group(); dust.visible = false;
 
 // ---------------------------------------------------------------- post: bloom and depth of field
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: MOB ? 0 : 4, type: THREE.HalfFloatType }));
 const ao = new N8AOPass(scene, camera, innerWidth, innerHeight);
-Object.assign(ao.configuration, { aoRadius: .35, distanceFalloff: .6, intensity: 2.2, aoSamples: MOB ? 8 : 16, denoiseSamples: MOB ? 4 : 8, halfRes: MOB, gammaCorrection: false, color: new THREE.Color('#1a1612') });
+// contact-scale ambient occlusion: tight radius so seams, fasteners and the base read as machined, graphite not brown
+Object.assign(ao.configuration, { aoRadius: .22, distanceFalloff: .45, intensity: 2.4, aoSamples: MOB ? 8 : 16, denoiseSamples: MOB ? 4 : 8, denoiseRadius: 10, halfRes: MOB, gammaCorrection: false, color: new THREE.Color('#121417') });
 composer.addPass(ao);
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .45, 6.5); composer.addPass(bloom);
-const bokeh = new BokehPass(scene, camera, { focus: 3.2, aperture: .0016, maxblur: .006 }); bokeh.enabled = !MOB; composer.addPass(bokeh);
+// bloom only softens true specular peaks (threshold well above paper white); no halos on the UI or the backdrop
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .07, .28, 7); composer.addPass(bloom);
+const bokeh = new BokehPass(scene, camera, { focus: 3.2, aperture: .0011, maxblur: .0045 }); bokeh.enabled = !MOB; composer.addPass(bokeh);
 composer.addPass(new OutputPass());
+// the print grade: neutral whites, graphite (not black, not blue) shadows, a whisper of cool in the top highlights,
+// gentle filmic toe and shoulder, a soft optical falloff at the corners and fine animated grain
 const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uCA: { value: MOB ? 0 : .0011 } },
+  uniforms: { tDiffuse: { value: null }, uCA: { value: MOB ? 0 : .0007 }, uTime: { value: 0 }, uGrain: { value: MOB ? .012 : .016 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uCA; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uCA, uTime, uGrain; varying vec2 vUv;
+    float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
     void main(){ vec2 d = vUv - .5; float r2 = dot(d,d);
       vec3 c = vec3(texture2D(tDiffuse, vUv - d*uCA*r2*8.).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv + d*uCA*r2*8.).b);
       float l = dot(c, vec3(.2126,.7152,.0722));
-      c = mix(vec3(l), c, .94);                                    // a touch less saturated, like a print
-      c = c + (c - .5) * .06 * (1. - abs(c - .5) * 2.);              // gentle S-curve
-      c += vec3(.012,.004,-.01) * smoothstep(.5,1.,l) + vec3(-.006,0.,.008) * (1.-smoothstep(0.,.45,l));  // warm highlights, cool shadows
+      c = mix(vec3(l), c, .9);                                                 // restrained saturation: a printed photograph
+      c = c + (c - .5) * .09 * (1. - abs(c - .5) * 2.);                         // gentle S-curve
+      c = mix(vec3(.035,.038,.042), vec3(1.), c);                               // lift the toe: shadows are graphite, never crushed
+      c += vec3(-.004,.0,.007) * smoothstep(.62,1.,l);                          // faint icy cast only in the brightest highlights
+      c *= 1. - .07 * smoothstep(.12,.5,r2);                                    // soft lens falloff
+      c += (h(gl_FragCoord.xy + fract(uTime) * 917.) - .5) * uGrain * (1. - .5 * l);   // fine grain, quieter in the whites
       gl_FragColor = vec4(clamp(c,0.,1.), 1.); }`,
 });
+{ const r = grade.render.bind(grade); grade.render = (...a) => { grade.uniforms.uTime.value = performance.now() / 1000; r(...a); }; }
 composer.addPass(grade);
 const smaa = new SMAAPass(); composer.addPass(smaa);
 
@@ -692,8 +785,7 @@ function rebuild() {
   N = list.length; buildTiles(list); buildIndex(); layout(); prevStage = ''; prevH = -1;
   if (lenis) lenis.resize(); ScrollTrigger.refresh();
 }
-const pmrem = new THREE.PMREMGenerator(renderer);
-const hdr = new HDRLoader().loadAsync('assets/studio.hdr').then((tx) => { const env = pmrem.fromEquirectangular(tx).texture; scene.environment = env; scene.environmentIntensity = .58; tx.dispose(); }).catch(() => {});
+const hdr = envReady;   // the studio environment (built in "renderer, scene, camera")
 Promise.all([Designs.data(), hdr]).then(([d]) => {
   state = d; Designs.lock($('lock'), state, rebuild); rebuild(); resize();
   gsap.registerPlugin(ScrollTrigger);

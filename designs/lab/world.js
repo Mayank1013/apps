@@ -1,7 +1,8 @@
-// The world around the Lab: a calm, minimal solarpunk hall.
-// White sculpted rib arches receding into a daylit tunnel, thin warm light strips, a pale polished
-// stone floor with soft skylight patches, and a few restrained plants (ferns, small palms, hanging
-// greenery, one slender tree). Everything is procedural. All objects except the floor use standard
+// The world around the Lab: a calm, high-key research studio with a quiet solarpunk memory.
+// White sculpted rib arches receding into a daylit opening, each carrying a diffused linear light that reads
+// as a studio strip softbox, a pale polished concrete floor with fine precise seams and soft reflections of
+// those strips, and a few quiet sage plants (low ferns, one small palm, one slender tree). White, silver and
+// graphite; the space stays empty so nothing competes with the arm. Everything is procedural. All objects except the floor use standard
 // Three.js materials and merged BufferGeometry, so they export cleanly to glTF for Blender.
 //
 // buildWorld(THREE, scene, { MOB, BASE, RR, floorU }) -> { floor, objects, floorU, update(t) }
@@ -47,13 +48,14 @@ export function buildWorld(THREE, scene, opts) {
 
   // ------------------------------------------------------------ materials (standard, export-friendly)
   const mat = {
-    plaster: new THREE.MeshStandardMaterial({ name: 'hall_plaster', color: '#eceae5', roughness: .72, metalness: 0, envMapIntensity: 1.25 }),
-    rib: new THREE.MeshPhysicalMaterial({ name: 'hall_rib', color: '#f4f3ef', roughness: .4, clearcoat: .3, clearcoatRoughness: .3, metalness: 0, envMapIntensity: 1.3 }),
-    strip: new THREE.MeshStandardMaterial({ name: 'hall_light_strip', color: '#f6f3ec', emissive: '#fff0dc', emissiveIntensity: 2.6, roughness: .5 }),
-    planter: new THREE.MeshPhysicalMaterial({ name: 'planter_white', color: '#f1f0ec', roughness: .4, clearcoat: .35, clearcoatRoughness: .3, metalness: 0 }),
-    soil: new THREE.MeshStandardMaterial({ name: 'soil', color: '#3b342d', roughness: 1 }),
-    bark: new THREE.MeshStandardMaterial({ name: 'bark', color: '#857b6d', roughness: .85 }),
-    stem: new THREE.MeshStandardMaterial({ name: 'palm_stem', color: '#6a7150', roughness: .7 }),
+    plaster: new THREE.MeshStandardMaterial({ name: 'hall_plaster', color: '#dadbdb', roughness: .8, metalness: 0, envMapIntensity: .6 }),
+    rib: new THREE.MeshPhysicalMaterial({ name: 'hall_rib', color: '#e5e6e6', roughness: .34, clearcoat: .35, clearcoatRoughness: .22, metalness: 0, envMapIntensity: .8 }),
+    strip: new THREE.MeshStandardMaterial({ name: 'hall_light_strip', color: '#f4f6f7', emissive: '#f7f9fb', emissiveIntensity: 2.2, roughness: .6 }),
+    stripHousing: new THREE.MeshPhysicalMaterial({ name: 'strip_housing_aluminium', color: '#c9ccce', metalness: 1, roughness: .38 }),
+    planter: new THREE.MeshPhysicalMaterial({ name: 'planter_white', color: '#eaebeb', roughness: .5, clearcoat: .12, clearcoatRoughness: .35, metalness: 0 }),
+    soil: new THREE.MeshStandardMaterial({ name: 'soil_graphite_gravel', color: '#2c2d2e', roughness: 1 }),
+    bark: new THREE.MeshStandardMaterial({ name: 'bark', color: '#8a867f', roughness: .85 }),
+    stem: new THREE.MeshStandardMaterial({ name: 'palm_stem', color: '#7c8170', roughness: .7 }),
   };
 
   const arch = new THREE.Group(); arch.name = 'Hall'; scene.add(arch);
@@ -84,37 +86,39 @@ export function buildWorld(THREE, scene, opts) {
     const nrm = g.attributes.normal; if (nrm.getX(0) > 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } g.setIndex(idx); g.computeVertexNormals(); }
     add(g, mat.plaster, arch, 'TunnelSkin');
   }
-  { // the receding white ribs, each with a thin warm light strip along its underside
+  { // the receding white ribs, each with a diffused linear light (a strip softbox) set in a slim aluminium channel
     const ribGeo = new THREE.ExtrudeGeometry(frameShape(prof(-.04), prof(.3, .6)), { depth: .3, bevelEnabled: true, bevelThickness: .07, bevelSize: .055, bevelSegments: 6, curveSegments: 6 }).translate(0, 0, -.15);
     const inner = prof(.3 + .062, .58).filter(v => v.y > 1.95);   // the strip runs over the shoulders and across the ceiling
     for (let k = 0; k < NRIB; k++) {
       const z = RIB0 - k * RSTEP;
       const r = add(ribGeo, mat.rib, arch, 'Rib' + (k + 1)); r.position.z = z;
       const curve = new THREE.CatmullRomCurve3(inner.map(v => new V3(v.x, v.y, z)));
-      add(new THREE.TubeGeometry(curve, 64, .011, 6, false), mat.strip, arch, 'RibLight' + (k + 1), false, false);
+      add(new THREE.TubeGeometry(curve, 64, .021, 8, false).scale(1, 1, 1), mat.stripHousing, arch, 'RibChannel' + (k + 1), false, false);
+      const inner2 = prof(.3 + .084, .58).filter(v => v.y > 1.95), c2 = new THREE.CatmullRomCurve3(inner2.map(v => new V3(v.x, v.y, z)));
+      add(new THREE.TubeGeometry(c2, 64, .0135, 8, false), mat.strip, arch, 'RibLight' + (k + 1), false, false);
     }
   }
   { // the far opening: soft daylight with a blurred garden beyond (unlit, gently brighter than white)
     const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d');
-    const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#fdfcf8'); gr.addColorStop(.66, '#faf8f2'); gr.addColorStop(1, '#f1f0e8'); x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
+    const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#fdfdfd'); gr.addColorStop(.66, '#fafafa'); gr.addColorStop(1, '#efefee'); x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
     x.filter = 'blur(22px)';
-    for (let k = 0; k < 14; k++) { const h = 86 + rnd() * 18, l = 70 + rnd() * 10; x.fillStyle = `hsla(${h},16%,${l}%,.45)`; x.beginPath(); x.ellipse(rnd() * 512, 400 + rnd() * 90, 40 + rnd() * 70, 30 + rnd() * 60, 0, 0, 7); x.fill(); }
+    for (let k = 0; k < 10; k++) { const h = 96 + rnd() * 18, l = 76 + rnd() * 8; x.fillStyle = `hsla(${h},7%,${l}%,.4)`; x.beginPath(); x.ellipse(rnd() * 512, 400 + rnd() * 90, 40 + rnd() * 70, 30 + rnd() * 60, 0, 0, 7); x.fill(); }
     x.fillStyle = 'rgba(255,254,250,.75)'; x.fillRect(0, 0, 512, 300);
     x.filter = 'none';
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const p = prof(0); const s = new THREE.Shape(p); s.closePath();
     const g = new THREE.ShapeGeometry(s, 6); const pa = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < pa.count; i++) uv.setXY(i, (pa.getX(i) + W) / (2 * W), pa.getY(i) / 3.75);
-    const m = new THREE.MeshBasicMaterial({ name: 'daylight_opening', map: t, color: new THREE.Color(1.5, 1.48, 1.42) });
+    const m = new THREE.MeshBasicMaterial({ name: 'daylight_opening', map: t, color: new THREE.Color(1.22, 1.23, 1.24) });
     add(g.translate(0, 0, END), m, arch, 'FarOpening', false, false);
 
     // slim glazing mullions and one transom, so the light reads as a window onto a garden
     const hAt = (x) => { const ax = Math.abs(x); return ax <= W - 1.25 ? 3.75 : 2.05 + (W - ax) / 1.25 * 1.7; };
     const bars = [];
-    for (const x of [-2.2, -1.1, 0, 1.1, 2.2]) { const h = hAt(x) - .12; bars.push(new THREE.BoxGeometry(.035, h, .06).translate(x, h / 2, END + .04)); }
-    bars.push(new THREE.BoxGeometry(2 * W - .3, .035, .06).translate(0, 2.62, END + .04));
+    for (const x of [-1.45, 1.45]) { const h = hAt(x) - .12; bars.push(new THREE.BoxGeometry(.028, h, .05).translate(x, h / 2, END + .04)); }
+    bars.push(new THREE.BoxGeometry(2 * W - .3, .022, .05).translate(0, 2.9, END + .04));
     bars.push(new THREE.BoxGeometry(2 * W - .1, .06, .1).translate(0, .03, END + .05));
-    add(mergeGeos(bars), new THREE.MeshStandardMaterial({ name: 'mullion', color: '#d2d1cc', metalness: .5, roughness: .35 }), arch, 'Mullions', false, false);
+    add(mergeGeos(bars), new THREE.MeshStandardMaterial({ name: 'mullion', color: '#c4c7ca', metalness: .3, roughness: .5 }), arch, 'Mullions', false, false);
   }
 
   // ------------------------------------------------------------ foliage atlas (drawn once on canvases, colour + alpha kept separate)
@@ -124,9 +128,9 @@ export function buildWorld(THREE, scene, opts) {
   const atlas = (() => {
     const cC = document.createElement('canvas'), cM = document.createElement('canvas'); cC.width = cC.height = cM.width = cM.height = S;
     const xc = cC.getContext('2d', { willReadFrequently: true }), xm = cM.getContext('2d', { willReadFrequently: true });
-    xc.fillStyle = '#56653f'; xc.fillRect(0, 0, S, S); xm.fillStyle = '#000'; xm.fillRect(0, 0, S, S);
+    xc.fillStyle = '#7d8676'; xc.fillRect(0, 0, S, S); xm.fillStyle = '#000'; xm.fillRect(0, 0, S, S);
     xc.scale(S / 2048, S / 2048); xm.scale(S / 2048, S / 2048);
-    const hsl = (h, s, l) => `hsl(${h},${s}%,${l}%)`;
+    const hsl = (h, s, l) => `hsl(${h + 8},${s * .42}%,${Math.min(80, l * 1.12 + 6)}%)`;   // quiet sage, not lush green
     // a leaf polygon along a gently curved axis, width profile wf(s)
     function leaf(x, mask, p0, dir, len, wmax, wf, curl, c0, c1, rib) {
       const pts = [], N = 22, nrm = (d) => [-d[1], d[0]];
@@ -299,14 +303,14 @@ export function buildWorld(THREE, scene, opts) {
   const barkGeos = [];
   const soilY = PH - .05;
   // fern clumps along the planter, thinned near the middle so the view into the hall stays open
-  const nClump = MOB ? 8 : 15;
+  const nClump = MOB ? 6 : 10;
   for (let k = 0; k < nClump; k++) {
     const a = Math.PI - PA + .1 + (2 * PA - .2) * (k + rr(-.25, .25)) / (nClump - 1), c = at(a, PR + rr(-.05, .05), soilY);
     const mid = Math.abs(a - Math.PI) < .32, nf = (mid ? 6 : 9) + Math.floor(rnd() * 3), sc = mid ? .75 : rr(.85, 1.1);
     for (let f = 0; f < nf; f++) frond(FA, c.clone().add(new V3(rr(-.03, .03), 0, rr(-.03, .03))), rnd() * Math.PI * 2, rr(.95, 1.35), rr(1.5, 2.2), rr(.42, .66) * sc, rr(.2, .26) * sc, f % 3 === 2 ? 1 : 0, .1, 1, rr(-.3, .3));
   }
   // two small palms
-  const palms = MOB ? [[Math.PI - .72, 1]] : [[Math.PI - .72, 1], [Math.PI + .5, .82]];
+  const palms = [[Math.PI - .72, .9]];
   palms.forEach(([a, sc]) => {
     const c = at(a, PR, soilY), ns = MOB ? 5 : 7;
     for (let s = 0; s < ns; s++) {
@@ -326,7 +330,7 @@ export function buildWorld(THREE, scene, opts) {
     for (let b = 0; b < 6; b++) { const y = 1.75 + b * .17, az = b * 2.4 + rr(-.3, .3), o = trunk.getPointAt((y - .3) / 2.45);
       const e = new V3(o.x + Math.sin(az) * rr(.45, .7), y + rr(.3, .55), o.z + Math.cos(az) * rr(.4, .6)); ends.push(e);
       barkGeos.push(taper(new THREE.CatmullRomCurve3([o, o.clone().lerp(e, .5).add(new V3(0, .08, 0)), e]), 6, 5, .018, .006)); }
-    const nCard = MOB ? 180 : 420;
+    const nCard = MOB ? 150 : 300;
     for (let k = 0; k < nCard; k++) {
       // leaves cluster around the branch ends and fill an ellipsoid crown
       const e = k % 3 ? ends[k % ends.length] : canopy;
@@ -337,7 +341,7 @@ export function buildWorld(THREE, scene, opts) {
     }
   }
   // hanging greenery from small white pots fixed to the hall's sloping shoulders
-  const hangs = MOB ? [[2.35, -5.05], [-2.4, -8.85]] : [[2.35, -5.05], [-2.45, -8.85], [2.2, -10.75]];
+  const hangs = MOB ? [] : [[2.2, -10.75]];   // one, far back: a hint, not a jungle
   const shoulderY = (x) => { const ax = Math.abs(x); return ax >= W ? 2.05 : ax <= W - 1.25 ? 3.75 : 2.05 + (W - ax) / 1.25 * 1.7; };
   hangs.forEach(([hx, hz], q) => {
     const y = shoulderY(hx) - .32 - .05, P = new V3(hx * .97, y, hz);
@@ -356,7 +360,7 @@ export function buildWorld(THREE, scene, opts) {
     for (let f = 0; f < 6; f++) frond(FA, P.clone().add(new V3(0, .2, 0)), f / 6 * Math.PI * 2, rr(.2, .6), rr(1.6, 2.4), rr(.3, .45), .16, 3, .05, 1.2);
   });
 
-  const leafMat = new THREE.MeshPhysicalMaterial({ name: 'foliage', map: atlas, alphaTest: .42, side: THREE.DoubleSide, roughness: .58, sheen: .35, sheenRoughness: .6, sheenColor: new THREE.Color('#b9d49a'), specularIntensity: .45 });
+  const leafMat = new THREE.MeshPhysicalMaterial({ name: 'foliage', map: atlas, alphaTest: .42, side: THREE.DoubleSide, roughness: .58, sheen: .3, sheenRoughness: .6, sheenColor: new THREE.Color('#d3dccb'), specularIntensity: .4 });
   if (!MOB) leafMat.alphaToCoverage = true;
   leafMat.onBeforeCompile = (sh) => { // a slow breeze: tips move a centimetre or so
     sh.uniforms.uTime = U.uTime;
@@ -369,7 +373,7 @@ export function buildWorld(THREE, scene, opts) {
   const stemMesh = stems.length ? add(mergeGeos(stems), mat.stem, plants, 'PalmStems', true, true) : null;
   add(mergeGeos(barkGeos), mat.bark, plants, 'TreeAndRods', true, true);
 
-  // ------------------------------------------------------------ the floor: pale polished stone, faint seams, two dark inlays, skylight patches
+  // ------------------------------------------------------------ the floor: pale polished concrete, fine precise seams, two graphite inlays, soft daylight
   Object.assign(U, { uMouth: { value: MOUTH }, uHalfW: { value: W }, uRib0: { value: RIB0 }, uRibStep: { value: RSTEP }, uEnd: { value: END } });
   const floorMat = new THREE.ShaderMaterial({
     uniforms: U,
@@ -383,33 +387,34 @@ export function buildWorld(THREE, scene, opts) {
       void main(){
         vec2 p = vW.xz; vec3 V = normalize(cameraPosition - vW); float dc = length(cameraPosition - vW);
         bool inHall = p.y < uMouth && abs(p.x) < uHalfW;
-        // stone: a pale warm base with a soft, slow mottle and a fine grain
-        float m = noise(p * .32) * .6 + noise(p * 1.4 + 7.) * .3 + noise(p * 9.) * .1;
-        vec3 col = uBg * (.86 + (m - .5) * .07) * vec3(1.01, 1., .982);
+        // polished concrete: a pale neutral base, a slow cloudy mottle, trowel-scale variation and a fine aggregate speckle
+        float m = noise(p * .32) * .55 + noise(p * 1.4 + 7.) * .3 + noise(p * 6.) * .15;
+        float sp = smoothstep(.82, .97, noise(p * 140.)) * (1. - smoothstep(4., 9., dc));
+        vec3 col = uBg * (.875 + (m - .5) * .085 - sp * .045) * vec3(.997, 1., 1.003);
         // large tile seams, 1.2 m, very faint and fading with distance
         vec2 tq = p / 1.2; vec2 sd = (.5 - abs(fract(tq) - .5)) * 1.2;
         float aa = clamp(1. - max(fwidth(tq.x), fwidth(tq.y)) * 9., 0., 1.);
         float seam = max(aline(sd.x, .0018), aline(sd.y, .0018)) * aa;
-        col *= 1. - .2 * seam;
+        col *= 1. - .3 * seam;
         // two thin dark inlays running away from you, into the hall
-        float inl = max(aline(p.x - 1.95, .015), aline(p.x + 1.95, .015)) * (1. - smoothstep(5., 9., p.y));
-        col = mix(col, vec3(.12, .115, .11), inl * .88);
+        float inl = max(aline(p.x - 1.95, .007), aline(p.x + 1.95, .007)) * (1. - smoothstep(5., 9., p.y));
+        col = mix(col, vec3(.13, .135, .14), inl * .85);
         // the light pool under the arm
         float d = length(p - vec2(0., -.9));
-        col += vec3(1., .99, .97) * .12 * exp(-d * d * .35);
+        col += vec3(1.) * .1 * exp(-d * d * .35);
         // skylight: soft diagonal slats of warm daylight in two broad patches
         vec2 dir = normalize(vec2(.82, .57)); float s = dot(p, dir) / .62;
         float slat = smoothstep(.1, .55, abs(fract(s) - .5) * 2.);
         float pn = noise(p * .7 + 3.) * .5 + .5;
         float pch = exp(-pow(length((p - vec2(1.9, .6)) * vec2(.55, .8)), 2.) * .9) + .7 * exp(-pow(length((p - vec2(-2.8, 1.8)) * vec2(.6, .9)), 2.) * .9);
-        col += vec3(1., .95, .86) * .55 * slat * pch * pn;
+        col += vec3(1., .99, .975) * .26 * slat * pch * pn;
         // inside the hall: bands of daylight between the ribs, the walls' soft occlusion and a sheen down the middle
         if (inHall) {
           float q = (p.y - uRib0 + .38 * p.x) / uRibStep;
           float band = smoothstep(.12, .4, abs(fract(q) - .5) * 2.) * (1. - smoothstep(uHalfW - 1.1, uHalfW - .1, abs(p.x)));
-          col += vec3(1., .955, .88) * .5 * band * (1. - smoothstep(uMouth - .8, uMouth, p.y));
+          col += vec3(1., .995, .985) * .3 * band * (1. - smoothstep(uMouth - .8, uMouth, p.y));
           col *= 1. - .09 * smoothstep(uHalfW - 1.2, uHalfW, abs(p.x));
-          col += vec3(1., .99, .96) * .06 * exp(-p.x * p.x * .9) * (1. - smoothstep(uEnd + 1., uMouth - 1., p.y));
+          col += vec3(1.) * .06 * exp(-p.x * p.x * .9) * (1. - smoothstep(uEnd + 1., uMouth - 1., p.y));
         }
         // contact shade where the floor meets the front wall
         col *= 1. - .07 * exp(-pow((p.y - uMouth) * 5., 2.)) * step(uHalfW, abs(p.x));
@@ -418,20 +423,20 @@ export function buildWorld(THREE, scene, opts) {
         if (suv.x > 0. && suv.x < 1. && suv.y > 0. && suv.y < 1.) col *= mix(1., texture2D(tShadow, suv).r, .95);
         // polish: a faint glossy sheen at grazing angles and soft reflections of the hall's light strips
         float fr = pow(1. - clamp(V.y, 0., 1.), 4.);
-        col += vec3(1., .99, .97) * .08 * fr;
+        col += vec3(.99, 1., 1.01) * .09 * fr;
         if (p.y < uMouth + 1.5) {
           float hS = 2.25, k = cameraPosition.y / (cameraPosition.y + hS);
           float xr1 = cameraPosition.x + (uHalfW - .25 - cameraPosition.x) * k, xr2 = cameraPosition.x + (-uHalfW + .25 - cameraPosition.x) * k;
           float refl = exp(-pow((p.x - xr1) * 7., 2.)) + exp(-pow((p.x - xr2) * 7., 2.));
-          col += vec3(1., .97, .92) * .05 * refl * fr * (1. - smoothstep(uMouth - .5, uMouth + 1.5, p.y));
+          col += vec3(1.) * .1 * refl * fr * (1. - smoothstep(uMouth - .5, uMouth + 1.5, p.y));
         }
         // ripples when a tile is set down or picked up
         float ring = 0.;
         for (int i=0;i<4;i++){ float t = uTime - uRip[i].z; if (t>0. && t<3.){ float rd = length(p - uRip[i].xy); ring += exp(-pow((rd - t*1.1)*9., 2.)) * (1.-t/3.) * uRip[i].w; } }
-        col += vec3(1.,.55,.25) * ring * (seam * .8 + .14) * .45;
+        col += vec3(1.,.6,.34) * ring * (seam * .8 + .1) * .3;
         // warm glow that follows the gripper
         float gl = exp(-pow(length(p - uGlow.xy), 2.) * 6.) * uGlow.z;
-        col += vec3(1.,.6,.3) * gl * .05;
+        col += vec3(1.,.66,.42) * gl * .025;
         // far away, settle into the page colour
         col = mix(col, uBg, smoothstep(16., 30., dc));
         gl_FragColor = vec4(col, 1.);
@@ -443,7 +448,7 @@ export function buildWorld(THREE, scene, opts) {
 
   // ------------------------------------------------------------ a soft warm light from the far opening (desktop only), no shadows
   const lights = [];
-  if (!MOB) { const l = new THREE.PointLight('#fff3e2', 2.2, 8, 1.6); l.position.set(0, 2.6, END + 2.2); arch.add(l); lights.push(l); }
+  if (!MOB) { const l = new THREE.PointLight('#f8f9fa', 1.8, 8, 1.6); l.position.set(0, 2.6, END + 2.2); arch.add(l); lights.push(l); }
 
   let tris = 0; [arch, plants].forEach(gp => gp.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }));
   const stats = { foliageTris: foliage.geometry.index.count / 3, worldTris: Math.round(tris), meshes: (() => { let n = 0; [arch, plants].forEach(gp => gp.traverse(o => { if (o.isMesh) n++; })); return n; })() };
