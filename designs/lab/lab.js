@@ -15,6 +15,11 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // ---------------------------------------------------------------- renderer, scene, camera
 const canvas = $('gl');
+// no 3D graphics on this device: say so and offer the other designs instead of a stuck loading screen
+if (!(() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })()) {
+  $('veil').innerHTML = '<div style="text-align:center;line-height:1.9">This design needs 3D graphics, which this browser has turned off.<br><a href="../gallery/" style="color:#111;text-decoration:underline">Open the Gallery</a> &nbsp;or&nbsp; <a href="../../classic/" style="color:#111;text-decoration:underline">see the apps as a list</a></div>';
+  throw new Error('WebGL2 unavailable');
+}
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 let DPR = Math.min(MOB ? 1.5 : 2, devicePixelRatio || 1);
 renderer.setPixelRatio(DPR);
