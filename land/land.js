@@ -231,7 +231,7 @@ function hot(i, on) { const t = towns[i]; if (!t) return; t.pin.classList.toggle
 function placePins() {
   towns.forEach(t => {
     const [nx, ny] = V.overview.tops[t.k]; const [x, y] = view.toScreen(nx, ny);
-    const on = x > sideW() - 6 && y > 40 && x < view.vw + 10 && y < view.vh + 60;
+    const on = x > sideW() - 6 && y > 66 && x < view.vw + 10 && y < view.vh + 60;
     t.pin.style.opacity = on ? '' : '0'; t.pin.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
     const tw = t.tw || (t.tw = t.pin.querySelector('.tag').offsetWidth || 120); const minX = sideW() + 8 + tw / 2, maxX = view.vw - 8 - tw / 2;
     const dx = Math.round(Math.max(0, minX - x) - Math.max(0, x - maxX)); if (dx !== t.dx) { t.dx = dx; t.pin.style.setProperty('--dx', dx + 'px'); }
@@ -431,9 +431,12 @@ function smokeAt(g, key, x, y, k, t, a0) {
   g.globalAlpha = 1;
 }
 function blades(g, x, y, L, t, sp) {
-  g.save(); g.translate(x, y); g.rotate(t * sp); g.fillStyle = '#f7f5ef'; g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 3;
-  for (let i = 0; i < 3; i++) { g.rotate(2.0944); g.beginPath(); g.moveTo(-L * .05, 0); g.quadraticCurveTo(-L * .09, -L * .55, 0, -L); g.quadraticCurveTo(L * .05, -L * .5, L * .05, 0); g.fill(); }
-  g.shadowBlur = 0; g.fillStyle = '#e6e2d8'; g.beginPath(); g.arc(0, 0, L * .08, 0, 6.283); g.fill(); g.restore();
+  const one = (a0, alpha, sh) => { g.save(); g.translate(x, y); g.rotate(a0); g.globalAlpha = alpha; g.fillStyle = '#f7f5ef'; if (sh) { g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 3; }
+    for (let i = 0; i < 3; i++) { g.rotate(2.0944); g.beginPath(); g.moveTo(-L * .05, 0); g.quadraticCurveTo(-L * .09, -L * .55, 0, -L); g.quadraticCurveTo(L * .05, -L * .5, L * .05, 0); g.fill(); } g.restore(); };
+  // motion blur: the blade smeared back along its sweep
+  if (sp) for (let j = 4; j >= 1; j--) one(t * sp - j * 0.07, 0.12, false);
+  one(t * sp, 1, true); g.globalAlpha = 1;
+  g.fillStyle = '#e6e2d8'; g.beginPath(); g.arc(x, y, L * .08, 0, 6.283); g.fill();
 }
 function fx(g, F, map, k, t, unitPx) {
   // chimney smoke
@@ -452,6 +455,25 @@ function fx(g, F, map, k, t, unitPx) {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
 }
+const motes = []; for (let i = 0; i < (MOBILE ? 22 : 46); i++) motes.push({ x: Math.random(), y: Math.random(), z: Math.random(), ph: Math.random() * 6.283, s: rnd(.5, 1) });
+const flies = []; for (let i = 0; i < (MOBILE ? 18 : 34); i++) flies.push({ x: Math.random(), y: rnd(.35, .95), ph: Math.random() * 6.283, sp: rnd(.4, 1) });
+function particles(g, w, h, t, dt, near) {
+  if (RM) return;
+  // pollen and dust catching the light, a few large ones soft and out of focus
+  const warm = life.night > .2 ? 0 : life.day;
+  if (warm > .05) for (const m of motes) {
+    m.x += (0.006 + m.z * .01) * dt * (near ? 1.4 : 1); m.y += Math.sin(t * .4 + m.ph) * .0006 - .002 * dt; if (m.x > 1.05) { m.x = -.05; m.y = Math.random(); } if (m.y < -.05) m.y = 1.05;
+    const big = near && m.z > .82, r = big ? 5 + m.z * 6 : .8 + m.z * 1.6, a = (big ? .16 : .55) * warm * (.55 + .45 * Math.sin(t * 1.3 + m.ph));
+    g.globalAlpha = a; g.fillStyle = life.warm < .6 ? '#ffe2b0' : '#fffbea'; g.beginPath(); g.arc(m.x * w, m.y * h, r, 0, 6.283); g.fill();
+  }
+  // fireflies at dusk
+  if (life.night > .05) { g.globalCompositeOperation = 'lighter';
+    for (const f of flies) { f.x += Math.sin(t * f.sp + f.ph) * .0004; f.y += Math.cos(t * f.sp * 1.3 + f.ph) * .0003; const blink = Math.max(0, Math.sin(t * 2.2 * f.sp + f.ph * 3)) ** 3;
+      const s = (near ? 34 : 18) * (.6 + .4 * blink); g.globalAlpha = life.night * blink * .8; g.drawImage(glowG, f.x * w - s / 2, f.y * h - s / 2, s, s); }
+    g.globalCompositeOperation = 'source-over'; }
+  g.globalAlpha = 1;
+}
+const glowG = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(240,255,170,1)'); gr.addColorStop(.25, 'rgba(210,255,120,.5)'); gr.addColorStop(1, 'rgba(200,255,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })();
 let last = performance.now();
 function drawValley(t, dt) {
   const c = cvs.v, g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, c.width, c.height);
@@ -468,7 +490,15 @@ function drawValley(t, dt) {
     const deg = ((-ang * 180 / Math.PI) % 360 + 360) % 360, im = BOATS[Math.round(deg / 45) % 8];
     g.globalAlpha = .45; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, 1.1 * k);
     for (let w = 1; w <= 3; w++) { g.beginPath(); g.arc(x - Math.cos(ang) * w * 7 * k, y - Math.sin(ang) * w * 7 * k + 4 * k, w * 3 * k, ang + Math.PI / 2 + .6, ang + Math.PI * 1.5 - .6); g.stroke(); }
-    g.globalAlpha = 1; if (im.complete && im.naturalWidth) { g.filter = life.night > .3 ? 'brightness(.6)' : 'none'; spr(g, im, x, y, 36 * k, .82); g.filter = 'none'; } }
+    if (im.complete && im.naturalWidth) {
+      const sz = 36 * k, wob = Math.sin(t * 3 + b.d * .01) * .6 * k;
+      // reflection: the boat mirrored in the water, a little wobbly and faded
+      g.save(); g.translate(x + wob, y + 1.5 * k); g.scale(1, -0.55); g.globalAlpha = .22 * (life.night > .3 ? .5 : 1); spr(g, im, 0, 0, sz, .82); g.restore();
+      // motion blur: two faint copies trailing behind
+      g.filter = life.night > .3 ? 'brightness(.6)' : 'none';
+      for (const [f, a] of [[1.6, .1], [0.8, .2]]) { g.globalAlpha = a; spr(g, im, x - Math.cos(ang) * f * k, y - Math.sin(ang) * f * k, sz, .82); }
+      g.globalAlpha = 1; spr(g, im, x, y, sz, .82); g.filter = 'none';
+    } }
   // turbines and the windmill
   (O.turbines || []).forEach(p => { const [x, y] = map(p[0], p[1]); if (vis(x, y)) blades(g, x, y, O.unit * IW * s * .75, t, RM ? 0 : 1.6); });
   fx(g, O.fx, map, k, t);
@@ -481,6 +511,7 @@ function drawValley(t, dt) {
   for (const cl of skyClouds) { if (!RM) cl.x += cl.v * dt * .02; if (cl.x > 1.15) { cl.x = -.15; cl.y = rnd(.18, .55); } const im = CLOUDS[cl.k]; if (!im.complete || !im.naturalWidth || cA <= 0) continue;
     const w = cl.w * IW * s, h = w * im.naturalHeight / im.naturalWidth; const [x, y] = map(cl.x, cl.y);
     g.globalAlpha = .14 * life.day * cA; g.drawImage(blob, x - w * .35, y + h * .8, w * 1.1, h * .5); g.globalAlpha = .96 * cA; g.drawImage(tinted(im, CLOUD_TINT[nearState()]), x - w / 2, y - h / 2, w, h); g.globalAlpha = 1; }
+  particles(g, view.vw, view.vh, t, dt, false);
 }
 function drawTown(L, c, t, dt) {
   const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, c.width, c.height);
@@ -490,6 +521,7 @@ function drawTown(L, c, t, dt) {
   if (life.day > .05) { g.globalCompositeOperation = 'multiply'; for (const b of gobos) { const [x, y] = map((b.x * 1.6) % 1.4 - .2, b.y * .9); const w = b.w * 2.2 * W, h = w * .5; g.globalAlpha = .12 * life.day; g.drawImage(blob, x - w / 2, y - h / 2, w, h); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   (T.v.turbines || []).forEach(q => { const [x, y] = map(q[0], q[1]); blades(g, x, y, T.v.unit * W * .75, t, RM ? 0 : 1.6); });
   fx(g, T.v.fx, map, k, t);
+  particles(g, L.clientWidth, L.clientHeight, t, dt, true);
 }
 // ---------- reef ----------
 let fish = [], bubbles = [];
@@ -513,7 +545,8 @@ function drawReef(t, dt) {
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
   if (playing && !RM) { let d = dayT + dt / 40; if (d > 1) d = 0; setDay(d); }
-  view.tick(); if (reefView) reefView.tick();
+  const s0 = view.s; view.tick(); if (reefView) reefView.tick();
+  if (!RM) { const v = Math.abs(Math.log(view.s / s0)) / Math.max(dt, .008); const mb = Math.min(2.2, v * 1.6); if (Math.abs(mb - (view._mb || 0)) > .05) { view._mb = mb; $('vWorld').style.filter = mb > .1 ? `blur(${mb.toFixed(2)}px)` : ''; } }
   if (mode === 'reef') { if (reefView) drawReef(t, dt); }
   else {
     if (!$('valley').classList.contains('off')) { placePins(); drawValley(t, dt); }
