@@ -23,7 +23,7 @@ if (!(() => { try { return !!document.createElement('canvas').getContext('webgl2
   throw new Error('WebGL2 unavailable');
 }
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-let DPR = Math.min(MOB ? 1.5 : 2, devicePixelRatio || 1);
+let DPR = Math.min(2, devicePixelRatio || 1);
 renderer.setPixelRatio(DPR);
 // Neutral tone mapping keeps a high-key white white (AgX greys it) while still rolling highlights off softly
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .78;
@@ -200,7 +200,13 @@ function tileFace(a, m, n = 0) {
   x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1.5; x.beginPath(); x.roundRect(6, 6, W - 12, H - 12, 7); x.stroke();
   // a hairline datum with end ticks, bottom
   x.fillStyle = FAINT; x.fillRect(L, H - 52, W - 2 * L, 1); x.fillRect(L, H - 60, 1, 17); x.fillRect(W - L - 1, H - 60, 1, 17);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (a.slug) { const im = new Image(); im.onload = () => { const S2 = 96, X2 = W - L - S2, Y2 = 44;   // the app's own icon replaces the letter mark
+      x.clearRect(X2 - 4, Y2 - 4, S2 + 8, S2 + 8); x.fillStyle = '#eeefef'; x.fillRect(X2 - 4, Y2 - 4, S2 + 8, S2 + 8);
+      x.save(); x.beginPath(); x.roundRect(X2, Y2, S2, S2, 20); x.clip(); x.drawImage(im, X2, Y2, S2, S2); x.restore();
+      x.strokeStyle = 'rgba(20,22,24,.18)'; x.lineWidth = 1.5; x.beginPath(); x.roundRect(X2 + .75, Y2 + .75, S2 - 1.5, S2 - 1.5, 20); x.stroke(); t.needsUpdate = true; };
+    im.onerror = () => {}; im.src = '../../' + a.slug + '/favicon.svg'; }
+  return t;
 }
 function buildTiles(list) {
   tiles.forEach(t => { t.group.removeFromParent(); t.L.face.material.map.dispose(); t.L.face.material.dispose(); }); tiles = [];
@@ -277,7 +283,7 @@ const dustU = { uTime: { value: 0 }, uPtr: { value: new THREE.Vector3() }, uPx: 
 const dust = new THREE.Group(); dust.visible = false;
 
 // ---------------------------------------------------------------- post: bloom and depth of field
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: MOB ? 0 : 4, type: THREE.HalfFloatType }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
 const ao = new N8AOPass(scene, camera, innerWidth, innerHeight);
 // contact-scale ambient occlusion: tight radius so seams, fasteners and the base read as machined, graphite not brown
 Object.assign(ao.configuration, { aoRadius: .22, distanceFalloff: .45, intensity: 2.4, aoSamples: MOB ? 8 : 16, denoiseSamples: MOB ? 4 : 8, denoiseRadius: 10, halfRes: MOB, gammaCorrection: false, color: new THREE.Color('#121417') });
@@ -465,8 +471,11 @@ function macroShot(i, s) { // extreme close-up beside the gripper as it closes o
   return compose(s, .09, .02, .12);
 }
 function endShot(s) { // low, from the left: the arm parked on the right, the rack running out of frame
-  s.p.set(BASE.x - 1.35, .5, BASE.z + 3.2); s.t.set(BASE.x + .15, .8, BASE.z - .55); s.f = .96;
-  return compose(s, .15, -.02, .12);
+  // the overview: high and in front, looking down over the parked arm so the whole curved rack reads as one row of tiles
+  if (camera.aspect < .8) { s.p.set(BASE.x, 3.0, BASE.z + 3.9); s.t.set(BASE.x, .55, BASE.z - .7); }
+  else { s.p.set(BASE.x + .25, 2.75, BASE.z + 2.7); s.t.set(BASE.x, .42, BASE.z - .5); }
+  s.f = 1; if (MOB) s.p.sub(s.t).divideScalar(1.32).add(s.t);   // compose() widens phone shots; this one is already sized
+  return compose(s, .14, -.02, .1);
 }
 function cameraFor(p, gripWorld) {
   let out;
