@@ -12,7 +12,7 @@
     { id: 'gallery', name: 'Gallery', note: 'One room per app, in museum light', href: 'designs/gallery/' },
     { id: 'sky', name: 'Constellations', note: 'Apps drawn as stars in a night sky', href: 'designs/sky/' },
     { id: 'reef', name: 'Reef', note: 'Apps among the coral, under the sea', href: 'designs/reef/' },
-    { id: 'lab', name: 'Lab', note: 'A robot hand lifts each project tile', href: 'designs/lab/' },
+    { id: 'lab', name: 'Lab', note: 'A robot arm fetches each project tile, in live 3D', href: 'designs/lab/' },
     { id: 'classic', name: 'Classic list', note: 'Plain cards, quickest to scan', href: 'classic/' }
   ];
   var META = {

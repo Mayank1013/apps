@@ -7,114 +7,117 @@
 <link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
-<meta name="description" content="Mayank's apps in a steel and glass lab: a robot hand lifts each project tile and shows it to you.">
-<meta name="theme-color" content="#e3e4e3">
+<meta name="description" content="Mayank's apps in a light, futuristic lab: a robot arm fetches each project tile from a glass rack and shows it to you as you scroll.">
+<meta name="theme-color" content="#e6e7e6">
+<link rel="modulepreload" href="vendor/three.min.js">
 <style>
-:root{--bg:#e3e4e3;--ink:#121314;--ink2:#5f6366;--ink3:#9a9ea1;--line:rgba(18,19,20,.1);--acc:#ff5a1f;
+:root{--bg:#e6e7e6;--ink:#111214;--ink2:#5c6064;--ink3:#979b9f;--acc:#ff5a14;
  --ease:cubic-bezier(.23,1,.32,1);--move:cubic-bezier(.77,0,.175,1);
- font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Inter","Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--bg)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;z-index:0;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html{background:var(--bg)}
+body{min-height:100%;overscroll-behavior:none}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+#story{position:relative;z-index:1;pointer-events:none}
 
-/* rail: brushed steel under frosted glass */
+/* rail */
 .rail{position:fixed;left:16px;top:16px;bottom:16px;width:58px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;border-radius:20px;
- background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(236,237,238,.55));backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
- border:1px solid rgba(255,255,255,.85);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -1px 0 rgba(0,0,0,.05) inset,0 20px 40px -22px rgba(20,22,25,.45)}
-.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(160deg,#2a2c2f,#0f1011);color:#f1f2f2;display:grid;place-items:center;font-weight:700;font-size:14px;margin-bottom:12px;box-shadow:0 1px 0 rgba(255,255,255,.25) inset}
+ background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(240,241,241,.4));backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
+ border:1px solid rgba(255,255,255,.8);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 20px 40px -24px rgba(20,22,25,.4)}
+.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(160deg,#2a2c2f,#0f1011);color:#f1f2f2;display:grid;place-items:center;font-weight:700;font-size:14px;margin-bottom:12px}
 .ib{position:relative;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink2);transition:background .2s,color .2s,transform .16s var(--ease)}
 .ib:hover{background:rgba(18,19,20,.06);color:var(--ink)}.ib:active{transform:scale(.94)}
 .ib svg{width:18px;height:18px}
 .ib[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;font-weight:550;padding:5px 9px;border-radius:8px}
-.ib .i-open{display:none}.ib[data-on] .i-open{display:block}.ib[data-on] .i-shut{display:none}
+.ib .i-open,.ib .i-on{display:none}.ib[data-on] .i-open,.ib[data-on] .i-on{display:block}.ib[data-on] .i-shut,.ib[data-on] .i-off{display:none}
+#snd[data-on]{color:var(--acc)}
 .rail .sp{flex:1}
 
-/* layout */
-.page{position:fixed;inset:16px 16px 16px 90px;display:grid;grid-template-columns:minmax(300px,30%) 1fr;gap:16px;z-index:1}
-.info{position:relative;display:flex;flex-direction:column;padding:22px 18px 18px 18px;min-width:0}
-.eyebrow{font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);display:flex;gap:10px;align-items:center}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(255,90,31,.14);animation:pulse 2.4s var(--ease) infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,90,31,0)}}
-.head{margin-top:auto;position:relative;padding:14px 0 14px 18px}
-.head::before,.head::after{content:"";position:absolute;width:14px;height:14px;border:1.5px solid var(--ink);opacity:.7}
-.head::before{left:0;top:0;border-right:0;border-bottom:0}.head::after{right:-6px;bottom:0;border-left:0;border-top:0}
-.no{font-size:12px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-h1{font-size:clamp(40px,4.9vw,86px);line-height:.92;letter-spacing:-.045em;font-weight:560;text-transform:uppercase;margin-top:10px;overflow-wrap:anywhere}
-h1 span{display:block;overflow:hidden;padding-bottom:.04em}
-h1 span b{display:block;font-weight:inherit;transform:translateY(105%);transition:transform .9s var(--ease)}
-.in h1 span b{transform:none}
-h1 span:nth-child(2) b{transition-delay:.06s}h1 span:nth-child(3) b{transition-delay:.12s}h1 span:nth-child(4) b{transition-delay:.18s}
-.desc{max-width:34ch;font-size:14px;line-height:1.55;color:var(--ink2);margin-top:22px;opacity:0;transform:translateY(8px);transition:opacity .7s var(--ease) .2s,transform .7s var(--ease) .2s}
-.meta{font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-top:14px;opacity:0;transition:opacity .7s var(--ease) .28s}
-.acts{display:flex;gap:10px;margin-top:24px;opacity:0;transform:translateY(8px);transition:opacity .7s var(--ease) .32s,transform .7s var(--ease) .32s}
-.in .desc,.in .meta,.in .acts{opacity:1;transform:none}
-.btn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#f4f4f4;border-radius:4px;
- box-shadow:0 10px 24px -14px rgba(0,0,0,.6);transition:transform .16s var(--ease),background .2s}
+/* overlay */
+.ui{position:fixed;inset:0;z-index:5;pointer-events:none}
+.ui>*{pointer-events:auto}
+.top{position:fixed;left:100px;top:30px;z-index:6;font-size:11px;font-weight:650;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:10px;pointer-events:none}
+.top i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(255,90,20,.14);animation:pulse 2.4s var(--ease) infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,90,20,0)}}
+
+/* intro */
+.hero{position:fixed;left:100px;right:40px;bottom:7vh;z-index:6;transition:opacity .8s var(--ease),transform .8s var(--ease)}
+body:not([data-stage=intro]) .hero{opacity:0;transform:translateY(-20px);pointer-events:none}
+.big{font-size:clamp(64px,13.5vw,236px);line-height:.82;letter-spacing:-.065em;font-weight:250;text-transform:uppercase;display:flex;gap:.18em;flex-wrap:wrap}
+.big span{overflow:hidden;display:block;padding-bottom:.04em}.big b{display:block;font-weight:inherit}
+.big b.o{font-weight:600}
+.sub{max-width:40ch;font-size:15px;line-height:1.55;color:var(--ink2);margin-top:26px}
+.cta{display:flex;gap:14px;align-items:center;margin-top:24px;font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 18px;font-size:11.5px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:#f4f4f4;border-radius:999px;
+ box-shadow:0 12px 26px -14px rgba(0,0,0,.55);transition:transform .16s var(--ease),background .2s}
 .btn:hover{background:#2a2c2e}.btn:active{transform:scale(.97)}
-.btn.ghost{background:rgba(255,255,255,.7);color:var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 8px 20px -14px rgba(0,0,0,.4)}
-.btn.ghost:hover{background:#fff}
+.btn.ghost{background:rgba(255,255,255,.55);color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,255,255,.85) inset,0 10px 24px -16px rgba(0,0,0,.4)}
+.btn.ghost:hover{background:rgba(255,255,255,.85)}
 .btn svg{width:14px;height:14px}
+.scrollhint{display:inline-flex;align-items:center;gap:10px}
+.scrollhint u{position:relative;display:block;width:1px;height:28px;background:rgba(17,18,20,.15);overflow:hidden;text-decoration:none}
+.scrollhint u::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--ink);animation:drip 1.8s var(--move) infinite}
+@keyframes drip{to{top:110%}}
 
-/* the stage: the rendered lab, with the tile's label and the hand layered over it */
-.stage{position:relative;border-radius:28px;overflow:hidden;background:#cfd0cf;isolation:isolate;box-shadow:0 0 0 1px rgba(255,255,255,.6) inset,0 30px 60px -34px rgba(20,22,25,.5);perspective:1400px}
-.scene{position:absolute;inset:-14px;will-change:transform;transform-style:preserve-3d}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hand{z-index:3;pointer-events:none}
-.card{position:absolute;left:0;top:0;z-index:2;transform-origin:0 0;pointer-events:none;mix-blend-mode:multiply;will-change:transform;backface-visibility:hidden}
-.card .face{position:absolute;inset:0;padding:8% 7% 7%;display:flex;flex-direction:column;justify-content:flex-end;background:#fff;transition:opacity .35s var(--ease)}
-.card .gl{width:22%;aspect-ratio:1;border-radius:18%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:44px;letter-spacing:-.04em;margin-bottom:auto;align-self:flex-end}
-.card .nm{font-size:34px;font-weight:620;letter-spacing:-.03em;line-height:1;text-transform:uppercase;color:#1a1b1c}
-.card .tg{font-size:13px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:#7a7e82;margin-top:10px;display:flex;align-items:center;gap:8px}
-.card .tg::before{content:"";width:26px;height:3px;background:var(--c)}
-.shine{position:absolute;inset:0;z-index:4;pointer-events:none;mix-blend-mode:screen;opacity:.0;background:radial-gradient(60% 50% at var(--lx,60%) var(--ly,35%),rgba(255,255,255,.22),rgba(255,255,255,0) 70%);transition:opacity 1s}
-.stage.ready .shine{opacity:1}
+/* chapter copy */
+#copy{position:fixed;left:100px;bottom:7vh;z-index:6;max-width:min(46vw,640px);pointer-events:none}
+body[data-stage=intro] #copy,body[data-stage=end] #copy{visibility:hidden}
+#copy>*{pointer-events:auto}
+.no{font-size:12px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;letter-spacing:.08em;display:flex;align-items:center;gap:10px}
+.no i{width:22px;height:3px;background:var(--c,var(--acc))}
+#cname{font-size:clamp(46px,7.4vw,128px);line-height:.88;letter-spacing:-.055em;font-weight:300;text-transform:uppercase;margin-top:14px}
+#cname span{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.05em}
+#cname b{display:inline-block;font-weight:inherit;transform:translateY(105%);transition:transform 1s var(--ease)}
+#copy.in #cname b{transform:none}
+#cdesc{font-size:15px;line-height:1.55;color:var(--ink2);margin-top:22px;max-width:38ch;opacity:0;transform:translateY(10px);transition:opacity .8s var(--ease) .15s,transform .8s var(--ease) .15s}
+#cmeta{font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);margin-top:12px;opacity:0;transition:opacity .8s var(--ease) .25s}
+#copy .acts{display:flex;gap:10px;margin-top:22px;opacity:0;transform:translateY(10px);transition:opacity .8s var(--ease) .3s,transform .8s var(--ease) .3s}
+#copy.in #cdesc,#copy.in #cmeta,#copy.in .acts{opacity:1;transform:none}
 
-/* frosted glass index of tiles */
-.index{position:absolute;left:18px;top:18px;z-index:6;width:230px;max-height:calc(100% - 150px);overflow:auto;padding:12px;border-radius:18px;
- background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.22));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
- border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 20px 40px -24px rgba(20,22,25,.45);scrollbar-width:none}
-.index::-webkit-scrollbar{display:none}
-.index h2{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);padding:4px 8px 8px}
-.index button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border-radius:10px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);transition:background .25s,color .25s}
-.index button i{width:6px;height:6px;border-radius:50%;background:var(--c);opacity:.45;flex:none;transition:opacity .25s,transform .3s var(--ease)}
-.index button:hover{background:rgba(255,255,255,.55);color:var(--ink)}
-.index button[aria-current]{color:var(--ink);background:rgba(255,255,255,.8);box-shadow:0 4px 12px -6px rgba(0,0,0,.25)}
-.index button[aria-current] i{opacity:1;transform:scale(1.35)}
-.index button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* index of tiles, right edge */
+#idx{position:fixed;right:30px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:2px;text-align:right}
+#idx button{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:6px 4px;font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);transition:color .3s}
+#idx button i{width:14px;height:1px;background:currentColor;transition:width .5s var(--ease),background .3s}
+#idx button:hover{color:var(--ink)}
+#idx button[aria-current]{color:var(--ink)}#idx button[aria-current] i{width:34px;background:var(--c)}
+body[data-stage=intro] #idx{opacity:.0;pointer-events:none}#idx{transition:opacity .8s var(--ease)}
 
-/* counter */
-.count{position:absolute;left:18px;bottom:18px;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:999px;
- background:rgba(255,255,255,.45);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.7);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
-.count .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 2px 8px -3px rgba(0,0,0,.2)}
-.count .tr{position:relative;width:140px;height:2px;background:rgba(18,19,20,.15)}
-.count .tr b{position:absolute;left:0;top:-3px;width:8px;height:8px;background:var(--ink);transition:left .8s var(--move)}
-.count button{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);transition:background .2s,color .2s}
-.count button:hover{background:#fff;color:var(--ink)}.count button svg{width:14px;height:14px}
-.load{position:absolute;right:24px;bottom:22px;z-index:6;font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:rgba(18,19,20,.55);transition:opacity .6s}
-.stage.ready .load{opacity:0}
-#veil{position:fixed;inset:0;z-index:30;background:var(--bg);opacity:1;transition:opacity 1.2s var(--move);pointer-events:none}
-body.on #veil{opacity:0}
+/* next, progress */
+#next{position:fixed;right:30px;bottom:28px;z-index:6}
+.prog{position:fixed;left:100px;right:30px;top:0;height:2px;z-index:6;pointer-events:none}
+#bar{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);opacity:.7}
+/* end */
+.end{position:fixed;left:100px;right:40px;bottom:8vh;z-index:6;opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
+body[data-stage=end] .end{opacity:1;transform:none;pointer-events:auto}
+body[data-stage=end] #next{opacity:0;pointer-events:none}
+.end h2{font-size:clamp(46px,8vw,140px);line-height:.86;letter-spacing:-.06em;font-weight:250;text-transform:uppercase}
+.end p{font-size:15px;color:var(--ink2);margin:20px 0 22px;max-width:40ch;line-height:1.55}
+.end .acts{display:flex;gap:10px}
+#veil{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:650;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3)}
+#veil b{display:block;width:120px;height:1px;background:rgba(17,18,20,.12);margin-top:14px;position:relative;overflow:hidden}
+#veil b::after{content:"";position:absolute;left:-40%;top:0;width:40%;height:1px;background:var(--ink);animation:load 1.2s var(--move) infinite}
+@keyframes load{to{left:110%}}
+noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:var(--bg)}
 
 @media (max-width:860px){
- html,body{overflow:auto;height:auto}
  .rail{top:auto;bottom:12px;left:12px;right:auto;width:auto;height:52px;flex-direction:row;padding:0 8px;border-radius:16px}.mark{display:none}.rail .sp{display:none}
  .ib[data-tip]:hover::after{display:none}
- .page{position:relative;inset:auto;display:flex;flex-direction:column-reverse;gap:10px;padding:12px 12px 84px}
- .stage{height:auto;aspect-ratio:4/3.3;border-radius:22px}
- .info{padding:12px 6px 0}.head{margin-top:10px}.eyebrow{display:none}
- h1{font-size:clamp(32px,10vw,54px)}.meta{display:none}.desc{margin-top:14px}.acts{margin-top:16px}
- .index{left:10px;right:64px;top:10px;width:auto;max-height:none;display:flex;gap:4px;overflow-x:auto;padding:6px;border-radius:14px}
- .index h2{display:none}.index button{flex:none;width:auto;padding:7px 10px;font-size:11px}
- .count{display:none}
+ .top{left:18px;top:22px}.prog{left:0;right:0}
+ .hero,#copy,.end{left:18px;right:18px;bottom:84px;max-width:none}
+ .big{font-size:clamp(54px,19vw,120px)}
+ #cname{font-size:clamp(36px,11vw,64px)}#cdesc{font-size:14px;margin-top:12px}#cmeta{display:none}#copy .acts{margin-top:14px}
+ #idx{display:none}
+ #next{right:12px;bottom:16px}
 }
-@media (prefers-reduced-motion:reduce){h1 span b,.desc,.meta,.acts,#veil,.count .tr b{transition:none!important}.eyebrow i{animation:none}}
+@media (prefers-reduced-motion:reduce){#cname b,#cdesc,#cmeta,#copy .acts,.hero,.end{transition:none!important}.top i,.scrollhint u::after{animation:none}}
 </style>
 </head>
-<body>
+<body data-stage="intro">
+<canvas id="gl" aria-label="A robot arm in a pale grey lab, with glass project tiles on a curved rack behind it"></canvas>
 <nav class="rail" aria-label="Site">
  <div class="mark" aria-hidden="true">M</div>
  <a class="ib" href="../../download/" data-tip="Download" aria-label="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10.5l4 4 4-4M5 15.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-2.5"/></svg></a>
@@ -122,160 +125,47 @@ body.on #veil{opacity:0}
   <svg class="i-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
   <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>
  </button>
+ <button class="ib" id="snd" type="button" data-tip="Sound off" aria-label="Sound" aria-pressed="false">
+  <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/></svg>
+  <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+ </button>
  <div class="sp"></div>
  <a class="ib" href="https://github.com/Mayank1013/apps" target="_blank" rel="noopener" data-tip="Source on GitHub" aria-label="Source on GitHub (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></a>
 </nav>
-<div class="page">
- <section class="info" id="info" aria-live="polite">
-  <div class="eyebrow"><i></i>Lab · Mayank's apps</div>
-  <div class="head"><div class="no" id="no">01 / 01</div><h1 id="name"></h1></div>
-  <p class="desc" id="desc"></p>
-  <div class="meta" id="meta"></div>
-  <div class="acts"><a class="btn" id="go" href="#">Open app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
-   <button class="btn ghost" id="nextb" type="button">Next tile <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
- </section>
- <section class="stage" id="stage" aria-label="Robot hand showing the chosen project tile">
-  <div class="scene" id="scene">
-   <canvas id="base" aria-hidden="true"></canvas>
-   <div class="card" id="card" aria-hidden="true"><div class="face" id="face"></div></div>
-   <canvas id="hand" aria-hidden="true"></canvas>
-   <div class="shine" id="shine"></div>
-  </div>
-  <nav class="index" id="index" aria-label="Project tiles"><h2>Tiles</h2></nav>
-  <div class="count"><button id="prevb" aria-label="Previous tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-   <span class="n" id="c1">01</span><span class="tr"><b id="cb"></b></span><span class="n" id="c2">01</span>
-   <button id="nextc" aria-label="Next tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
-  <div class="load" id="load">Warming up the lab</div>
- </section>
-</div>
-<div id="veil"></div>
+<div class="prog" aria-hidden="true"><div id="bar"></div></div>
+<div class="top" aria-hidden="true"><i></i>Lab · Mayank's apps</div>
+
+<section class="hero" aria-label="Introduction">
+ <h1 class="big" aria-label="The Lab"><span><b>The</b></span><span><b class="o">Lab</b></span></h1>
+ <p class="sub">Every project I build sits on a glass tile. Scroll, and the arm fetches each one from the rack and shows it to you.</p>
+ <div class="cta"><button class="btn" id="begin" type="button">Begin <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><span class="scrollhint"><u></u>or scroll</span></div>
+</section>
+
+<section id="copy" aria-live="polite">
+ <div class="no"><i id="cdot"></i><span id="cno">01 / 01</span></div>
+ <h2 id="cname"></h2>
+ <p id="cdesc"></p>
+ <div id="cmeta"></div>
+ <div class="acts"><a class="btn" id="cgo" href="#">Open app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+</section>
+
+<nav id="idx" aria-label="Project tiles"></nav>
+<button class="btn ghost" id="next" type="button">Next tile <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+
+<section class="end" aria-label="End">
+ <h2>That's every<br>tile.</h2>
+ <p>The arm puts the last one back. More tiles join the rack as I build.</p>
+ <div class="acts"><button class="btn" id="top" type="button">Back to the start</button><a class="btn ghost" href="../../classic/">See them as a list</a></div>
+</section>
+
+<div id="story" aria-hidden="true"></div>
+<div id="veil">Powering up the lab<b></b></div>
+<noscript>The Lab needs JavaScript. <a href="../../classic/">See the apps as a list</a>.</noscript>
 <script src="../../shared/vault.js"></script>
 <script src="../../shared/designs.js" data-design="lab"></script>
-<script>
-(function () {
-  'use strict';
-  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var $ = function (id) { return document.getElementById(id); };
-  var stage = $('stage'), scene = $('scene'), base = $('base'), hand = $('hand'), card = $('card'), face = $('face');
-  var bx = base.getContext('2d'), hx = hand.getContext('2d');
-  var F = null, imgs = [], mats = [], N = 0, GRIP = 0;  // frames, set from frames.json
-  var list = [], cur = -1, shown = -1, frame = 0, target = 0, queue = null, playing = false, speed = 1;
-  var CW = 400, CH = 247;  // label size in CSS px before it is mapped onto the tile face
-  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  function fmt(d) { if (!d) return ''; var x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }); }
-  function pad(n) { return String(n).padStart(2, '0'); }
-
-  // ---------- the render fills the stage like object-fit: cover, held on the action ----------
-  var W = 0, H = 0, DPR = 1, S = 1, OX = 0, OY = 0, FX = .62;
-  function size() {
-    var r = scene.getBoundingClientRect(); W = r.width; H = r.height; DPR = Math.min(2, devicePixelRatio || 1);
-    [base, hand].forEach(function (c) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
-    if (!F) return;
-    S = Math.max(W / F.w, H / F.h); var dw = F.w * S, dh = F.h * S;
-    OX = Math.min(0, Math.max(W - dw, W / 2 - dw * FX)); OY = (H - dh) / 2;
-    draw(true);
-  }
-  // ---------- map the label onto the tile's four corners (a projective transform) ----------
-  function adj(m) { return [m[4]*m[8]-m[5]*m[7], m[2]*m[7]-m[1]*m[8], m[1]*m[5]-m[2]*m[4], m[5]*m[6]-m[3]*m[8], m[0]*m[8]-m[2]*m[6], m[2]*m[3]-m[0]*m[5], m[3]*m[7]-m[4]*m[6], m[1]*m[6]-m[0]*m[7], m[0]*m[4]-m[1]*m[3]]; }
-  function mul(a, b) { var c = []; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) { var s = 0; for (var k = 0; k < 3; k++) s += a[3*i+k] * b[3*k+j]; c[3*i+j] = s; } return c; }
-  function mv(m, v) { return [m[0]*v[0]+m[1]*v[1]+m[2]*v[2], m[3]*v[0]+m[4]*v[1]+m[5]*v[2], m[6]*v[0]+m[7]*v[1]+m[8]*v[2]]; }
-  function basis(p) { var m = [p[0][0], p[1][0], p[2][0], p[0][1], p[1][1], p[2][1], 1, 1, 1]; var v = mv(adj(m), [p[3][0], p[3][1], 1]); return mul(m, [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]]); }
-  function quad(q) {
-    var t = mul(basis(q), adj(basis([[0, 0], [CW, 0], [CW, CH], [0, CH]]))); for (var i = 0; i < 9; i++) t[i] /= t[8];
-    return 'matrix3d(' + [t[0], t[3], 0, t[6], t[1], t[4], 0, t[7], 0, 0, 1, 0, t[2], t[5], 0, t[8]].map(function (x) { return +x.toFixed(9); }).join(',') + ')';
-  }
-  function draw(force) {
-    var f = Math.round(frame); if (!force && f === draw.last) return; draw.last = f;
-    var im = imgs[f], mt = mats[f]; if (!im || !im.complete) return;
-    bx.setTransform(DPR, 0, 0, DPR, 0, 0); bx.drawImage(im, OX, OY, F.w * S, F.h * S);
-    hx.setTransform(DPR, 0, 0, DPR, 0, 0); hx.clearRect(0, 0, W, H); if (mt && mt.complete && mt.naturalWidth) hx.drawImage(mt, OX, OY, F.w * S, F.h * S);
-    var q = F.corners[f].map(function (p) { return [OX + p[0] * F.w * S, OY + p[1] * F.h * S]; });
-    card.style.width = CW + 'px'; card.style.height = CH + 'px'; card.style.transform = quad(q);
-  }
-  function label(a) {
-    var m = a.slug && Designs.meta[a.slug]; face.style.setProperty('--c', m ? m.c : '#6a6e72'); face.textContent = '';
-    face.appendChild(el('div', 'gl', m ? m.g : (a.name || '?').slice(0, 1)));
-    face.appendChild(el('div', 'nm', a.name)); face.appendChild(el('div', 'tg', a.tag || (m ? m.town : 'Private')));
-  }
-
-  // ---------- the hand: put the tile back, pick the next, show it ----------
-  function pick(i) {
-    if (!list.length) return; i = (i + list.length) % list.length; if (i === cur && !queue && shown >= 0) return; cur = i; mark(); text(list[i]);
-    if (!F || RM) { shown = i; label(list[i]); frame = N - 1; target = N - 1; draw(true); return; }
-    if (shown < 0) { shown = i; label(list[i]); frame = 0; target = N - 1; speed = 1; playing = true; return; }
-    queue = i; target = Math.max(0, GRIP - 9); speed = 1.7; playing = true;  // back to the rack, hand lifts clear
-  }
-  var lastT = 0;
-  function tick(t) {
-    var dt = Math.min(64, t - (lastT || t)); lastT = t;
-    if (playing && F) {
-      var fps = 30 * speed, d = target - frame, step = fps * dt / 1000;
-      if (Math.abs(d) <= step) {
-        frame = target;
-        if (queue != null) { var q = queue; queue = null; face.style.opacity = 0; setTimeout(function () { shown = q; label(list[q]); face.style.opacity = 1; target = N - 1; speed = 1; }, 260); }
-        else playing = false;
-      } else frame += Math.sign(d) * step;
-      draw();
-    }
-    // the whole scene tilts a little toward the pointer, and the light follows
-    sx += (px - sx) * .05; sy += (py - sy) * .05;
-    if (!RM) scene.style.transform = 'rotateY(' + (sx * 2.2).toFixed(3) + 'deg) rotateX(' + (-sy * 1.6).toFixed(3) + 'deg) scale(1.01)';
-    $('shine').style.setProperty('--lx', (60 + sx * 30).toFixed(1) + '%'); $('shine').style.setProperty('--ly', (35 + sy * 30).toFixed(1) + '%');
-    requestAnimationFrame(tick);
-  }
-  var px = 0, py = 0, sx = 0, sy = 0;
-  addEventListener('pointermove', function (e) { var r = stage.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - .5; py = (e.clientY - r.top) / r.height - .5; });
-
-  // ---------- text and index ----------
-  function text(a) {
-    var info = $('info'); info.classList.remove('in'); var m = a.slug && Designs.meta[a.slug];
-    setTimeout(function () {
-      $('no').textContent = pad(cur + 1) + ' / ' + pad(list.length);
-      var h = $('name'); h.textContent = ''; var words = (a.name || '').split(' '), lines = [], line = '';
-      words.forEach(function (w) { if ((line + ' ' + w).trim().length > 12 && line) { lines.push(line); line = w; } else line = (line + ' ' + w).trim(); }); if (line) lines.push(line);
-      lines.forEach(function (l) { var s = el('span'); s.appendChild(el('b', null, l)); h.appendChild(s); });
-      $('desc').textContent = a.description || '';
-      $('meta').textContent = [m ? m.town : null, a.tag, fmt(a.date)].filter(Boolean).join(' · ');
-      var go = $('go'); go.href = Designs.href(a); go.removeAttribute('target');
-      if (/^https:/.test(go.href) && go.host !== location.host) { go.target = '_blank'; go.rel = 'noopener'; }
-      $('c1').textContent = pad(cur + 1); $('c2').textContent = pad(list.length);
-      $('cb').style.left = (list.length > 1 ? cur / (list.length - 1) * 132 : 0) + 'px';
-      requestAnimationFrame(function () { requestAnimationFrame(function () { info.classList.add('in'); }); });
-    }, info.classList.contains('in') || $('name').childNodes.length ? 220 : 0);
-  }
-  function mark() { [].forEach.call($('index').querySelectorAll('button'), function (b, i) { if (i === cur) { b.setAttribute('aria-current', 'true'); if (b.scrollIntoView && innerWidth < 860) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } else b.removeAttribute('aria-current'); }); }
-  var state = { apps: [], priv: [], unlocked: false };
-  function build() {
-    list = state.apps.slice().reverse().concat(state.unlocked ? state.priv.map(function (a) { return Object.assign({}, a, { slug: null, tag: 'Private' }); }) : []);
-    var ix = $('index'); [].slice.call(ix.querySelectorAll('button')).forEach(function (b) { b.remove(); });
-    list.forEach(function (a, i) { var m = a.slug && Designs.meta[a.slug], b = el('button'); b.type = 'button'; b.style.setProperty('--c', m ? m.c : '#6a6e72'); b.appendChild(el('i')); b.appendChild(el('span', null, a.name)); b.onclick = function () { pick(i); }; ix.appendChild(b); });
-    var keep = cur; cur = -1; pick(Math.max(0, Math.min(keep, list.length - 1)));
-  }
-  $('nextb').onclick = function () { pick(cur + 1); }; $('nextc').onclick = function () { pick(cur + 1); }; $('prevb').onclick = function () { pick(cur - 1); };
-  addEventListener('keydown', function (e) {
-    if (e.target.closest && e.target.closest('.dsw,input')) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { pick(cur + 1); e.preventDefault(); }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { pick(cur - 1); e.preventDefault(); }
-  });
-  addEventListener('resize', size);
-
-  // ---------- load: frames first, then the hand mattes ----------
-  fetch('frames.json').then(function (r) { return r.json(); }).then(function (f) {
-    F = f; N = f.n; GRIP = f.grip; size();
-    var first = new Image(); first.src = 'img/f' + pad(N - 1) + '.webp';
-    var all = [], left = N * 2;
-    for (var i = 0; i < N; i++) { imgs[i] = new Image(); imgs[i].decoding = 'async'; mats[i] = new Image(); mats[i].decoding = 'async'; }
-    function done() { if (--left === 0) { stage.classList.add('ready'); if (cur >= 0 && shown < 0) pick(cur); } }
-    // the first frame shows at once; the rest stream in behind it
-    imgs[0].onload = function () { draw(true); document.body.classList.add('on'); done(); };
-    imgs[0].onerror = done; imgs[0].src = 'img/f00.webp'; mats[0].onload = mats[0].onerror = done; mats[0].src = 'img/h00.webp';
-    for (i = 1; i < N; i++) { imgs[i].onload = imgs[i].onerror = done; mats[i].onload = mats[i].onerror = done; imgs[i].src = 'img/f' + pad(i) + '.webp'; mats[i].src = 'img/h' + pad(i) + '.webp'; }
-    setTimeout(function () { document.body.classList.add('on'); }, 2500);
-  });
-  var oldPick = pick;
-  pick = function (i) { if (F && !stage.classList.contains('ready') && !RM) { cur = (i + list.length) % list.length; mark(); text(list[cur]); return; } oldPick(i); };
-  Designs.data().then(function (d) { state = d; Designs.lock($('lock'), state, build); build(); requestAnimationFrame(tick); });
-})();
-</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="lab.js"></script>
 </body>
 </html>
