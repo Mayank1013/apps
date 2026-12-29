@@ -51,17 +51,23 @@
   },
   {
     "file": "BRS-SRO-complaint-portal.docx",
-    "title": "BRS: SRO complaint portal (Word)",
-    "note": "Business requirement specification for the SRO complaint portal (Complaints Snapshot): scope, flow, data needed, integrations, phases and open questions. Opens and edits in Word.",
-    "date": "2026-12-24",
+    "title": "BRS: SRO complaint portal, short edition (Word)",
+    "note": "Business requirement specification for the SRO complaint portal (Complaints Snapshot): scope, 14-step flow, features, data needed, integrations, phases, risks and open questions. Opens and edits in Word.",
+    "date": "2026-12-29",
     "history": [
       {
         "version": "v1",
         "date": "2026-12-23",
         "file": "versions/BRS-SRO-complaint-portal-v1.docx"
+      },
+      {
+        "version": "v2",
+        "date": "2026-12-24",
+        "file": "versions/BRS-SRO-complaint-portal-v2.docx",
+        "note": "Developer edition: plain-language rewrite, no cross-reference codes"
       }
     ],
-    "version": "v2",
-    "versionNote": "Developer edition: plain-language rewrite, no cross-reference codes"
+    "version": "v3",
+    "versionNote": "Short edition: plain English with light references. Adds manual calls, sales follow-up and escalation, classify and defend, and Umesh's 25 Dec points"
   }
 ]
