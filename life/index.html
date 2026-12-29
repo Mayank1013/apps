@@ -195,7 +195,7 @@ dialog footer span{flex:1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script src="vendor/supabase.js?v=2.45.4"></script>
 <nav aria-label="Areas">
  <div class="brand" aria-hidden="true"><i></i></div>
@@ -306,7 +306,7 @@ function vHome(){const bs=bookStats(),by=bodyStats(),h=HAB(),t=T();const tc=toda
   <div class="card"><div class="ch"><h3>Today</h3>${go('habits')}</div><div class="mid">${tc}<small>of ${h.length} habits done</small></div><div>${h.map(x=>`<button class="hrow${doneOn(today(),x.id)?' on':''}${flash===x.id?' pop':''}" data-act="tog" data-h="${esc(x.id)}" data-d="${today()}" aria-pressed="${doneOn(today(),x.id)}"><span>${esc(x.name)}</span><i class="tick">${ICON.check}</i></button>`).join('')||'<p class="sub">Add the habits you track.</p>'}</div></div>
  </div></section>
  <section><div class="sh"><div><h2>Other goals</h2><p>The bigger things you are working toward</p></div><a class="link" href="#goals">All goals →</a></div>${goals.length?`<div class="goals">${goals.slice(0,4).map(goalRow).join('')}</div>`:empty('Add a goal, like a home fund or a learning streak.','Add goal','form',"data-k='goal'")}</section>
- <section><div class="sh"><div><h2>Backup</h2><p>Copy everything you have logged, or bring in a copy from another device</p></div><div class="tools">${ghost('Copy backup','backup-copy')}${ghost('Add from backup','backup-in')}</div></div></section>`}
+ <section><div class="sh"><div><h2>Backup</h2><p>Copy everything you have logged, or bring in a copy from another device</p></div><div class="tools">${ghost('Copy backup','backup-copy')}${ghost('Add from backup','backup-in')}</div></div></section>${mode==='supa'?`<section><div class="sh"><div><h2>Account</h2><p>Signed in as ${esc(myEmail)}</p></div><div class="tools">${ghost('Set password','pw')}${ghost('Sign out','signout')}</div></div></section>`:''}`}
 
 function bookDots(bs,lg){const n=Math.max(bs.goal,bs.done.length);const r=bs.reading.map(b=>b.pages?clamp((b.read||0)/b.pages,0,1):0);let s='';for(let i=0;i<n;i++){if(i<bs.done.length)s+='<i class="f"></i>';else if(i-bs.done.length<r.length)s+=`<i class="r" style="--p:${Math.round(r[i-bs.done.length]*100)}%"></i>`;else s+='<i></i>'}return s}
 
@@ -436,11 +436,11 @@ function openForm(k,id){if(mode==='loading'){toast('Still loading your data');re
   return `<label class="${cls||(type==='area'?'full':'')}">${esc(lab)}${inp}<span class="err" id="e_${key}"></span></label>`}).join('')+(spec.hint?`<p class="hint">${esc(spec.hint)}</p>`:'');
  const db_=$('#delBtn');db_.hidden=!(id&&['money','body','book','goal'].includes(k));db_.textContent='Delete';
  const dl=$('#dlg');if(!dl.open)dl.showModal();const first=$('#dlgB input,#dlgB textarea');if(first&&!id)setTimeout(()=>first.focus(),30);snap()}
-function vals(){const o={};if(!cur)return o;F[cur.k].f.forEach(([key])=>{const e=document.getElementById('f_'+key);if(e)o[key]=e.value});return o}
+function vals(){const o={};if(!cur||!F[cur.k])return o;F[cur.k].f.forEach(([key])=>{const e=document.getElementById('f_'+key);if(e)o[key]=e.value});return o}
 function setVals(o){Object.entries(o||{}).forEach(([k,v])=>{const e=document.getElementById('f_'+k);if(e)e.value=v})}
 function closeForm(){cur=null;const d=$('#dlg');if(d.open)d.close();snap()}
 $('#dlg').addEventListener('close',()=>{cur=null;snap()});
-function submit(){if(!cur)return;if(cur.k==='import'){doImport();return}const{k,id}=cur,spec=F[k],raw=vals();const out={};let bad=false;const dropNull=o=>{if(id)return o;const r={};for(const[k,v]of Object.entries(o))if(v!=null)r[k]=v;return r};
+function submit(){if(!cur)return;if(cur.k==='import'){doImport();return}if(cur.k==='pw'){setPw();return}const{k,id}=cur,spec=F[k],raw=vals();const out={};let bad=false;const dropNull=o=>{if(id)return o;const r={};for(const[k,v]of Object.entries(o))if(v!=null)r[k]=v;return r};
  spec.f.forEach(([key,lab,type,req])=>{const s=String(raw[key]??'').trim();const e=document.getElementById('e_'+key);e.textContent='';let v=null;
   if(type==='amt'||(type==='amtn'&&raw.kind==='inr')){v=amt(s);if(Number.isNaN(v)){e.textContent='Use a number like 45L, 1.2Cr or 70000';bad=true;v=null}}
   else if(type==='n'||type==='amtn'){if(s){v=+s.replace(/,/g,'');if(isNaN(v)){e.textContent='Use a number';bad=true;v=null}}}
@@ -470,25 +470,41 @@ async function doImport(){const e=$('#e_backup');let x;try{x=JSON.parse($('#f_ba
  try{await putMany(rows);closeForm();toast('Added '+rows.length+' entries')}catch(err){console.warn(err);e.textContent='That did not save. Try again in a moment.'}}
 
 /* ---------- sign-in (apps site version) ---------- */
+let gMode='in',myEmail='';
 function gateHTML(){const setup=mode==='setup';let em='';try{em=localStorage.getItem('life-email')||''}catch(e){}
- return `<div class="gate"><form id="gform" novalidate><div class="brand" aria-hidden="true"><i></i></div><h1>Life dashboard</h1>${setup?'<p class="sub">This copy is not connected to its database yet.</p>':`<p class="sub" id="gmsg">Sign in with the code we email you.</p>
+ if(setup)return `<div class="gate"><form id="gform" novalidate><div class="brand" aria-hidden="true"><i></i></div><h1>Life dashboard</h1><p class="sub">This copy is not connected to its database yet.</p></form></div>`;
+ const code=gMode==='code';
+ return `<div class="gate"><form id="gform" novalidate><div class="brand" aria-hidden="true"><i></i></div><h1>Life dashboard</h1>
+ ${code?'':`<div class="seg" role="group" aria-label="Account"><button type="button" data-act="gmode" data-v="in" aria-pressed="${gMode==='in'}">Sign in</button><button type="button" data-act="gmode" data-v="up" aria-pressed="${gMode==='up'}">Create account</button></div>`}
+ <p class="sub" id="gmsg">${code?'Sign in with a code or link we email you.':gMode==='up'?'Your entries are private to your account.':'Welcome back.'}</p>
  <label>Email<input id="g_email" type="email" autocomplete="email" inputmode="email" value="${esc(em)}" required></label>
- <label id="g_codew" hidden>6-digit code<input id="g_code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
- <p class="err" id="g_err"></p><button class="btn" id="g_btn" type="submit">Email me a code</button><button class="link" type="button" id="g_back" hidden>Use another email</button>`}</form></div>`}
+ ${code?`<label id="g_codew" hidden>6-digit code<input id="g_code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>`:`<label>Password<input id="g_pw" type="password" autocomplete="${gMode==='up'?'new-password':'current-password'}" required></label>`}
+ <p class="err" id="g_err"></p><button class="btn" id="g_btn" type="submit">${code?'Email me a code':gMode==='up'?'Create account':'Sign in'}</button>
+ ${code?'<button class="link" type="button" id="g_back" hidden>Use another email</button><button class="link" type="button" data-act="gmode" data-v="in">Use a password instead</button>':'<button class="link" type="button" data-act="gmode" data-v="code">Email me a sign-in code instead</button>'}</form></div>`}
 let gStep='email';
-document.addEventListener('submit',async e=>{if(e.target.id!=='gform')return;e.preventDefault();if(!sb)return;const err=$('#g_err'),b=$('#g_btn');err.textContent='';const email=$('#g_email').value.trim();
- if(gStep==='email'){if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Enter your email address';return}b.disabled=true;b.textContent='Sending';
-  const r=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});b.disabled=false;
-  if(r.error){b.textContent='Email me a code';err.textContent=r.error.status===429?'Too many codes asked for. Wait a few minutes and try again.':'Could not send the code. Check the address and try again.';return}
-  try{localStorage.setItem('life-email',email)}catch(x){}gStep='code';$('#g_codew').hidden=false;$('#g_back').hidden=false;$('#g_email').readOnly=true;b.textContent='Sign in';$('#gmsg').textContent='Check your inbox for the code. You can also tap the link in that mail.';setTimeout(()=>$('#g_code').focus(),30)}
+const pwErr=m=>/invalid login/i.test(m)?'Email or password is wrong.':/not confirmed/i.test(m)?'Confirm your email first, using the link we sent.':/already registered|already been registered/i.test(m)?'That email already has an account. Sign in instead.':/at least|weak|short/i.test(m)?m:'That did not work. Try again in a moment.';
+document.addEventListener('submit',async e=>{if(e.target.id!=='gform')return;e.preventDefault();if(!sb)return;const err=$('#g_err'),b=$('#g_btn');if(!b)return;err.textContent='';const email=$('#g_email').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Enter your email address';return}try{localStorage.setItem('life-email',email)}catch(x){}
+ if(gMode!=='code'){const pw=$('#g_pw').value;if(!pw){err.textContent='Enter a password';return}b.disabled=true;const label=b.textContent;b.textContent=gMode==='up'?'Creating':'Signing in';
+  const r=gMode==='up'?await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password:pw});
+  b.disabled=false;b.textContent=label;$('#g_pw').value='';
+  if(r.error){err.textContent=pwErr(r.error.message||'');return}
+  if(gMode==='up'&&!r.data.session){$('#gmsg').textContent='Check your email and tap the link to confirm, then sign in here.';gMode='in';$('#main').innerHTML=gateHTML();$('#gmsg').textContent='Account made. Confirm your email with the link we sent, then sign in.'}
+  return}
+ if(gStep==='email'){b.disabled=true;b.textContent='Sending';
+  const r=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});b.disabled=false;
+  if(r.error){b.textContent='Email me a code';err.textContent=r.error.status===429?'Too many codes asked for. Wait a few minutes and try again.':'Could not send the code. Check the address, or create an account first.';return}
+  gStep='code';$('#g_codew').hidden=false;$('#g_back').hidden=false;$('#g_email').readOnly=true;b.textContent='Sign in';$('#gmsg').textContent='Check your inbox. Enter the code, or tap the link in that mail.';setTimeout(()=>$('#g_code').focus(),30)}
  else{const token=$('#g_code').value.replace(/\s/g,'');if(!/^\d{6,10}$/.test(token)){err.textContent='Enter the code from the email';return}b.disabled=true;b.textContent='Signing in';
   const r=await sb.auth.verifyOtp({email,token,type:'email'});b.disabled=false;b.textContent='Sign in';if(r.error){err.textContent='That code did not work. Check it, or ask for a new one.';return}}});
 document.addEventListener('click',e=>{if(e.target.id==='g_back'){gStep='email';$('#g_codew').hidden=true;$('#g_back').hidden=true;$('#g_email').readOnly=false;$('#g_btn').textContent='Email me a code';$('#g_email').focus()}});
+function openPw(){cur={k:'pw'};$('#delBtn').hidden=true;$('#dlgT').textContent='Set password';$('#dlgB').innerHTML=`<label class="full">New password<input id="p_new" type="password" autocomplete="new-password"><span class="err" id="e_pw"></span></label><p class="hint">Use at least 6 characters. You will sign in with your email and this password.</p>`;const dl=$('#dlg');if(!dl.open)dl.showModal();setTimeout(()=>$('#p_new').focus(),30)}
+async function setPw(){const v=$('#p_new').value,e=$('#e_pw');if(v.length<6){e.textContent='Use at least 6 characters';return}const r=await sb.auth.updateUser({password:v});$('#p_new').value='';if(r.error){e.textContent=pwErr(r.error.message||'');return}closeForm();toast('Password saved')}
 async function loadSupa(quiet){const r=await sb.from('life_docs').select('col,id,data');if(r.error){console.warn(r.error);if(!quiet)toast('Could not load your data. Try again in a moment.');return}
  const n={};COLS.forEach(k=>n[k]={});(r.data||[]).forEach(x=>{if(n[x.col])n[x.col][x.id]=x.data});D=n;const was=mode;mode='supa';if(was!=='supa'){$('#main').innerHTML=''}render();setTimeout(restore,50)}
 async function bootSupa(){if(!CFG.url||!CFG.key||!window.supabase){mode='setup';render();return}
  sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- sb.auth.onAuthStateChange((ev,session)=>{if(session&&session.user){const fresh=me!==session.user.id;me=session.user.id;if(fresh)setTimeout(()=>loadSupa(),0)}else{me=null;D={};COLS.forEach(k=>D[k]={});mode='login';gStep='email';$('#main').innerHTML='';render()}});
+ sb.auth.onAuthStateChange((ev,session)=>{if(session&&session.user){const fresh=me!==session.user.id;me=session.user.id;myEmail=session.user.email||'';if(fresh)setTimeout(()=>loadSupa(),0)}else{me=null;myEmail='';D={};COLS.forEach(k=>D[k]={});mode='login';gStep='email';gMode='in';$('#main').innerHTML='';render()}});
  const{data}=await sb.auth.getSession();if(!data.session){mode='login';render()}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode==='supa')loadSupa(true)})}
 
@@ -506,6 +522,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
  else if(act==='signout'){e.preventDefault();if(sb)sb.auth.signOut()}
  else if(act==='backup-copy'){const txt=JSON.stringify({app:'life-dashboard',v:1,data:D});(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Backup copied. Paste it somewhere safe.'),()=>{openImport(txt)})}
  else if(act==='backup-in')openImport('');
+ else if(act==='pw')openPw();
+ else if(act==='gmode'){e.preventDefault();gMode=a.dataset.v;gStep='email';const m=$('#main');m.innerHTML=gateHTML()}
  else if(act==='range'){range[a.dataset.k]=a.dataset.v;render()}
  else if(act==='metric'){metric=a.dataset.v;render()}
  else if(act==='tog')toggle(a.dataset.d,a.dataset.h);
@@ -514,7 +532,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
 window.addEventListener('hashchange',()=>{const m=$('#main');m.scrollTop=0;render();snap()});
 
 /* ---------- reload safety ---------- */
-function snap(){const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>({form:cur&&cur.k!=='pick'?{k:cur.k,id:cur.id,v:vals()}:null}))}
+function snap(){const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>({form:cur&&F[cur.k]?{k:cur.k,id:cur.id,v:vals()}:null}))}
 let pendingForm=null;
 function start(data){pendingForm=data&&data.form||null;render();boot()}
 function restore(){if(!pendingForm||mode==='loading')return;const f=pendingForm;pendingForm=null;openForm(f.k,f.id);setVals(f.v)}
