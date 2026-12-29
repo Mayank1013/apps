@@ -2,11 +2,10 @@
   {
     "name": "Life dashboard",
     "slug": "life",
-    "description": "Money, reading, body and habits in one place. Opens in Claude, behind your Claude sign-in.",
+    "description": "Money, reading, body and habits in one place. Sign in to your own account.",
     "date": "2026-12-29",
     "tag": "Personal",
-    "art": "tracker",
-    "url": "https://claude.ai/artifact/3vD2s8QanCSBHtfpkvwJCL"
+    "art": "tracker"
   },
   {
     "name": "Hello",
