@@ -50,10 +50,11 @@
   {
     "name": "Complaint Predictor",
     "slug": "complaint-predictor",
-    "description": "Complaint predictor and forecaster for servicing.",
-    "date": "2026-12-09",
+    "description": "Complaint predictor for new products: drivers, risk and evidence.",
+    "date": "2026-12-30",
     "tag": "Prototype",
-    "art": "forecast"
+    "art": "forecast",
+    "url": "https://mayank1013.github.io/complaint/"
   },
   {
     "name": "Agent quality score",
