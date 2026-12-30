@@ -109,9 +109,11 @@
       '.pl-meadow .w b em{font-style:normal;font-weight:700}' +
       '@keyframes pl-draw2{to{stroke-dashoffset:0}}@keyframes pl-up3{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}',
     html: function () {
+      // On a tall screen the wide path runs off the sides, so the kite climbs a narrower path there.
+      var K = innerWidth < innerHeight * 1.1 ? 'M360 640 C 400 540, 430 440, 510 370 S 610 250, 630 200' : 'M120 620 C 260 520, 330 380, 520 300 S 760 170, 860 150';
       return '<div class="pl-meadow"><div class="hill"></div><div class="hill b"></div>' +
-        '<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="str" d="M120 620 C 260 520, 330 380, 520 300 S 760 170, 860 150"/>' +
-        '<g class="kite"><animateMotion dur="1.45s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 .14 .3 1" path="M120 620 C 260 520, 330 380, 520 300 S 760 170, 860 150"/><g transform="translate(-26 -34) rotate(8 26 34)"><path d="M26 0 L52 30 L26 68 L0 30 Z" fill="#e8742c"/><path d="M26 0 L52 30 L26 30 Z" fill="#f29a4a"/><path d="M0 30 L26 30 L26 68 Z" fill="#c9581c"/><path d="M26 0V68M0 30H52" stroke="rgba(255,255,255,.55)" stroke-width="1"/></g></g></svg>' +
+        '<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="str" d="' + K + '"/>' +
+        '<g class="kite"><animateMotion dur="1.45s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 .14 .3 1" path="' + K + '"/><g transform="translate(-26 -34) rotate(8 26 34)"><path d="M26 0 L52 30 L26 68 L0 30 Z" fill="#e8742c"/><path d="M26 0 L52 30 L26 30 Z" fill="#f29a4a"/><path d="M0 30 L26 30 L26 68 Z" fill="#c9581c"/><path d="M26 0V68M0 30H52" stroke="rgba(255,255,255,.55)" stroke-width="1"/></g></g></svg>' +
         '<div class="w"><b>Kites over a<br><em>summer field</em></b></div></div>';
     }
   };
