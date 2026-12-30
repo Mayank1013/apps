@@ -122,7 +122,7 @@
   S.gallery = {
     seq: 1700, exit: 'fade',
     css: '.pl-gal{position:absolute;inset:0;background:#14110d;display:grid;place-items:center}' +
-      '.pl-gal .cone{position:absolute;left:50%;top:0;width:70vmin;height:80vh;transform:translateX(-50%);background:radial-gradient(50% 60% at 50% 100%,rgba(255,236,204,.22),rgba(255,236,204,0) 70%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:0;animation:pl-light 900ms ' + EASE + ' 200ms both}' +
+      '.pl-gal .cone{position:absolute;left:50%;top:0;width:70vmin;height:80vh;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,236,204,.2),rgba(255,236,204,.07) 55%,rgba(255,236,204,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:0;animation:pl-light 900ms ' + EASE + ' 200ms both}' +
       '.pl-gal .fr{position:relative;width:min(300px,60vw);aspect-ratio:1.5;border:10px solid #2a241c;box-shadow:inset 0 0 0 8px #f3ede2,0 30px 60px -20px rgba(0,0,0,.7);background:#e9e2d4;opacity:0;animation:pl-frame 900ms ' + EASE + ' 500ms both}' +
       '.pl-gal .cap{position:absolute;top:calc(50% + min(120px,22vw));font:600 11px/1 ' + FONT + ';letter-spacing:.28em;text-transform:uppercase;color:#d8cdb8;opacity:0;animation:pl-light 700ms ' + EASE + ' 900ms both}' +
       '@keyframes pl-light{to{opacity:1}}@keyframes pl-frame{from{opacity:0;filter:brightness(.2)}to{opacity:1;filter:none}}',
