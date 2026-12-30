@@ -147,9 +147,9 @@
         h += '<path class="ln" style="animation-delay:' + (350 + i * 90) + 'ms" d="M' + k[0] + ' ' + k[1] + 'L210 150"/>';
         h += '<g class="ch" style="--x:' + k[2] + 'px;--y:' + k[3] + 'px;animation-delay:' + (i * 90) + 'ms"><circle cx="' + k[0] + '" cy="' + k[1] + '" r="20" fill="#fff" stroke="rgba(0,0,0,.08)"/><path transform="translate(' + k[0] + ' ' + k[1] + ')" d="' + k[4] + '" fill="none" stroke="#1d1d1f" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></g>';
       });
-      return '<div class="pl-vrm"><svg viewBox="0 0 420 330" aria-hidden="true">' + h +
+      return '<div class="pl-vrm"><svg viewBox="0 0 420 340" aria-hidden="true">' + h +
         '<circle cx="210" cy="150" r="40" fill="#fff" stroke="rgba(0,0,0,.06)"/><circle class="ring" cx="210" cy="150" r="40" transform="rotate(-90 210 150)"/><circle class="dot" cx="210" cy="150" r="7"/>' +
-        '<text class="t" x="210" y="230" text-anchor="middle">' + esc(NAME) + '</text><text class="t2" x="210" y="252" text-anchor="middle">' + esc(SUB || 'Vision') + '</text></svg></div>';
+        '<text class="t" x="210" y="304" text-anchor="middle">' + esc(NAME) + '</text><text class="t2" x="210" y="326" text-anchor="middle">' + esc(SUB || 'Vision') + '</text></svg></div>';
     }
   };
 
