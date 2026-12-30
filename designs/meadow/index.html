@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Apps · Meadow · Mayank</title>
+<link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="description" content="Mayank's apps as kites over a hand-painted summer meadow.">
+<meta name="theme-color" content="#f6ead2">
+<style>
+@font-face{font-family:"Geist";font-weight:100 900;font-display:swap;src:url(../lab/fonts/geist-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-weight:100 900;font-display:swap;src:url(../lab/fonts/geist-mono-latin-wght-normal.woff2) format("woff2")}
+:root{--ink:#2b2a22;--ink2:#5e5a4a;--paper:#fffaf0;--ease:cubic-bezier(.23,1,.32,1);font-family:Geist,-apple-system,"Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#f6ead2}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid #c46a2f;outline-offset:3px}
+/* rail */
+.rail{position:fixed;left:16px;top:16px;bottom:16px;width:58px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;border-radius:20px;
+ background:rgba(255,255,255,.55);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 40px -20px rgba(40,30,15,.35)}
+.mark{width:34px;height:34px;border-radius:11px;background:#1b1915;color:#f3eee4;display:grid;place-items:center;font-weight:750;font-size:14px;margin-bottom:12px;letter-spacing:-.02em}
+.ib{position:relative;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink2);transition:background .2s,color .2s,transform .16s var(--ease)}
+.ib:hover{background:rgba(27,25,21,.06);color:var(--ink)}.ib:active{transform:scale(.94)}
+.ib svg{width:18px;height:18px}
+.ib[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;font-weight:550;padding:5px 9px;border-radius:8px}
+.ib .i-open{display:none}.ib[data-on] .i-open{display:block}.ib[data-on] .i-shut{display:none}
+.rail .sp{flex:1}
+
+
+.rail{background:rgba(255,250,240,.6)}
+.lyr{position:fixed;left:-3%;right:-3%;bottom:0;height:100%;pointer-events:none;will-change:transform}
+.lyr img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
+#clouds{animation:drift 140s linear infinite alternate}
+@keyframes drift{to{transform:translateX(-4%)}}
+.paper{position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .4 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.title{position:fixed;left:112px;top:52px;z-index:5;max-width:520px}
+.title small{font:500 11px/1 "Geist Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.title h1{margin-top:12px;font-weight:300;font-size:clamp(40px,5.4vw,78px);line-height:.98;letter-spacing:-.035em}
+.title h1 b{font-weight:640}
+.title p{margin-top:14px;color:var(--ink2);font-size:15px;line-height:1.5;max-width:380px}
+#sky{position:fixed;inset:0;z-index:4}
+.kite{position:absolute;width:74px;transform:translate(-50%,-50%);transition:filter .3s}
+.kite .k{display:block;width:74px;height:92px;animation:sway var(--d,7s) ease-in-out infinite alternate;transform-origin:50% 100%;filter:drop-shadow(0 8px 10px rgba(90,70,40,.18))}
+.kite:hover .k,.kite[aria-current] .k{filter:drop-shadow(0 10px 14px rgba(90,70,40,.3)) brightness(1.04)}
+.kite .lbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:-2px;white-space:nowrap;font-weight:560;font-size:12.5px;padding:4px 9px;border-radius:99px;background:rgba(255,250,240,.78);opacity:0;transition:opacity .3s}
+.kite:hover .lbl,.kite:focus-visible .lbl,.kite[aria-current] .lbl{opacity:1}
+@keyframes sway{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-8px)}}
+#strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.note{position:fixed;z-index:8;right:28px;bottom:28px;width:340px;padding:20px 20px 18px;border-radius:6px;background:var(--paper);box-shadow:0 1px 0 rgba(0,0,0,.03),0 22px 40px -22px rgba(90,70,40,.45);
+ transform:translateY(14px) rotate(.6deg);opacity:0;pointer-events:none;transition:opacity .4s var(--ease),transform .5s var(--ease)}
+.note.on{opacity:1;transform:none;pointer-events:auto}
+.note small{font:500 10.5px/1 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.note h2{margin:8px 0 6px;font-weight:620;font-size:24px;letter-spacing:-.02em}
+.note p{color:var(--ink2);font-size:14px;line-height:1.5}
+.note .go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:99px;background:#2b2a22;color:#fffaf0;font-weight:560;font-size:14px}
+.note .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;color:var(--ink2)}
+.list{position:fixed;left:112px;bottom:26px;z-index:6;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 520px)}
+.list button{height:32px;padding:0 13px;border-radius:99px;background:rgba(255,250,240,.72);font-size:13px;font-weight:520;color:var(--ink2);display:inline-flex;align-items:center;gap:7px;transition:background .25s,color .25s}
+.list button i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.list button:hover,.list button[aria-current]{background:var(--paper);color:var(--ink)}
+@media (max-width:820px){
+ .rail{top:auto;bottom:12px;left:12px;right:auto;width:auto;height:52px;flex-direction:row;padding:0 8px;border-radius:16px}.mark{display:none}.rail .sp{display:none}
+ .ib[data-tip]:hover::after{display:none}
+ .list{bottom:70px!important;padding-bottom:10px!important}.note{bottom:124px!important}
+ .title{left:20px;top:22px;right:20px}.title p{display:none}
+ .list{left:0;right:0;bottom:0;max-width:none;flex-wrap:nowrap;overflow-x:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom));scrollbar-width:none}
+ .list::-webkit-scrollbar{display:none}.list button{flex:none}
+ .note{left:14px;right:14px;width:auto;bottom:70px}
+ .kite,.kite .k{width:58px}.kite .k{height:72px}
+}
+@media (prefers-reduced-motion:reduce){#clouds,.kite .k{animation:none}}
+</style>
+</head>
+<body>
+<div class="lyr" id="l0"><img src="sky.svg" alt=""></div>
+<div class="lyr" id="clouds"><img src="clouds.svg" alt=""></div>
+<div class="lyr" id="l1"><img src="far.svg" alt=""></div>
+<div class="lyr" id="l2"><img src="mid.svg" alt=""></div>
+<div id="sky" aria-label="Apps, drawn as kites"><svg id="strings" aria-hidden="true"></svg></div>
+<div class="lyr" id="l3" style="z-index:5"><img src="near.svg" alt=""></div>
+<div class="paper"></div>
+<nav class="rail" aria-label="Site">
+ <div class="mark" aria-hidden="true">M</div>
+ <a class="ib" href="../../download/" data-tip="Download" aria-label="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10.5l4 4 4-4M5 15.5V18a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 18v-2.5"/></svg></a>
+ <button class="ib" id="lock" type="button" data-tip="Private apps" aria-label="Private apps" hidden>
+  <svg class="i-shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+  <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg>
+ </button>
+ <div class="sp"></div>
+ <a class="ib" href="https://github.com/Mayank1013/apps" target="_blank" rel="noopener" data-tip="Source on GitHub" aria-label="Source on GitHub (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/></svg></a>
+</nav>
+<header class="title"><small>Meadow · Mayank's apps</small><h1>Kites over a <b>summer field</b></h1><p>Each kite is one app. Tap a kite to read about it and open it.</p></header>
+<nav class="list" id="list" aria-label="All apps"></nav>
+<aside class="note" id="note" aria-live="polite"><button class="x" id="x" aria-label="Close">✕</button><small id="nt"></small><h2 id="nh"></h2><p id="np"></p><a class="go" id="ng" href="#">Open app <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></aside>
+<script src="../../shared/vault.js"></script>
+<script src="../../shared/designs.js" data-design="meadow"></script>
+<script>
+(function () {
+  'use strict';
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches, MOB = matchMedia('(max-width: 820px)').matches;
+  var R = Designs.root, state = { apps: [], priv: [], unlocked: false }, list = [], cur = -1;
+  var $ = function (id) { return document.getElementById(id); }, sky = $('sky');
+  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function kiteSVG(c, i, a) {
+    var ic = '<text x="37" y="44" text-anchor="middle" font-size="16" font-weight="650" fill="#fff" font-family="Geist,sans-serif">' + esc((a.name || '?')[0]) + '</text>';
+    return '<svg class="k" style="--d:' + (6 + (i % 4) * 1.3) + 's" viewBox="0 0 74 92" aria-hidden="true">' +
+      '<path d="M37 2 L70 34 L37 78 L4 34Z" fill="' + c + '"/><path d="M37 2 L70 34 L37 34Z" fill="#fff" opacity=".22"/><path d="M4 34 L37 34 L37 78Z" fill="#000" opacity=".08"/>' +
+      '<path d="M37 2 L37 78 M4 34 L70 34" stroke="#3b2f22" stroke-opacity=".35" stroke-width="1"/>' + ic +
+      '<path d="M37 78 q-6 5 0 9 q6 4 0 7" stroke="#3b2f22" stroke-opacity=".4" fill="none"/></svg>';
+  }
+  function spots(n) { // spread the kites across the sky, clear of the title, at varied heights
+    var out = []; for (var i = 0; i < n; i++) { var t = n < 2 ? .5 : i / (n - 1);
+      out.push(MOB ? [12 + t * 76, 34 + ((i * 37) % 3) * 9 + (i % 2) * 4] : [44 + t * 50, 16 + ((i * 41) % 4) * 9 + (i % 2) * 5]); } return out;
+  }
+  function strings() {
+    var w = innerWidth, h = innerHeight, s = '';
+    [].forEach.call(sky.querySelectorAll('.kite'), function (k, i) {
+      var r = k.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .86, gx = x - 60 + (i % 3) * 50, gy = h * (MOB ? .9 : .92);
+      s += '<path d="M' + x + ',' + y + ' Q' + (x + 40) + ',' + (y + (gy - y) * .6) + ' ' + gx + ',' + gy + '" stroke="#4a3e30" stroke-opacity=".28" stroke-width="1" fill="none"/>';
+    });
+    $('strings').setAttribute('viewBox', '0 0 ' + w + ' ' + h); $('strings').innerHTML = s;
+  }
+  function pick(i) {
+    cur = i; var a = list[i], m = a.slug && Designs.meta[a.slug];
+    $('nt').textContent = (a.tag || 'App') + (a.date ? ' · ' + a.date : ''); $('nh').textContent = a.name; $('np').textContent = a.description || '';
+    $('ng').href = Designs.href(a); $('note').classList.add('on');
+    [].forEach.call(document.querySelectorAll('[data-i]'), function (b) { b.toggleAttribute('aria-current', +b.dataset.i === i); });
+  }
+  $('x').onclick = function () { $('note').classList.remove('on'); cur = -1; [].forEach.call(document.querySelectorAll('[aria-current]'), function (b) { b.removeAttribute('aria-current'); }); };
+  function build() {
+    list = state.apps.concat(state.unlocked ? state.priv.map(function (a) { return Object.assign({}, a, { slug: null, tag: 'Private' }); }) : []);
+    [].forEach.call(sky.querySelectorAll('.kite'), function (k) { k.remove(); });
+    var sp = spots(list.length);
+    list.forEach(function (a, i) {
+      var m = a.slug && Designs.meta[a.slug], c = m ? m.c : '#8a7a62', b = document.createElement('button');
+      b.className = 'kite'; b.dataset.i = i; b.style.left = sp[i][0] + '%'; b.style.top = sp[i][1] + '%'; b.setAttribute('aria-label', a.name);
+      b.innerHTML = kiteSVG(c, i, a) + '<span class="lbl">' + esc(a.name) + '</span>'; b.onclick = function () { pick(i); }; sky.appendChild(b);
+      if (a.slug) { var u = R + encodeURIComponent(a.slug) + '/favicon.svg', im = new Image(); im.onload = function () { var t = b.querySelector('text'); if (t) t.outerHTML = '<image href="' + u + '" x="23" y="24" width="28" height="28"/>'; }; im.src = u; }
+    });
+    $('list').innerHTML = list.map(function (a, i) { var m = a.slug && Designs.meta[a.slug]; return '<button data-i="' + i + '" style="--c:' + (m ? m.c : '#8a7a62') + '"><i></i>' + esc(a.name) + '</button>'; }).join('');
+    [].forEach.call($('list').children, function (b) { b.onclick = function () { pick(+b.dataset.i); }; });
+    strings();
+  }
+  // gentle depth: layers slide a little with the pointer (or the phone's tilt of attention, not needed)
+  var L = [['l0', .2], ['clouds', .5], ['l1', .9], ['l2', 1.6], ['l3', 2.6]], tx = 0, ty = 0, px = 0, py = 0;
+  if (!RM && !MOB) addEventListener('pointermove', function (e) { tx = (e.clientX / innerWidth - .5); ty = (e.clientY / innerHeight - .5); });
+  (function loop() { px += (tx - px) * .05; py += (ty - py) * .05;
+    L.forEach(function (l) { var el = $(l[0]); if (l[0] !== 'clouds') el.style.transform = 'translate3d(' + (-px * l[1] * 10) + 'px,' + (-py * l[1] * 4) + 'px,0)'; });
+    requestAnimationFrame(loop); })();
+  addEventListener('resize', strings);
+  Designs.data().then(function (d) { state = d; Designs.lock($('lock'), state, build); build(); });
+})();
+</script>
+</body>
+</html>

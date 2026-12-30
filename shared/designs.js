@@ -13,6 +13,8 @@
     { id: 'sky', name: 'Constellations', note: 'Apps drawn as stars in a night sky', href: 'designs/sky/' },
     { id: 'reef', name: 'Reef', note: 'Apps among the coral, under the sea', href: 'designs/reef/' },
     { id: 'lab', name: 'Lab', note: 'A robot arm fetches each project tile, in live 3D', href: 'designs/lab/' },
+    { id: 'glass', name: 'Glass', note: 'A calm glass dashboard with one glossy object', href: 'designs/glass/' },
+    { id: 'meadow', name: 'Meadow', note: 'Apps as kites over a hand-painted summer field', href: 'designs/meadow/' },
     { id: 'classic', name: 'Classic list', note: 'Plain cards, quickest to scan', href: 'classic/' }
   ];
   var META = {
