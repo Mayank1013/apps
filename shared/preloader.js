@@ -22,7 +22,7 @@
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var paused = get('apps.motion') === 'paused';
   var recent = SIG && +(get(KEY) || 0) > NOW - 12 * 3600e3;
-  var replay = /[?&]plreplay\b/.test(location.search); // for checking a preloader again
+  var replay = /[?&](plreplay|plfreeze)\b/.test(location.search); // for checking a preloader again
   if (replay) { paused = false; recent = false; }
   if (RM || paused || recent || /[?&]nopreload\b/.test(location.search)) return;
   if (SIG) set(KEY, String(NOW));
