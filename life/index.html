@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="../shared/motion.css"><script src="../shared/motion-pref.js"></script>
 <title>Life dashboard</title>
 <meta name="claude:search" content="A private personal life dashboard that tracks money, reading, body and daily habits in one place. You log monthly net worth, books and pages, weigh-ins and habit ticks, and see progress toward each goal. White analytics look with huge thin numerals, dot-density progress bars, line trends and a left navigation rail. Also known as a life tracker, personal OS or goals dashboard.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -24,7 +25,7 @@ nav{border-right:1px solid var(--line);display:flex;flex-direction:column;align-
 .brand{width:44px;height:44px;display:grid;place-items:center;margin-bottom:18px}
 .brand i{width:12px;height:12px;border-radius:50%;background:var(--ink);box-shadow:8px 8px 0 -3px var(--acc)}
 nav a{display:flex;flex-direction:column;align-items:center;gap:3px;width:72px;padding:6px 0;color:var(--mute);text-decoration:none;font-size:13px;border-radius:12px}
-nav a b{display:grid;place-items:center;width:44px;height:32px;border-radius:10px;transition:background .2s}
+nav a b{display:grid;place-items:center;width:44px;height:32px;border-radius:10px;transition:background var(--dur-base)}
 nav a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 nav a:hover{color:var(--ink)}
 nav a[aria-current]{color:var(--ink);font-weight:500}
@@ -102,11 +103,11 @@ svg text.ink{fill:var(--ink)}
 .bdots.lg{gap:10px}.bdots.lg i{width:26px;height:26px;border-width:1.5px}
 .hrow{display:flex;align-items:center;gap:12px;min-height:44px;width:100%;text-align:left;border-radius:10px}
 .hrow span{flex:1}
-.tick{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;transition:background .2s,border-color .2s,transform .2s}
+.tick{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;transition:background var(--dur-base),border-color var(--dur-base),transform var(--dur-base)}
 .tick svg{width:15px;height:15px;fill:none;stroke:var(--bg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 .on .tick{background:var(--ink);border-color:var(--ink)}
 .on .tick svg{opacity:1}
-.pop .tick{animation:pop .35s ease}
+.pop .tick{animation:pop var(--dur-slow) ease}
 @keyframes pop{40%{transform:scale(1.18)}}
 .bar{height:6px;border-radius:6px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ink);border-radius:6px}
@@ -167,7 +168,7 @@ dialog h3{margin:0;font:400 24px/1.2 var(--disp);letter-spacing:-.01em}
 dialog footer{display:flex;gap:10px;padding:16px 20px 20px;align-items:center}
 dialog footer span{flex:1}
 .danger{color:var(--acc2)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity var(--dur-base);z-index:9}
 .toast.show{opacity:1}
 .skel{height:300px;border-radius:18px;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200% 100%;animation:sk 1.4s linear infinite;margin-top:32px}
 @keyframes sk{to{background-position:-200% 0}}
@@ -191,10 +192,21 @@ dialog footer span{flex:1}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+
+/* ===== motion, ui-design-vocabulary.md: Data Analytics, motion 2 ===== */
+.hring-row{display:flex;align-items:flex-end;gap:22px}
+.pring{flex:none;margin-bottom:6px}.pring text{font:600 15px/1 Inter,system-ui,sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.tag.hit{background:var(--acc);color:#fff}.tag.hit.new{animation:hit var(--dur-cinematic) var(--ease-standard) 1}
+.tag.late{background:transparent;box-shadow:inset 0 0 0 1px var(--faint)}
+@keyframes hit{0%{transform:scale(.6);opacity:0}45%{transform:scale(1.12);opacity:1}100%{transform:none}}
+.goal .bar i{transition:width var(--dur-slow) var(--ease-standard)}
+@media (prefers-reduced-motion:reduce){.tag.hit{animation:none}}
+html[data-motion-paused] .tag.hit{animation:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<script src="../shared/preloader.js" data-name="Life dashboard" data-sub="Money, reading, body, habits" data-glyph="L" data-color="#ff5a1f" data-bg="light-dark(#fff,#0c0c0d)" data-ink="light-dark(#0e0e10,#f2f2ef)"></script>
 <script src="config.js?v=3"></script>
 <script src="vendor/supabase.js?v=2.45.4"></script>
 <nav aria-label="Areas">
@@ -282,6 +294,13 @@ const coverC=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;ret
 const cover=b=>`<div class="cover" style="--c:${coverC(b.title)}" aria-hidden="true"><span>${esc(b.title)}</span></div>`;
 
 /* ---------- pieces ---------- */
+const pring=(v,label,aria)=>{const R=34,L=2*Math.PI*R,k=Math.max(0,Math.min(1,v||0));return `<svg class="pring" viewBox="0 0 84 84" width="84" height="84" role="img" aria-label="${esc(aria)}: ${esc(label)}" data-v="${k}" data-k="${esc(aria)}"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--line)" stroke-width="7"/><circle class="pr-v" cx="42" cy="42" r="${R}" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-k)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle">${esc(label)}</text></svg>`};
+// a ring moves from its last value to the new one (300ms); the first time it simply appears
+const RINGS={};
+function ringMove(){document.querySelectorAll('.pring').forEach(s=>{const k=s.dataset.k,v=+s.dataset.v,c=s.querySelector('.pr-v');if(!c)return;const L=+c.getAttribute('stroke-dasharray');
+ if(k in RINGS&&RINGS[k]!==v&&!RM()){c.style.transition='none';c.setAttribute('stroke-dashoffset',L*(1-RINGS[k]));c.getBoundingClientRect();c.style.transition='stroke-dashoffset var(--dur-slow) var(--ease-standard)';c.setAttribute('stroke-dashoffset',L*(1-v))}
+ RINGS[k]=v})}
+const RM=()=>(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||document.documentElement.hasAttribute('data-motion-paused');
 const head=(title,tools='')=>{const n=new Date();return `<header class="top"><div><p>${DAY[n.getDay()]}, ${n.getDate()} ${MON[n.getMonth()]}</p><h1>${esc(title)}</h1></div><div class="tools">${tools}</div></header>${mode==='local'?'<p class="status">Saved in this browser only, because the dashboard could not reach its storage.</p>':''}`};
 const segR=k=>`<div class="seg" role="group" aria-label="Range">${[['3m','3M'],['1y','1Y'],['all','All']].map(([v,l])=>`<button aria-pressed="${range[k]===v}" data-act="range" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const btn=(label,act,extra='')=>`<button class="btn" data-act="${act}" ${extra}>${ICON.plus}${esc(label)}</button>`;
@@ -339,12 +358,13 @@ function vBody(){const s=bodyStats(),t=T();const m=MET.find(x=>x[0]===metric)||M
 
 function vHabits(){const h=HAB(),tc=todayCount();const best=h.reduce((a,x)=>Math.max(a,streak(x.id)),0);const days=[];for(let i=13;i>=0;i--)days.push(addDays(today(),-i));
  return head('Habits',ghost('Edit habits','form',"data-k='habits'"))+
- `<section style="padding-top:0"><div class="hero"><div><p class="lab">Done today</p><div class="big">${tc}<sub>of ${h.length}</sub>${h.length&&tc===h.length?'<sup class="up">All done</sup>':''}</div></div><dl class="meta"><div><dt>Longest current streak</dt><dd>${best} day${best===1?'':'s'}</dd></div><div><dt>This week</dt><dd>${h.length?Math.round(h.reduce((a,x)=>a+rate7(x.id),0)/(h.length*7)*100):0}%</dd></div><div><dt>Habits</dt><dd>${h.length}</dd></div></dl></div>
+ `<section style="padding-top:0"><div class="hero"><div class="hring-row">${pring(h.length?tc/h.length:0,h.length?Math.round(tc/h.length*100)+'%':'—','Habits done today')}<div><p class="lab">Done today</p><div class="big">${tc}<sub>of ${h.length}</sub>${h.length&&tc===h.length?'<sup class="up">All done</sup>':''}</div></div></div><dl class="meta"><div><dt>Longest current streak</dt><dd>${best} day${best===1?'':'s'}</dd></div><div><dt>This week</dt><dd>${h.length?Math.round(h.reduce((a,x)=>a+rate7(x.id),0)/(h.length*7)*100):0}%</dd></div><div><dt>Habits</dt><dd>${h.length}</dd></div></dl></div>
  <div class="heat" style="margin-top:28px" data-heat></div></section>
  <section><div class="sh"><div><h2>Last two weeks</h2><p>Tap a dot to fix a past day</p></div></div>${h.length?h.map(x=>`<div class="habit"><div><h4>${esc(x.name)}</h4><p class="sub">${streak(x.id)} day streak · ${rate7(x.id)} of 7 this week</p></div><div class="strip">${days.map(d=>`<button class="${doneOn(d,x.id)?'y':''}${d===today()?' t':''}" data-act="tog" data-h="${esc(x.id)}" data-d="${d}" aria-label="${esc(x.name)} on ${fdate(d)}" aria-pressed="${doneOn(d,x.id)}"><i></i></button>`).join('')}</div><button class="big-tick hrow${doneOn(today(),x.id)?' on':''}${flash===x.id?' pop':''}" style="width:auto" data-act="tog" data-h="${esc(x.id)}" data-d="${today()}" aria-pressed="${doneOn(today(),x.id)}" aria-label="${esc(x.name)} today"><i class="tick">${ICON.check}</i></button></div>`).join(''):empty('Add the habits you want to track each day.','Add habits','form',"data-k='habits'")}</section>`}
 
+const HITS=new Set(),hitTag=id=>{const n=!HITS.has(id);HITS.add(id);return '<span class="tag hit'+(n?' new':'')+'">Target reached</span>'};
 function goalRow(g){const c=nz(g.current),t=nz(g.target);const p=c!=null&&t?clamp(c/t,0,1):0;const f=v=>g.kind==='inr'?inr(v):g.kind==='pct'?fx(v)+'%':fx(v,0);
- return `<button class="goal" data-act="form" data-k="goal" data-id="${esc(g.id)}"><div><h4>${esc(g.name)}${g.assumed?'<span class="tag">assumed target</span>':''}</h4><p class="sub">${g.due?'By '+fdate(g.due):'No date set'}${g.note?' · '+esc(g.note):''}</p></div><div class="bar"><i style="width:${p*100}%"></i></div><div class="gv">${t?`${c!=null?esc(f(c)):'—'} <small>of ${esc(f(t))}</small>`:'<small>Set a target</small>'}</div></button>`}
+ return `<button class="goal" data-act="form" data-k="goal" data-id="${esc(g.id)}"><div><h4>${esc(g.name)}${g.assumed?'<span class="tag">assumed target</span>':''}${t&&c!=null&&p>=1?hitTag(g.id):g.due&&g.due<today()&&p<1?'<span class="tag late">Past its date</span>':''}</h4><p class="sub">${g.due?'By '+fdate(g.due):'No date set'}${g.note?' · '+esc(g.note):''}</p></div><div class="bar"><i style="width:${p*100}%"></i></div><div class="gv">${t?`${c!=null?esc(f(c)):'—'} <small>of ${esc(f(t))}</small>`:'<small>Set a target</small>'}</div></button>`}
 function vGoals(){const g=list('goals').sort((a,b)=>(a.order||0)-(b.order||0));
  return head('Goals',btn('Add goal','form',"data-k='goal'"))+`<section>${g.length?`<div class="goals">${g.map(goalRow).join('')}</div>`:empty('Add a goal, like a home fund or a learning streak.','Add goal','form',"data-k='goal'")}</section>`}
 
@@ -355,7 +375,7 @@ function draw(){route();document.querySelectorAll('nav a').forEach(a=>a.dataset.
  const main=$('#main');$('#signout').hidden=mode!=='supa';if(mode==='loading'){return}if(mode==='setup'||mode==='login'){if(!main.querySelector('.gate'))main.innerHTML=gateHTML();return}
  CH={};const top=main.scrollTop;
  const html={home:vHome,money:vMoney,reading:vReading,body:vBody,habits:vHabits,goals:vGoals}[view]();
- main.innerHTML=`<div class="wrap">${html}</div>`;main.scrollTop=top;flash=null;
+ main.innerHTML=`<div class="wrap">${html}</div>`;main.scrollTop=top;ringMove();flash=null;
  if(view==='home'){const s=bodyStats();CH.spw={pts:s.b.filter(x=>x.weight!=null).slice(-30).map(x=>({d:x.date,v:x.weight})),spark:1}}
  paint()}
 function paint(){document.querySelectorAll('[data-ch]').forEach(drawLine);document.querySelectorAll('[data-dots]').forEach(drawDots);document.querySelectorAll('[data-heat]').forEach(drawHeat)}

@@ -209,6 +209,16 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:50;backg
  #next{right:12px;bottom:15px}
 }
 @media (prefers-reduced-motion:reduce){.grain{animation:none}.hero,.end,#copy,.scrim::before,.scrim::after{transition:none!important}.top i,.scrollhint u::after,#veil b::after{animation:none}.btn svg{transition:none}}
+
+/* the veil draws the arm as a line schematic while the 3D loads (Lab, Personal Creative) */
+#veil .vbp{width:min(260px,60vw);height:auto;margin-bottom:var(--s4);overflow:visible}
+#veil .vbp .d,#veil .vbp .dim{fill:none;stroke:var(--ink);stroke-width:1;stroke-linecap:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:vbp-draw var(--dur-narrative) var(--ease-expressive) both;animation-delay:calc(var(--i)*120ms)}
+#veil .vbp .dim{stroke:var(--ink3);stroke-width:.8}
+#veil .vbp text{font:500 7px/1 var(--mono);letter-spacing:.12em;fill:var(--ink3);opacity:0;animation:vbp-in var(--dur-narrative) var(--ease-enter) 1.1s both}
+@keyframes vbp-draw{to{stroke-dashoffset:0}}@keyframes vbp-in{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#veil .vbp .d,#veil .vbp .dim,#veil .vbp text{animation:none;stroke-dashoffset:0;opacity:1}}
+html[data-motion-paused] #veil .vbp .d,html[data-motion-paused] #veil .vbp .dim,html[data-motion-paused] #veil .vbp text{animation:none;stroke-dashoffset:0;opacity:1}
+html[data-motion-paused] #veil b::after{animation:none}
 </style>
 </head>
 <body data-stage="intro">
@@ -264,7 +274,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center;z-index:50;backg
 </section>
 
 <div id="story" aria-hidden="true"></div>
-<div id="veil"><span>Powering up the lab</span><b></b></div>
+<div id="veil"><svg class="vbp" viewBox="0 0 260 170" aria-hidden="true"><path class="d" style="--l:140;--i:0" d="M60 150H200"/><path class="d" style="--l:120;--i:1" d="M95 150V128H165V150"/><path class="d" style="--l:90;--i:2" d="M130 128V96"/><circle class="d" style="--l:60;--i:3" cx="130" cy="92" r="9"/><path class="d" style="--l:110;--i:4" d="M136 86L176 46"/><circle class="d" style="--l:50;--i:5" cx="180" cy="42" r="7"/><path class="d" style="--l:90;--i:6" d="M186 44L214 62"/><path class="d" style="--l:60;--i:7" d="M214 62L224 56M214 62L222 72"/><path class="dim" style="--l:120;--i:8" d="M40 150V40M36 40H44M36 150H44"/><text x="30" y="98" transform="rotate(-90 30 98)">1 790 MM</text></svg><span>LAB-00 · Powering up the lab</span><b></b></div>
 <noscript>The Lab needs JavaScript. <a href="../../classic/">See the apps as a list</a>.</noscript>
 <script src="../../shared/vault.js"></script>
 <script src="../../shared/designs.js?v=2" data-design="lab"></script>

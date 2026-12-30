@@ -128,7 +128,7 @@ function start() {
 // ---------- entry: the clouds part and we drop into the valley ----------
 function runIntro(ready) {
   const intro = $('intro'), seen = sessionStorage.getItem('land.seen');
-  const quick = RM || seen;
+  const quick = RM || seen || !!(window.Designs && Designs.motion && Designs.motion.paused);
   if (!quick) {
     const spots = [['l', -14, 4, 0], ['l', -18, 48, 2], ['r', 52, -6, 1], ['r', 58, 46, 3], ['c', 18, -20, 2], ['c', 22, 62, 0]];
     for (const [cls, x, y, k] of spots) {
