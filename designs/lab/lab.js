@@ -310,7 +310,7 @@ const grade = new ShaderPass({
       c += (h(gl_FragCoord.xy + fract(uTime) * 917.) - .5) * uGrain * (1. - .5 * l);   // fine grain, quieter in the whites
       gl_FragColor = vec4(clamp(c,0.,1.), 1.); }`,
 });
-{ const r = grade.render.bind(grade); grade.render = (...a) => { grade.uniforms.uTime.value = performance.now() / 1000; r(...a); }; }
+{ const r = grade.render.bind(grade); grade.render = (...a) => { grade.uniforms.uTime.value = (window.Designs && Designs.motion ? Designs.motion.time(performance.now()) : performance.now()) / 1000; r(...a); }; }
 composer.addPass(grade);
 const smaa = new SMAAPass(); composer.addPass(smaa);
 
@@ -603,7 +603,7 @@ function floatParts(ex, dt, t) {
   });
 }
 function frame() { frame.n = (frame.n || 0) + 1;
-  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  const dt = Math.min(.05, clock.getDelta()), t = frame.t = window.Designs && Designs.motion ? Designs.motion.time(performance.now()) / 1000 : clock.elapsedTime; // t stands still while motion is paused; scrolling still drives the arm
   if (RM || DBG) { P = PT; vP = 0; } else { const w = 9, kk = Math.exp(-w * dt), d = P - PT, tmp = (vP + w * d) * dt; vP = (vP - w * tmp) * kk; P = PT + (d + tmp) * kk; }
   const pose = poseAt(P);
   // exploded view: everything flies apart in the intro and fits together as you scroll in
@@ -665,7 +665,7 @@ function moveCamera(dt, t, hold) {
   camera.lookAt(camTgtS);
   const f = fovBase * camFovS; if (Math.abs(camera.fov - f) > 1e-4) { camera.fov = f; camera.updateProjectionMatrix(); }
 }
-function ripple(pos, s) { ripples[ripIdx].set(pos.x, pos.z, clock.elapsedTime, s); ripIdx = (ripIdx + 1) % 4; }
+function ripple(pos, s) { ripples[ripIdx].set(pos.x, pos.z, frame.t || 0, s); ripIdx = (ripIdx + 1) % 4; }
 // if frames run slow, drop depth of field first, then resolution
 let pf = { n: 0, acc: 0, stage: 0 };
 function perf(dt) { if (pf.stage > 1) return; pf.n++; pf.acc += dt; if (pf.n < 90) return; const ms = pf.acc / pf.n * 1000; pf.n = 0; pf.acc = 0;

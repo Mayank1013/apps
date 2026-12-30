@@ -543,7 +543,8 @@ function drawReef(t, dt) {
 }
 // ---------- loop ----------
 function loop(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
+  now = window.Designs && Designs.motion ? Designs.motion.time(now) : now; // stands still while motion is paused
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; const t = now / 1000;
   if (playing && !RM) { let d = dayT + dt / 40; if (d > 1) d = 0; setDay(d); }
   const s0 = view.s; view.tick(); if (reefView) reefView.tick();
   if (!RM) { const v = Math.abs(Math.log(view.s / s0)) / Math.max(dt, .008); const mb = Math.min(2.2, v * 1.6); if (Math.abs(mb - (view._mb || 0)) > .05) { view._mb = mb; $('vWorld').style.filter = mb > .1 ? `blur(${mb.toFixed(2)}px)` : ''; } }

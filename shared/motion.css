@@ -1,0 +1,31 @@
+/* Motion tokens for every design of the apps page, from ui-design-vocabulary.md, section 3.
+   Define once here; designs use var(--dur-*) and var(--ease-*) instead of typed-in values.
+   Overrides on purpose: scene changes over 1.2s (Valley town dives, light crossfades) keep their
+   longer timing, and the Lab keeps its own --spring curve; both are Personal Creative signature moves. */
+:root {
+  --dur-instant: 100ms;    /* hover, press */
+  --dur-quick: 150ms;      /* tooltip, dropdown, fade */
+  --dur-base: 220ms;       /* tabs, accordion, toast */
+  --dur-slow: 300ms;       /* drawer, modal, chart update */
+  --dur-narrative: 600ms;  /* level 3+ story beats */
+  --dur-cinematic: 900ms;  /* level 4+ only */
+
+  /* Curves from IBM Carbon's motion system */
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);    /* stays on screen */
+  --ease-enter: cubic-bezier(0, 0, 0.38, 0.9);         /* arrives */
+  --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);           /* leaves */
+  --ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);  /* levels 3-5 */
+}
+/* The shared pause switch (shared/designs.js) sets this attribute. Each design lists its
+   ambient loops after it, so loaders and entrances keep running. */
+html[data-motion-paused] .rays,                 /* Valley, Reef: light rays */
+html[data-motion-paused] .pin .gd::after,       /* Valley: pin ping */
+html[data-motion-paused] .hero img,             /* Glass: floating object */
+html[data-motion-paused] #clouds,               /* Meadow: drifting clouds */
+html[data-motion-paused] .kite .k,              /* Meadow: kites */
+html[data-motion-paused] .bub,                  /* Reef: bubbles */
+html[data-motion-paused] .grain,                /* Lab: film grain */
+html[data-motion-paused] .top i,                /* Lab: status dot */
+html[data-motion-paused] .scrollhint u::after { /* Lab: scroll hint */
+  animation-play-state: paused !important;
+}
