@@ -230,6 +230,16 @@
   if (SIG) { cv.addEventListener('pointerdown', skip); addEventListener('keydown', skip, true); }
   api.hold = function (p) { if (p && p.then) holds.push(p); };
   api.done = leave;
+  // ?plfreeze=800 holds the scene at 800ms, for reviewing a frame
+  var fz = /[?&]plfreeze=(\d+)/.exec(location.search);
+  if (fz) {
+    var at = +fz[1];
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      (cv.getAnimations ? cv.getAnimations({ subtree: true }) : []).forEach(function (a) { a.pause(); a.currentTime = at; });
+      [].forEach.call(cv.querySelectorAll('svg'), function (s) { try { s.pauseAnimations(); s.setCurrentTime(at / 1000); } catch (e) {} });
+    }); });
+    return;
+  }
   var MAX = 2400;
   // A work tool leaves as soon as the page is ready (never earlier than its short reveal, so it does not flash);
   // a signature preloader lets its short story finish.
